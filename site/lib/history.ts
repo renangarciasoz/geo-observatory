@@ -1,7 +1,8 @@
 /**
  * Check history, kept only in the visitor's browser (ADR 0013).
  * localStorage, wrapped in try/catch, at most MAX_PER_URL snapshots per URL.
- * A snapshot holds metrics and format flags, never page content.
+ * A snapshot holds metrics, format flags and the ids of blockers found,
+ * never page content.
  */
 import type { FormatKey } from "./features";
 import type { CheckResult } from "./checkTypes";
@@ -26,6 +27,8 @@ export interface Snapshot {
   checkedAt: string;
   metrics: Partial<Record<SnapshotMetricKey, number>>;
   formats: Record<FormatKey, boolean>;
+  /** Ids of the blocker rules that fired. Older snapshots may lack it. */
+  blockers?: string[];
 }
 
 type Store = Record<string, Snapshot[]>;
@@ -80,7 +83,7 @@ export function snapshotFrom(result: CheckResult): Snapshot {
   const d = result.derived;
   return {
     url: historyKey(result.input.url),
-    checkedAt: new Date().toISOString(),
+    checkedAt: result.checkedAt || new Date().toISOString(),
     metrics: {
       word_count: f.word_count,
       headings_per_1k: d.headings_per_1k ?? undefined,
@@ -100,6 +103,7 @@ export function snapshotFrom(result: CheckResult): Snapshot {
       comparison: f.has_comparison,
       qa_format: f.has_qa_format,
     },
+    blockers: result.issues.filter((i) => i.found).map((i) => i.id),
   };
 }
 

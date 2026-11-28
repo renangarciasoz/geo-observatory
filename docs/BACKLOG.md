@@ -10,6 +10,7 @@ Grouped by area. Each item: why (the finding behind it), acceptance criteria, la
 - Re-check with client-only history, before and after view, sparklines (ADR 0013).
 - "Check a draft": pasted text or HTML measured in memory (`site/lib/draft.ts`).
 - Lint (`eslint-config-next`) and a Playwright screenshot script.
+- Phase 2 (2026-11-28): seven technical blocker rules with evidence (ADR 0014), the checklist line instead of a score (ADR 0012), blockers in the re-check history, site mode for up to 25 pages (ADR 0015), the printable report at `/check/report`, llms.txt in the unproven block.
 
 ## Analysis
 
@@ -166,6 +167,22 @@ Label: site. Size: S.
 Why: the action points are rule-based and tied to findings, which is honest but generic. A model could tailor the wording to the page's topic.
 
 Acceptance: an opt-in button that sends the metrics and the user's question (never the page text) to a model and shows suggestions clearly marked as generated; off by default; cost cap; never adds an action the rules didn't produce.
+
+Label: site. Size: M.
+
+### Crawler list check before each release
+
+Why: the robots.txt rule depends on `site/lib/crawlers.ts` being current (ADR 0014). A stale list gives false "allowed" verdicts.
+
+Acceptance: a release checklist item that opens every source URL in the list and updates the `checked` dates; a test that fails when any entry is older than 120 days.
+
+Label: site. Size: S.
+
+### Site mode progress and larger sites
+
+Why: site mode returns one response after up to 45 s, and stops at 25 pages (ADR 0015).
+
+Acceptance: streamed progress (one line per page as it finishes); an option to pick which sitemap section to sample; same caps.
 
 Label: site. Size: M.
 

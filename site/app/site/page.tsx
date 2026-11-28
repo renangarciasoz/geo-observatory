@@ -1,0 +1,19 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { SiteClient } from "@/components/site/SiteClient";
+import { Container } from "@/components/ui";
+
+export const metadata: Metadata = {
+  title: "Check a whole site",
+  description: "Read a site's sitemap, check up to 25 pages for blockers and data-backed checks, and see the issues grouped by type.",
+};
+
+export default function SitePage() {
+  return (
+    <Container wide className="py-8 sm:py-12">
+      <Suspense fallback={<p className="text-sm text-muted">Loading&hellip;</p>}>
+        <SiteClient />
+      </Suspense>
+    </Container>
+  );
+}

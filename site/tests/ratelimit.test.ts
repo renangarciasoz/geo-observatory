@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { checkRateLimit, clientKey, resetRateLimit } from "@/lib/ratelimit";
+import { checkRateLimit, clientKey, resetRateLimit, SITE_BUCKET } from "@/lib/ratelimit";
 
 describe("checkRateLimit", () => {
   beforeEach(() => resetRateLimit());
@@ -20,6 +20,16 @@ describe("checkRateLimit", () => {
     for (let i = 0; i < 10; i += 1) checkRateLimit("a", t0 + i);
     expect(checkRateLimit("a", t0 + 10).allowed).toBe(false);
     expect(checkRateLimit("b", t0 + 10).allowed).toBe(true);
+  });
+
+  it("keeps a separate, stricter bucket for site checks", () => {
+    const t0 = 4_000_000;
+    expect(checkRateLimit("site:a", t0, SITE_BUCKET).allowed).toBe(true);
+    expect(checkRateLimit("site:a", t0 + 1, SITE_BUCKET).allowed).toBe(true);
+    const third = checkRateLimit("site:a", t0 + 2, SITE_BUCKET);
+    expect(third.allowed).toBe(false);
+    expect(third.retryAfterSeconds).toBeGreaterThan(60);
+    expect(checkRateLimit("a", t0 + 2).allowed).toBe(true); // page bucket untouched
   });
 
   it("lets the window slide", () => {

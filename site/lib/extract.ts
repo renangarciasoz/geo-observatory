@@ -20,8 +20,8 @@ export interface ExtractResult {
   looksJsRendered: boolean;
   /** Number of script tags in the raw HTML. */
   scriptCount: number;
-  /** Presence checks for the "not proven" block. */
-  signals: PageSignals;
+  /** Presence checks for the "not proven" block (llms_txt is filled in by the route). */
+  signals: Omit<PageSignals, "llms_txt">;
 }
 
 const JS_WORD_THRESHOLD = 50;
@@ -34,7 +34,7 @@ function documentTitle(document: Document): string {
 }
 
 /** Booleans only. Runs on the full document before Readability strips anything. */
-function detectSignals(document: Document): Omit<PageSignals, "js_rendered"> {
+function detectSignals(document: Document): Omit<PageSignals, "js_rendered" | "llms_txt"> {
   const has = (selector: string) => document.querySelector(selector) !== null;
   return {
     json_ld: has('script[type="application/ld+json"]'),

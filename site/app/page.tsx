@@ -53,6 +53,7 @@ export default function HomePage() {
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
             <FocusChip>Check my page</FocusChip>
+            <Chip href="/site">Check a whole site</Chip>
             <Chip href="/platforms">What does ChatGPT reward?</Chip>
             <Chip href="/seo">Does SEO help?</Chip>
             <Chip href="/methodology#data">See the data</Chip>
@@ -82,9 +83,9 @@ export default function HomePage() {
           <h2 className="text-2xl">How it works</h2>
           <ol className="mt-6 grid gap-4 sm:grid-cols-3">
             {[
-              ["Fetch", "We fetch your page like a plain crawler, with a 10 second limit. No JavaScript runs."],
-              ["Measure", "We pull out the main content and count what the dataset counted: words, headings, lists, and five content formats."],
-              ["Compare", "We put your numbers next to the top sources of the same length and industry, and only suggest changes the data measured."],
+              ["Fetch", "We fetch your page like a plain crawler, plus robots.txt, with a 10 second limit. No JavaScript runs."],
+              ["Check", "Seven blocker rules with evidence (status, noindex, robots.txt for AI crawlers, canonical, thin HTML, paywall, title), then the metrics the dataset measured."],
+              ["Compare", "Your numbers next to the top sources of the same length and industry. Only changes with a measured effect become actions."],
             ].map(([title, body], i) => (
               <li key={title} className="rounded-[var(--radius-card)] border border-border bg-surface p-5">
                 <p className="font-mono text-xs text-accent">0{i + 1}</p>

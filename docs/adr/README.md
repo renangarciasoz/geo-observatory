@@ -15,5 +15,7 @@ One file per decision. Format: Title, Status, Context, Decision, Consequences. N
 | [0009](0009-checker-same-feature-logic.md) | Checker computes features with the same logic as the dataset | Accepted |
 | [0010](0010-checker-security.md) | Checker security: SSRF protection, timeouts, size limits, rate limiting | Accepted |
 | [0011](0011-no-domain-rating-in-checker.md) | Domain Rating is not measured in the checker | Accepted |
-| [0012](0012-action-points-only-from-measured-effects.md) | Action points only from measured effects; unproven advice kept separate | Accepted |
+| [0012](0012-action-points-only-from-measured-effects.md) | Action points only from measured effects, and a checklist instead of a score | Accepted |
 | [0013](0013-recheck-history-client-only.md) | Re-check history is kept in the browser only | Accepted |
+| [0014](0014-technical-blockers-and-crawler-list.md) | Technical blockers and crawler list maintenance | Accepted |
+| [0015](0015-site-mode-limits.md) | Site mode limits | Accepted |

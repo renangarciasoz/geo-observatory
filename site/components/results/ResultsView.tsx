@@ -1,34 +1,39 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Composer, INDUSTRY_LABELS } from "@/components/Composer";
 import { PageTypeSpot } from "@/components/illustrations";
 import { Callout, Card, Tag } from "@/components/ui";
 import { actionStatus, buildActions, type ActionPoint, type ActionStatus } from "@/lib/actions";
 import type { CheckResult } from "@/lib/checkTypes";
+import { IssueCard } from "./IssueCardLite";
 import type { MetricComparison } from "@/lib/compare";
 import { clearHistory, loadHistory, saveSnapshot, snapshotFrom, type Snapshot, type SnapshotMetricKey } from "@/lib/history";
 import { NOT_MEASURED, UNPROVEN } from "@/lib/unproven";
 import { displayUrl } from "./CheckClient";
-import { fmtValue, RangeBar } from "./RangeBar";
+import { fmtValue, RangeBar, RangeLegend } from "./RangeBar";
 import { Sparkline } from "./Sparkline";
 
-const STATUS_TEXT: Record<ActionStatus, string> = { done: "Done", improved: "Improved, not yet in range", no_change: "No change" };
+export const REPORT_KEY = "geo-observatory:report";
+
+const STATUS_TEXT: Record<ActionStatus, string> = { done: "Fixed", improved: "Improved, not yet in range", no_change: "No change" };
 const WHERE_TEXT = { below: "below the middle half", within: "inside the middle half", above: "above the middle half" } as const;
 
 function fmtPoints(v: number): string {
   return `${v > 0 ? "+" : ""}${v.toFixed(1)}`;
 }
 
-function evidenceLine(a: ActionPoint): string {
+export function evidenceLine(a: ActionPoint): string {
   const e = a.effect;
   const ci = e.ciLow !== null && e.ciHigh !== null ? `, 95% CI ${fmtPoints(e.ciLow)} to ${fmtPoints(e.ciHigh)}` : ", band medians, no CI";
   return `Effect ${fmtPoints(e.estimate)} percentile points${ci}. n = ${e.n.toLocaleString("en-US")} pages. Target from ${a.n.toLocaleString("en-US")} top sources in this group.`;
 }
 
 export function ResultsView({ result, started, onRecheck }: { result: CheckResult; started: boolean; onRecheck: () => void }) {
-  const { input, fetch: f, warnings, features, derived, signals, comparison, cannotMeasure, mode } = result;
+  const router = useRouter();
+  const { input, fetch: f, warnings, features, derived, signals, comparison, cannotMeasure, mode, issues, checklist } = result;
   const bandLabel = `${comparison.group.length_band} words`;
   const industryLabel = INDUSTRY_LABELS[comparison.group.industry] ?? comparison.group.industry;
   const [history, setHistory] = useState<Snapshot[]>([]);
@@ -52,18 +57,35 @@ export function ResultsView({ result, started, onRecheck }: { result: CheckResul
     () => (previous ? buildActions({ word_count: previous.metrics.word_count ?? 0, formats: previous.formats }, comparison.profile) : []),
     [previous, comparison.profile],
   );
-  const now = { word_count: features.word_count, formats: { numbers: features.has_numbers, definition: features.has_definition, howto: features.has_howto, comparison: features.has_comparison, qa_format: features.has_qa_format } };
+  const now = {
+    word_count: features.word_count,
+    formats: { numbers: features.has_numbers, definition: features.has_definition, howto: features.has_howto, comparison: features.has_comparison, qa_format: features.has_qa_format },
+  };
   const statusOf = (a: ActionPoint): ActionStatus | null => {
     const before = previousActions.find((p) => p.id === a.id);
     if (!before) return null;
     return actionStatus(before, now, comparison.actions);
   };
   const doneActions = previousActions.filter((p) => !comparison.actions.some((a) => a.id === p.id));
+  const foundIssues = issues.filter((i) => i.found);
+  const clearIssues = issues.filter((i) => !i.found);
+  const previousBlockers = previous?.blockers ?? null;
+  const fixedBlockers = previousBlockers ? previousBlockers.filter((id) => !foundIssues.some((i) => i.id === id)) : [];
+  const newBlockers = previousBlockers ? foundIssues.filter((i) => !previousBlockers.includes(i.id)).map((i) => i.id) : [];
 
   const onClear = () => {
     clearHistory(input.url);
     setHistory([]);
     setCleared(true);
+  };
+
+  const exportPdf = () => {
+    try {
+      sessionStorage.setItem(REPORT_KEY, JSON.stringify(result));
+    } catch {
+      return;
+    }
+    router.push("/check/report");
   };
 
   return (
@@ -74,7 +96,10 @@ export function ResultsView({ result, started, onRecheck }: { result: CheckResul
 
       <header className="rise mt-4">
         <h1 className="break-all text-2xl leading-tight sm:text-3xl">{mode === "draft" ? f.title || "Your draft" : displayUrl(input.finalUrl)}</h1>
-        <p className="mt-2 text-sm text-muted">
+        <p className="mt-3 inline-flex flex-wrap items-center gap-2 rounded-full border border-border bg-surface px-4 py-1.5 font-mono text-sm tabular">
+          <span>{checklist.line}</span>
+        </p>
+        <p className="mt-3 text-sm text-muted">
           {mode === "url" && (f.title ? <span className="text-text">{f.title}</span> : "No title found")}
           {mode === "url" && <> &middot; fetched in {(f.elapsedMs / 1000).toFixed(1)} s{f.fresh ? ", fresh copy requested" : ""}</>}
           {mode === "draft" && `${(f.bytes / 1024).toFixed(0)} KB pasted, nothing stored`}
@@ -87,27 +112,32 @@ export function ResultsView({ result, started, onRecheck }: { result: CheckResul
           ) : null}
           Industry: {INDUSTRY_LABELS[input.industry] ?? input.industry}
         </p>
-        {mode === "url" && (
-          <div className="mt-4 flex flex-wrap items-center gap-2">
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          {mode === "url" && (
             <button
               type="button"
               onClick={onRecheck}
+              title="Fetches a fresh copy. A CDN may still serve the old page for a few minutes."
               className="inline-flex items-center rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-on-accent hover:opacity-90"
             >
-              Re-check this page
+              Re-check
             </button>
-            {history.length > 0 && (
-              <button type="button" onClick={onClear} className="inline-flex items-center rounded-full border border-border px-4 py-1.5 text-sm text-muted hover:text-text">
-                Clear history ({history.length})
-              </button>
-            )}
-            <span className="text-xs text-muted">Re-check asks for a fresh copy. A CDN may still serve the old page for a few minutes.</span>
-          </div>
-        )}
-        {cleared && <p className="mt-2 text-xs text-muted">History cleared from this browser.</p>}
-        {!recorded && mode === "url" && (
-          <p className="mt-2 text-xs text-muted">Reloaded page: not counted as a new check. Use Re-check to record one.</p>
-        )}
+          )}
+          <button type="button" onClick={exportPdf} data-export-pdf className="inline-flex items-center rounded-full border border-border px-4 py-1.5 text-sm hover:border-accent hover:text-accent">
+            Download PDF
+          </button>
+          {mode === "url" && history.length > 0 && !cleared && (
+            <button
+              type="button"
+              onClick={onClear}
+              title="Removes this URL's checks from this browser"
+              className="inline-flex items-center rounded-full border border-border px-4 py-1.5 text-sm text-muted hover:text-text"
+            >
+              Clear history ({history.length}
+              {!recorded ? ", reload not counted" : ""})
+            </button>
+          )}
+        </div>
       </header>
 
       {warnings.length > 0 && (
@@ -120,33 +150,61 @@ export function ResultsView({ result, started, onRecheck }: { result: CheckResul
         </div>
       )}
 
-      <Card className="rise rise-1 mt-8 flex items-start gap-4">
-        <div className="shrink-0 text-text">
-          <PageTypeSpot type={comparison.pageType.name} />
-        </div>
-        <div>
-          <p className="text-xs text-muted">Closest page type</p>
-          <p className="mt-1 text-lg font-semibold tracking-tight">{comparison.pageType.name}</p>
-          <p className="mt-1 text-sm text-muted">{comparison.pageType.description}</p>
-          <p className="mt-2 text-sm">
-            <Link href="/page-types" className="text-accent underline underline-offset-2">
-              The three page types &rarr;
-            </Link>
-          </p>
-        </div>
-      </Card>
+      <section className="rise rise-1 mt-10" aria-labelledby="blockers-title">
+        <h2 id="blockers-title" className="text-xl">
+          Blockers{" "}
+          <span className="font-mono text-sm font-normal text-muted">
+            {checklist.blockers.found} of {checklist.blockers.total}
+          </span>
+        </h2>
+        <p className="mt-1 text-sm text-muted">Facts that stop an AI system from reading the page.</p>
+        {foundIssues.length > 0 && (
+          <ul className="mt-4 space-y-3">
+            {foundIssues.map((i) => (
+              <li key={i.id}>
+                <IssueCard issue={i} status={previousBlockers && !previousBlockers.includes(i.id) ? "new" : null} />
+              </li>
+            ))}
+          </ul>
+        )}
+        {fixedBlockers.length > 0 && (
+          <div className="mt-3 rounded-[var(--radius-card)] border border-border bg-surface-2 px-5 py-3 text-sm">
+            <span className="font-medium">Fixed since the last check:</span> {fixedBlockers.map((id) => issues.find((i) => i.id === id)?.title.toLowerCase() ?? id).join(", ")}.
+          </div>
+        )}
+        <details className="mt-3 rounded-[var(--radius-card)] border border-border bg-surface px-5 py-3">
+          <summary className="cursor-pointer text-sm font-medium">
+            {clearIssues.length} check{clearIssues.length === 1 ? "" : "s"} passed
+          </summary>
+          <ul className="mt-2 space-y-1.5 text-sm">
+            {clearIssues.map((i) => (
+              <li key={i.id} className="flex gap-2">
+                <span className="text-ok" aria-hidden="true">
+                  ✓
+                </span>
+                <span>
+                  <span className="font-medium">{i.title}.</span> <span className="text-muted">{i.fix}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      </section>
 
       <section className="rise rise-2 mt-10" aria-labelledby="actions-title">
         <h2 id="actions-title" className="text-xl">
-          What to change
+          Data-backed checks{" "}
+          <span className="font-mono text-sm font-normal text-muted">
+            {checklist.checks.passing} of {checklist.checks.total} passing
+          </span>
         </h2>
         <p className="mt-1 text-sm text-muted">
-          Only things that are outside the top-source range for your length band ({bandLabel}, {industryLabel.toLowerCase()}) and have a measured effect in the data. Sorted by effect size.
+          Only metrics with a measured effect. Targets are for {bandLabel}, {industryLabel.toLowerCase()}.
         </p>
         {comparison.actions.length === 0 ? (
-          <Callout title="Nothing to change on the measured metrics">
-            Your page is inside the top-source range on every metric that has a measured effect. The comparison below shows the rest.
-          </Callout>
+          <div className="mt-4">
+            <Callout title="Nothing to change on the measured metrics">Every check with a measured effect passes.</Callout>
+          </div>
         ) : (
           <ol className="mt-4 space-y-3">
             {comparison.actions.map((a, i) => {
@@ -178,64 +236,130 @@ export function ResultsView({ result, started, onRecheck }: { result: CheckResul
         )}
         {doneActions.length > 0 && (
           <div className="mt-3 rounded-[var(--radius-card)] border border-border bg-surface-2 px-5 py-3 text-sm">
-            <span className="font-medium">Done since the last check:</span> {doneActions.map((a) => a.title.toLowerCase()).join(", ")}.
+            <span className="font-medium">Fixed since the last check:</span> {doneActions.map((a) => a.title.toLowerCase()).join(", ")}.
           </div>
         )}
+        <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+          {checklist.checks.items.map((c) => (
+            <li key={c.id} className="flex items-start gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm">
+              <span className={c.status === "fail" ? "text-warn" : c.status === "pass" ? "text-ok" : "text-muted"} aria-hidden="true">
+                {c.status === "fail" ? "✕" : c.status === "pass" ? "✓" : "–"}
+              </span>
+              <span>
+                <span className="font-medium">{c.label}</span>
+                <span className="sr-only">: {c.status === "fail" ? "failing" : c.status === "pass" ? "passing" : "no action"}</span>
+                <span className="block text-xs text-muted">{c.note}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="rise rise-2 mt-10" aria-labelledby="unproven-title">
+        <div className="rounded-[var(--radius-card)] border-2 border-dashed border-border p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="unproven-title" className="text-xl">
+              Might help, not proven
+            </h2>
+            <Tag>Not proven by this data</Tag>
+          </div>
+          <p className="mt-1 text-sm text-muted">Common advice the dataset did not measure. No target, no priority.</p>
+          <ul className="mt-4 divide-y divide-border">
+            {UNPROVEN.map((item) => {
+              const detected = item.signal ? signals[item.signal] : null;
+              return (
+                <li key={item.id} className="py-3">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <p className="font-medium">{item.title}</p>
+                    <span className="font-mono text-xs text-muted">{detected === null ? "not checked" : detected ? item.detectedLabel?.yes : item.detectedLabel?.no}</span>
+                  </div>
+                  <p className="text-sm text-muted">{item.why}</p>
+                  <p className="text-xs text-muted">{NOT_MEASURED}</p>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </section>
 
       {previous && (
-        <section className="rise rise-2 mt-10" aria-labelledby="change-title">
+        <section className="rise rise-3 mt-10" aria-labelledby="change-title">
           <h2 id="change-title" className="text-xl">
             Since your last check
           </h2>
           <p className="mt-1 text-sm text-muted">
-            Previous check {new Date(previous.checkedAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}. This shows that the page&apos;s features moved toward what top sources look like. It does not show the page will be cited more.
+            Previous check {new Date(previous.checkedAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}. Shows that the page moved toward what top sources look like, not that
+            it will be cited more.
           </p>
+          {previousBlockers && (
+            <p className="mt-2 text-sm">
+              Blockers: {fixedBlockers.length ? `${fixedBlockers.length} fixed` : "none fixed"}
+              {newBlockers.length ? `, ${newBlockers.length} new` : ""}. {foundIssues.length} found now, {previousBlockers.length} before.
+            </p>
+          )}
           <BeforeAfter previous={previous} metrics={comparison.metrics} />
           {history.length >= 3 && (
             <div className="mt-4 flex flex-wrap gap-6">
               <Sparkline values={history.map((h) => h.metrics.word_count ?? 0)} label="Words" format={(v) => Math.round(v).toLocaleString("en-US")} />
               <Sparkline values={history.map((h) => h.metrics.n_formats ?? 0)} label="Formats found" format={(v) => `${Math.round(v)} of 5`} />
+              <Sparkline values={history.map((h) => (h.blockers ?? []).length)} label="Blockers found" format={(v) => `${Math.round(v)}`} />
             </div>
           )}
         </section>
       )}
+
+      <Card className="rise rise-3 mt-10 flex items-start gap-4">
+        <div className="shrink-0 text-text">
+          <PageTypeSpot type={comparison.pageType.name} />
+        </div>
+        <div>
+          <p className="text-xs text-muted">Closest page type</p>
+          <p className="mt-1 text-lg font-semibold tracking-tight">{comparison.pageType.name}</p>
+          <p className="mt-1 text-sm text-muted">{comparison.pageType.description}</p>
+          <p className="mt-2 text-sm">
+            <Link href="/page-types" className="text-accent underline underline-offset-2">
+              The three page types &rarr;
+            </Link>
+          </p>
+        </div>
+      </Card>
 
       <section className="rise rise-3 mt-10" aria-labelledby="metrics-title">
         <h2 id="metrics-title" className="text-xl">
           How your page compares
         </h2>
         <p className="mt-1 text-sm text-muted">
-          Top sources are pages that were the number one source of their answer: {comparison.group.n_top.toLocaleString("en-US")} of them in this group, next to{" "}
-          {comparison.group.n_rest.toLocaleString("en-US")} other cited pages. The band is their middle half. Metrics without a measured effect are shown for context only.
+          Against the {comparison.group.n_top.toLocaleString("en-US")} top sources of {bandLabel}, {industryLabel.toLowerCase()}. Context only for metrics without a measured effect.
         </p>
-        <ul className="mt-4 divide-y divide-border rounded-[var(--radius-card)] border border-border bg-surface">
+        <div className="mt-3">
+          <RangeLegend />
+        </div>
+        <ul className="mt-3 divide-y divide-border rounded-[var(--radius-card)] border border-border bg-surface">
           {comparison.metrics.map((m) => (
             <li key={m.key} className="grid gap-2 px-4 py-3 sm:grid-cols-[180px_1fr] sm:items-center">
               <div>
-                <p className="text-sm font-medium">{m.label}</p>
+                <p className="text-sm font-medium">
+                  {m.label}
+                  {m.measured ? "" : <span className="ml-1.5 font-normal text-muted">(context)</span>}
+                </p>
                 <p className="text-xs text-muted">
                   <span className="font-mono tabular text-text">{fmtValue(m.value, m.format)}</span> &middot; {WHERE_TEXT[m.where]}
-                  {m.measured ? "" : " · no measured effect"}
                 </p>
               </div>
-              <RangeBar value={m.value} top={m.top} format={m.format} label={m.label} previous={previous ? previous.metrics[m.key as SnapshotMetricKey] ?? null : null} />
+              <RangeBar value={m.value} top={m.top} format={m.format} label={m.label} previous={previous ? (previous.metrics[m.key as SnapshotMetricKey] ?? null) : null} />
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="rise rise-3 mt-10" aria-labelledby="formats-title">
+      <section className="mt-10" aria-labelledby="formats-title">
         <h2 id="formats-title" className="text-xl">
           Content formats
         </h2>
-        <p className="mt-1 text-sm text-muted">Found with the same text patterns the dataset used. The percentage is the share of top sources in this group that have it.</p>
+        <p className="mt-1 text-sm text-muted">Same text patterns as the dataset. The percentage is the share of top sources with it.</p>
         <ul className="mt-4 flex flex-wrap gap-2">
           {comparison.formats.map((x) => (
-            <li
-              key={x.key}
-              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm ${x.present ? "border-accent/40 bg-accent-soft" : "border-border bg-surface"}`}
-            >
+            <li key={x.key} className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm ${x.present ? "border-accent/40 bg-accent-soft" : "border-border bg-surface"}`}>
               <span aria-hidden="true">{x.present ? "✓" : "–"}</span>
               <span className="sr-only">{x.present ? "Present:" : "Not found:"}</span>
               <span className="font-medium">{x.label}</span>
@@ -254,35 +378,6 @@ export function ResultsView({ result, started, onRecheck }: { result: CheckResul
         </ul>
       </section>
 
-      <section className="rise rise-3 mt-10" aria-labelledby="unproven-title">
-        <div className="rounded-[var(--radius-card)] border-2 border-dashed border-border p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="unproven-title" className="text-xl">
-              Might help, not proven
-            </h2>
-            <Tag>Not proven by this data</Tag>
-          </div>
-          <p className="mt-1 text-sm text-muted">Common advice our dataset did not measure. Shown for completeness, with no target and no priority.</p>
-          <ul className="mt-4 divide-y divide-border">
-            {UNPROVEN.map((item) => {
-              const detected = item.signal ? signals[item.signal] : null;
-              return (
-                <li key={item.id} className="py-3">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="font-medium">{item.title}</p>
-                    <span className="font-mono text-xs text-muted">
-                      {detected === null ? "not checked" : detected ? item.detectedLabel?.yes : item.detectedLabel?.no}
-                    </span>
-                  </div>
-                  <p className="text-sm text-muted">{item.why}</p>
-                  <p className="text-xs text-muted">{NOT_MEASURED}</p>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </section>
-
       <section className="mt-10" aria-labelledby="limits-title">
         <h2 id="limits-title" className="text-xl">
           What we can&apos;t measure
@@ -292,9 +387,7 @@ export function ResultsView({ result, started, onRecheck }: { result: CheckResul
             <li key={item}>{item}</li>
           ))}
         </ul>
-        <p className="mt-4 text-sm text-muted">
-          This compares page features. It is not a ranking score and does not predict whether your page will be cited. Only cited pages are in the data, so it says what influential pages look like, not what gets a page picked.
-        </p>
+        <p className="mt-4 text-sm text-muted">Not a ranking score. Only cited pages are in the data, so this says what influential pages look like, not what gets a page picked.</p>
       </section>
 
       <details className="mt-10 rounded-[var(--radius-card)] border border-border bg-surface px-5 py-4">
@@ -314,7 +407,12 @@ export function ResultsView({ result, started, onRecheck }: { result: CheckResul
       </details>
 
       <div className="mt-12">
-        <h2 className="text-lg">Check another page</h2>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg">Check another page</h2>
+          <Link href="/site" className="text-sm text-accent underline underline-offset-2">
+            or a whole site &rarr;
+          </Link>
+        </div>
         <div className="mt-3">
           <Composer initialQuestion={input.question} initialIndustry={input.industry} expanded={Boolean(input.question)} allowDraft />
         </div>
@@ -322,6 +420,8 @@ export function ResultsView({ result, started, onRecheck }: { result: CheckResul
     </div>
   );
 }
+
+export { IssueCard };
 
 function BeforeAfter({ previous, metrics }: { previous: Snapshot; metrics: MetricComparison[] }) {
   const rows = metrics

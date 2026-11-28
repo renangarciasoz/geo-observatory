@@ -1,4 +1,4 @@
-# 0012. Action points only from measured effects
+# 0012. Action points only from measured effects, and a checklist instead of a score
 
 ## Status
 
@@ -26,6 +26,15 @@ Formats with a negative effect (numbers, how-to) or a non-significant one (Q&A) 
 Things the dataset did not measure at all (structured data, updated dates, author information, page speed, JavaScript rendering) live in a separate block under the actions, with a dashed border and the label "Not proven by this data". They are listed in one file, `site/lib/unproven.ts`. Where a presence check is cheap and safe, the block shows detected yes or no, with no target and no priority.
 
 The rules live in `site/lib/actions.ts` and `site/lib/effects.ts`, with unit tests for: in range means no action, no measured effect means never an action, negative or non-significant effects are never recommended, and sorting by effect.
+
+### The score is a checklist
+
+The results page shows one line: `Blockers: 1 of 7 found · Data-backed checks: 4 of 6 passing` (`site/lib/checklist.ts`). Two counts, nothing else. There is no 0 to 100 number, no letter grade, no weights, and nothing that reads like a chance of being cited. The dataset only has cited pages and the model explains about a fifth of the variance, so a single number would be an invention.
+
+- Blockers are the seven technical rules in ADR 0014, each found or not.
+- Data-backed checks are the six metrics with a measured effect: page length and the five formats. A check fails when it produced an action. Formats with a negative or non-significant effect cannot produce an action, so they count as passing and are labelled "no action needed", with the reason.
+
+Added on 2026-11-28 with the blockers block.
 
 ## Consequences
 

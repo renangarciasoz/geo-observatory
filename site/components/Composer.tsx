@@ -145,7 +145,7 @@ export function Composer({ initialUrl = "", initialQuestion = "", initialIndustr
         ) : (
           <div className="space-y-2">
             <label htmlFor={`${id}-draft`} className="block px-1 text-xs text-muted">
-              Paste the page text or HTML. It is measured in memory and not stored.
+              Text or HTML. Measured in memory, not stored.
             </label>
             <textarea
               id={`${id}-draft`}
@@ -185,7 +185,7 @@ export function Composer({ initialUrl = "", initialQuestion = "", initialIndustr
             aria-controls={`${id}-options`}
             className="text-sm text-muted hover:text-text"
           >
-            {open ? "Hide options" : "+ Add the question this page should answer, or your industry"}
+            {open ? "Hide options" : "+ Question or industry"}
           </button>
         </div>
 

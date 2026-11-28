@@ -7,6 +7,8 @@ import { Composer, DRAFT_KEY } from "@/components/Composer";
 import { Callout } from "@/components/ui";
 import type { CheckFailure, CheckResult } from "@/lib/checkTypes";
 import { consumePending, markPending } from "@/lib/pending";
+import type { Issue } from "@/lib/blockers";
+import { IssueCard } from "./IssueCardLite";
 import { ResultsView } from "./ResultsView";
 
 /**
@@ -16,7 +18,7 @@ import { ResultsView } from "./ResultsView";
  * checks are recorded in the history.
  */
 type Settled =
-  | { key: string; kind: "error"; error: CheckFailure["error"] }
+  | { key: string; kind: "error"; error: CheckFailure["error"]; issues: Issue[] }
   | { key: string; kind: "done"; result: CheckResult; started: boolean };
 
 const ERROR_HELP: Record<string, { title: string; body: string; href?: string }> = {
@@ -104,11 +106,11 @@ export function CheckClient() {
       .then(async (res) => {
         const body = (await res.json()) as CheckResult | CheckFailure;
         if (body.ok) setSettled({ key: runKey, kind: "done", result: body, started: isDraft || consumePending(key) });
-        else setSettled({ key: runKey, kind: "error", error: body.error });
+        else setSettled({ key: runKey, kind: "error", error: body.error, issues: body.issues ?? [] });
       })
       .catch((err: unknown) => {
         if ((err as { name?: string }).name === "AbortError") return;
-        setSettled({ key: runKey, kind: "error", error: { code: "unknown", message: "Network error." } });
+        setSettled({ key: runKey, kind: "error", error: { code: "unknown", message: "Network error." }, issues: [] });
       });
     return () => controller.abort();
   }, [url, key, run, isDraft, fresh]);
@@ -120,9 +122,8 @@ export function CheckClient() {
     return (
       <div className="mx-auto max-w-[720px]">
         <h1 className="text-2xl font-semibold tracking-tight">Check a page</h1>
-        <p className="mt-2 text-muted">Paste a URL to see how it compares with the most cited pages.</p>
         <div className="mt-6">
-          <Composer allowDraft />
+          <Composer allowDraft autoFocus />
         </div>
       </div>
     );
@@ -149,6 +150,17 @@ export function CheckClient() {
             </Link>
           </p>
         )}
+        {state.issues.length > 0 && (
+          <ul className="mt-6 space-y-3">
+            {state.issues
+              .filter((i) => i.found)
+              .map((i) => (
+                <li key={i.id}>
+                  <IssueCard issue={i} status={null} />
+                </li>
+              ))}
+          </ul>
+        )}
         <div className="mt-6">
           <Composer initialUrl={url} initialQuestion={question} initialIndustry={industry} allowDraft />
         </div>
@@ -173,7 +185,7 @@ function LoadingView({ url }: { url: string }) {
       <BackLink />
       <h1 className="mt-4 break-all text-xl font-semibold tracking-tight">Checking {url}&hellip;</h1>
       <p className="mt-2 text-sm text-muted" aria-live="polite">
-        Fetching the page, then measuring, then comparing. Usually a few seconds, up to 12 on slow sites.
+        Fetching, measuring, comparing. Up to 12 seconds on slow sites.
       </p>
       <div className="mt-8 grid gap-4 sm:grid-cols-2" aria-hidden="true">
         <div className="skeleton h-28" />

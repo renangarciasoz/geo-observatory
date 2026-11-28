@@ -63,6 +63,7 @@ describe("history", () => {
     const parsed = JSON.parse(raw) as Record<string, Snapshot[]>;
     const keys = Object.keys(parsed["https://example.com/a"][0]);
     expect(keys.sort()).toEqual(["checkedAt", "formats", "metrics", "url"]);
+    expect(raw).not.toMatch(/html|<p>|text/i);
   });
 
   it("survives a broken or missing storage", () => {

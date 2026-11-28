@@ -16,6 +16,7 @@ const TOC = [
   ["influence", "How influence is measured"],
   ["percentiles", "Percentiles within platform"],
   ["checker", "How the checker measures your page"],
+  ["blockers", "Blockers and the checklist"],
   ["limitations", "Limitations"],
 ];
 
@@ -107,6 +108,23 @@ export default function MethodologyPage() {
             <li>The page type is the closest of the three clusters on length and headings per 1,000 words. The original clustering also used Domain Rating, formats and title match, so this is an approximation.</li>
             <li>The page body is parsed in memory and dropped. We don&apos;t log URLs or page content. The benchmarks were built on {benchmarks.generated_at} from {benchmarks.rows_with_content.toLocaleString("en-US")} pages with text.</li>
           </ul>
+        </section>
+
+        <section className="space-y-3">
+          <H2 id="blockers">Blockers and the checklist</H2>
+          <p>
+            Before the comparison, seven technical rules run on what the server sent: the HTTP status and redirect chain, noindex in a meta tag or the X-Robots-Tag header, robots.txt rules for the AI
+            crawlers, a canonical that points elsewhere, very little text in the server HTML, paywall markup, and a missing title or h1. Each rule reports the exact evidence (the status chain, the
+            header value, the robots.txt line) and a fix. They are facts about the page, not findings from the dataset, which is why they sit in their own block.
+          </p>
+          <p>
+            The crawler list comes from the vendors&apos; own pages (OpenAI, Perplexity, Google, Anthropic), with the date each was checked. A disallow for a search or user crawler is a blocker; a
+            disallow for a training crawler is a warning, because it does not change whether the page is cited.
+          </p>
+          <p>
+            The line under the title is a checklist, not a score: how many of the seven blocker rules fired, and how many of the six data-backed checks (page length and the five formats) pass. There
+            is no weighted number and no prediction. Only cited pages are in the data and the model explains about a fifth of the variation, so a single number would be made up.
+          </p>
         </section>
 
         <section className="space-y-3">

@@ -55,4 +55,11 @@ export const UNPROVEN: UnprovenItem[] = [
     signal: "js_rendered",
     detectedLabel: { yes: "Looks JavaScript-rendered", no: "Readable without JavaScript" },
   },
+  {
+    id: "llms",
+    title: "An llms.txt file",
+    why: "People suggest it as a plain-text guide for language models. No major engine has said it reads one.",
+    signal: "llms_txt",
+    detectedLabel: { yes: "/llms.txt answers on this host", no: "No /llms.txt on this host" },
+  },
 ];
