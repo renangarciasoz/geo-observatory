@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { MDXRemote } from "next-mdx-remote/rsc";
-import { mdxComponents } from "@/components/mdx";
 import { PostLayout } from "@/components/PostLayout";
+import { renderPost } from "@/lib/mdx";
 import { getAllPosts, getPost } from "@/lib/posts";
 
 export const dynamicParams = false;
@@ -23,9 +22,10 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   const post = getPost(slug);
   if (!post) notFound();
   const all = getAllPosts();
+  const body = await renderPost(post.body);
   return (
     <PostLayout post={post} all={all}>
-      <MDXRemote source={post.body} components={mdxComponents} />
+      {body}
     </PostLayout>
   );
 }

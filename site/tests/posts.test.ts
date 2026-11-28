@@ -24,6 +24,16 @@ describe("posts", () => {
     }
   });
 
+  it("compiles every post with the MDX compiler", async () => {
+    // next-mdx-remote was dropped (archived, and v6 strips the JSX expressions <Val mul={100}> needs). This is the compile step the page runs.
+    const { evaluate } = await import("@mdx-js/mdx");
+    const runtime = await import("react/jsx-runtime");
+    for (const p of getAllPosts()) {
+      const mod = await evaluate(p.body, { ...runtime, development: false });
+      expect(typeof mod.default, `${p.slug} did not compile to a component`).toBe("function");
+    }
+  });
+
   it("turns YAML dates into YYYY-MM-DD strings, never Date objects", () => {
     // YAML parses an unquoted 2026-11-28 as a Date; React cannot render one (build error on /posts/seo).
     const posts = getAllPosts();
