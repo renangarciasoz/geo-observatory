@@ -252,6 +252,21 @@ export default function HomePage() {
               </article>
             ))}
           </div>
+          <h3 className="mt-10 text-lg font-semibold">Compared to classic SEO advice</h3>
+          <p className="mt-2 text-base leading-7">
+            Most of what the data says is the same advice a careful editor would give, with the sizes attached. Write the whole answer, not a teaser: in the data that is length, and it is most of the
+            measurable effect. Say what the thing is and how it differs from the nearest alternative: a definition and a comparison are the two formats that keep an effect at a fixed length. Make sure
+            a plain crawler can read the page: about three in ten cited pages could not be read, and a blocked page scores 0 here. Where the data departs from the usual advice is on authority and on
+            decoration. Compared to classic ranking, where links to the domain are a core signal, influence among cited pages has no positive relationship with Domain Rating on any platform. And
+            compared to the checklists that ask for statistics, FAQ blocks and step lists, the data finds nothing to reward in numbers, Q&amp;A layouts or how-to formatting once length is held fixed.
+            The difference between the two kinds of advice is not that one is wrong; it is that this site only passes on what it measured, and says so when it measured nothing.
+          </p>
+          <p className="mt-3 text-base leading-7">
+            The two also differ in what they can promise. A ranking tool can watch a page move up or down for a query over weeks and attribute the move to a change. This site cannot: the data is one
+            snapshot of pages that were already cited, and the model behind the effects explains about a fifth of the variation. So the checker describes a page against the top sources and stops
+            there, and the score it shows is a tally of measured effects rather than a forecast. The posts above carry the intervals and the limits that make that honest, and the site runs its own
+            checker on its own pages before every release.
+          </p>
           <p className="mt-6 text-sm text-muted">
             Terms like influence percentile, top source and length band are defined in the{" "}
             <Link href="/glossary" className="text-accent underline underline-offset-2">

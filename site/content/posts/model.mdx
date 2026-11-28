@@ -77,6 +77,12 @@ The difference between the score and a predicted percentile is the difference be
 
 Classic SEO tools produce a page score from a list of factors with weights chosen by the vendor, and the weights are the product. This site does the opposite: the weights are the measured effects, published with their intervals, and the list of factors is only the ones with an effect. That makes the score coarse. Two pages in the same length band with the same two formats get the same number, because the data cannot tell them apart. It also makes it honest: when a page scores 87, the missing points are a comparison the page does not have, and the card says so. A vendor score that puts a page at 87 does not come with a sentence saying what the other thirteen are.
 
+## What would make the models better
+
+Three things, none of which this dataset has. The first is pages that were not cited. A model of citation needs both outcomes, and every row here is a page that was picked; with the other half of the world missing, the models can only describe influence among the chosen, which is why they say nothing about selection. The second is interventions. The coefficients describe pages as they were found; nobody lengthened a page, or added a definition to it, and measured the answer before and after. A controlled edit on a set of pages, with the answers collected again, would turn an association into an effect, and the GEO paper's own experiment is the closest thing to that in the literature. The third is the answer itself. The influence score is text overlap with the answer, which rewards pages that get quoted and misses pages that gave the answer its shape without being quoted; a measure that could see how the model used a source, rather than how much of its wording survived, would explain more of the variation.
+
+Until one of those exists, the right use of the models is the one this site makes of them: as a source of measured effect sizes with intervals, not of predictions. The readiness score inherits that limit on purpose. When the planned weekly collector produces its own answers over time, the first of the three gaps starts to close, and the models can be refit on pages that competed and lost as well as pages that won.
+
 ## What we can't say
 
 - Anything about pages that were never cited. The models describe influence among cited pages. The step before, getting picked, is not in the data. A score built on these models would be silent on the thing people most want to know, and the readiness score is silent on it too, on purpose.

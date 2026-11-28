@@ -35,7 +35,7 @@ for (const route of routes) {
     score: body.score.value,
     words: body.features.word_count,
     headings: body.derived.headings_per_1k,
-    blockers: body.issues.filter((i) => i.found).map((i) => `${i.id}${i.severity === "warning" ? " (warning)" : ""}`),
+    blockers: body.issues.filter((i) => i.found).map((i) => `${i.id}${i.severity === "warning" ? " (warning)" : ""}: ${i.evidence}`),
     failing: body.checklist.checks.items.filter((c) => c.status === "fail").map((c) => `${c.id}: ${c.note}`),
     utility: UTILITY.has(route),
   });
