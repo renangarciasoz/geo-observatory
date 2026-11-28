@@ -96,7 +96,7 @@ describe("nearestPageType", () => {
 });
 
 describe("compare", () => {
-  it("builds a full comparison with suggestions tied to findings", () => {
+  it("builds a comparison with data-backed actions only", () => {
     const f = page();
     const d = deriveFeatures(f);
     const c = compare(f, d, "technology", true);
@@ -104,12 +104,16 @@ describe("compare", () => {
     expect(c.group.industry).toBe("technology");
     expect(c.metrics.map((m) => m.key)).toContain("word_count");
     expect(c.metrics.map((m) => m.key)).toContain("title_question_match");
+    expect(c.metrics.find((m) => m.key === "word_count")?.measured).toBe(true);
+    expect(c.metrics.find((m) => m.key === "table_count")?.measured).toBe(false);
     expect(c.formats).toHaveLength(5);
-    const ids = c.suggestions.map((s) => s.id);
-    expect(ids).toContain("comparison"); // page has no comparison
-    expect(ids).not.toContain("definition"); // page has a definition
-    expect(ids).toContain("seo");
-    for (const s of c.suggestions) expect(s.href).toMatch(/^\/(length|formats|page-types|seo|platforms)$/);
+    expect(c.formats.find((x) => x.key === "numbers")?.effect.direction).toBe("negative");
+    const ids = c.actions.map((a) => a.id);
+    expect(ids).toContain("format-comparison"); // missing, positive effect
+    expect(ids).not.toContain("format-definition"); // present
+    expect(ids).not.toContain("format-howto"); // negative effect, never recommended
+    expect(ids).not.toContain("format-qa_format"); // not significant, never recommended
+    for (const a of c.actions) expect(a.effect.findingHref).toMatch(/^\/(length|formats)$/);
   });
 
   it("hides the title metric without a question", () => {
@@ -118,16 +122,17 @@ describe("compare", () => {
     expect(c.metrics.map((m) => m.key)).not.toContain("title_question_match");
   });
 
-  it("leads with length for very short pages", () => {
+  it("leads with length for very short pages and skips headings per 1k", () => {
     const f = page({ word_count: 40, heading_total: 0 });
     const c = compare(f, deriveFeatures(f), "all", false);
-    expect(c.suggestions[0].id).toBe("length-short");
+    expect(c.actions[0].id).toBe("length");
     expect(c.metrics.map((m) => m.key)).not.toContain("headings_per_1k");
   });
 
-  it("notes diminishing returns on very long pages", () => {
-    const f = page({ word_count: 8000 });
+  it("exposes the group profile the browser needs to re-run the rules", () => {
+    const f = page();
     const c = compare(f, deriveFeatures(f), "all", false);
-    expect(c.suggestions.map((s) => s.id)).toContain("length-long");
+    expect(c.profile.word_count).not.toBeNull();
+    expect(Object.keys(c.profile.formats).sort()).toEqual(["comparison", "definition", "howto", "numbers", "qa_format"]);
   });
 });

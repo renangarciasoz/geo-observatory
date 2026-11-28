@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
-import type { CheckFailure, CheckResult } from "@/lib/checkTypes";
-import { Composer } from "@/components/Composer";
+import { useCallback, useEffect, useState } from "react";
+import { Composer, DRAFT_KEY } from "@/components/Composer";
 import { Callout } from "@/components/ui";
+import type { CheckFailure, CheckResult } from "@/lib/checkTypes";
 import { ResultsView } from "./ResultsView";
 
 /** A finished request, tagged with the query it answered so a new query shows the loading view. */
@@ -30,34 +30,82 @@ const ERROR_HELP: Record<string, { title: string; body: string; href?: string }>
   tls: { title: "The site's HTTPS certificate failed to verify.", body: "We don't skip certificate checks." },
   too_many_redirects: { title: "Too many redirects.", body: "The link bounced more than three times. Try the final URL instead." },
   rate_limited: { title: "Too many checks from your network.", body: "Try again in a minute." },
+  too_large: { title: "That draft is too big.", body: "Drafts are limited to 3 MB." },
+  no_draft: { title: "No draft to check.", body: "Paste your text or HTML on the home page and submit it again." },
   unknown: { title: "We couldn't fetch this page.", body: "Try again. If it keeps failing, the site may be blocking crawlers in a way we don't detect." },
 };
+
+interface StoredDraft {
+  draft: string;
+  title: string;
+  question: string;
+  industry: string;
+}
+
+function readDraft(): StoredDraft | null {
+  try {
+    const raw = sessionStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<StoredDraft>;
+    if (typeof parsed.draft !== "string") return null;
+    return { draft: parsed.draft, title: parsed.title ?? "", question: parsed.question ?? "", industry: parsed.industry ?? "all" };
+  } catch {
+    return null;
+  }
+}
 
 export function CheckClient() {
   const params = useSearchParams();
   const url = params.get("url") ?? "";
   const question = params.get("q") ?? "";
   const industry = params.get("industry") ?? "all";
-  const key = new URLSearchParams({ url, question, industry }).toString();
+  const isDraft = params.get("draft") === "1";
+  const key = isDraft ? "draft" : new URLSearchParams({ url, question, industry }).toString();
   const [settled, setSettled] = useState<Settled | null>(null);
+  const [run, setRun] = useState(0);
+  const [fresh, setFresh] = useState(false);
+
+  const recheck = useCallback(() => {
+    setFresh(true);
+    setSettled(null);
+    setRun((n) => n + 1);
+  }, []);
 
   useEffect(() => {
-    if (!url) return;
+    if (!url && !isDraft) return;
     const controller = new AbortController();
-    fetch(`/api/check?${key}`, { signal: controller.signal })
+    const runKey = `${key}#${run}`;
+    const request = isDraft
+      ? (() => {
+          const stored = readDraft();
+          if (!stored) {
+            return Promise.resolve(new Response(JSON.stringify({ ok: false, error: { code: "no_draft", message: "No draft." } }), { status: 400 }));
+          }
+          return fetch("/api/check", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(stored),
+            signal: controller.signal,
+            cache: "no-store",
+          });
+        })()
+      : fetch(`/api/check?${key}${fresh ? "&fresh=1" : ""}`, { signal: controller.signal, cache: "no-store" });
+
+    request
       .then(async (res) => {
         const body = (await res.json()) as CheckResult | CheckFailure;
-        if (body.ok) setSettled({ key, kind: "done", result: body });
-        else setSettled({ key, kind: "error", error: body.error });
+        if (body.ok) setSettled({ key: runKey, kind: "done", result: body });
+        else setSettled({ key: runKey, kind: "error", error: body.error });
       })
       .catch((err: unknown) => {
         if ((err as { name?: string }).name === "AbortError") return;
-        setSettled({ key, kind: "error", error: { code: "unknown", message: "Network error." } });
+        setSettled({ key: runKey, kind: "error", error: { code: "unknown", message: "Network error." } });
       });
     return () => controller.abort();
-  }, [url, key]);
+  }, [url, key, run, isDraft, fresh]);
 
-  const state = !url ? { kind: "idle" as const } : settled && settled.key === key ? settled : { kind: "loading" as const };
+  const runKey = `${key}#${run}`;
+  const state = !url && !isDraft ? { kind: "idle" as const } : settled && settled.key === runKey ? settled : { kind: "loading" as const };
 
   if (state.kind === "idle") {
     return (
@@ -65,14 +113,14 @@ export function CheckClient() {
         <h1 className="text-2xl font-semibold tracking-tight">Check a page</h1>
         <p className="mt-2 text-muted">Paste a URL to see how it compares with the most cited pages.</p>
         <div className="mt-6">
-          <Composer />
+          <Composer allowDraft />
         </div>
       </div>
     );
   }
 
   if (state.kind === "loading") {
-    return <LoadingView url={url} />;
+    return <LoadingView url={isDraft ? "your draft" : displayUrl(url)} />;
   }
 
   if (state.kind === "error") {
@@ -93,13 +141,13 @@ export function CheckClient() {
           </p>
         )}
         <div className="mt-6">
-          <Composer initialUrl={url} initialQuestion={question} initialIndustry={industry} />
+          <Composer initialUrl={url} initialQuestion={question} initialIndustry={industry} allowDraft />
         </div>
       </div>
     );
   }
 
-  return <ResultsView result={state.result} />;
+  return <ResultsView result={state.result} onRecheck={recheck} />;
 }
 
 function BackLink() {
@@ -114,7 +162,7 @@ function LoadingView({ url }: { url: string }) {
   return (
     <div className="mx-auto max-w-[720px]">
       <BackLink />
-      <h1 className="mt-4 break-all text-xl font-semibold tracking-tight">Checking {displayUrl(url)}&hellip;</h1>
+      <h1 className="mt-4 break-all text-xl font-semibold tracking-tight">Checking {url}&hellip;</h1>
       <p className="mt-2 text-sm text-muted" aria-live="polite">
         Fetching the page, then measuring, then comparing. Usually a few seconds, up to 12 on slow sites.
       </p>
@@ -124,9 +172,11 @@ function LoadingView({ url }: { url: string }) {
         <div className="skeleton h-64 sm:col-span-2" />
         <div className="skeleton h-40 sm:col-span-2" />
       </div>
-      <Callout>
-        <p>While you wait: pages under 100 words were barely used by any platform. Length is the strongest signal in the data.</p>
-      </Callout>
+      <div className="mt-6">
+        <Callout>
+          <p>While you wait: pages under 100 words were barely used by any platform. Length is the strongest signal in the data.</p>
+        </Callout>
+      </div>
     </div>
   );
 }

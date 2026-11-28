@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "./Logo";
 
 const NAV = [
   { href: "/#findings", label: "Findings" },
@@ -10,9 +11,7 @@ export function SiteHeader() {
   return (
     <header className="w-full">
       <div className="mx-auto flex max-w-[1040px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-5 sm:px-6">
-        <Link href="/" className="font-semibold tracking-tight">
-          geo-observatory
-        </Link>
+        <Logo />
         <nav aria-label="Main">
           <ul className="flex items-center gap-5 text-sm text-muted">
             {NAV.map((item) => (

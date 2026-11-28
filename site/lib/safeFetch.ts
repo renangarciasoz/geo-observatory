@@ -183,7 +183,12 @@ async function readCapped(body: ReadableStream<Uint8Array>, signal: AbortSignal)
   return { bytes: out, truncated };
 }
 
-export async function fetchPage(target: URL): Promise<FetchedPage> {
+export interface FetchOptions {
+  /** Ask caches along the way for a fresh copy (a re-check). A CDN may still serve an old one. */
+  fresh?: boolean;
+}
+
+export async function fetchPage(target: URL, options: FetchOptions = {}): Promise<FetchedPage> {
   const started = Date.now();
   const signal = AbortSignal.timeout(TIMEOUT_MS);
   let url = target;
@@ -200,6 +205,7 @@ export async function fetchPage(target: URL): Promise<FetchedPage> {
           "user-agent": USER_AGENT,
           accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.1",
           "accept-language": "en",
+          ...(options.fresh ? { "cache-control": "no-cache", pragma: "no-cache" } : {}),
         },
       });
 

@@ -8,6 +8,7 @@
  */
 import { Readability } from "@mozilla/readability";
 import { parseHTML } from "linkedom";
+import type { PageSignals } from "./checkTypes";
 import { computeFeatures, type PageFeatures } from "./features";
 
 export interface ExtractResult {
@@ -19,6 +20,8 @@ export interface ExtractResult {
   looksJsRendered: boolean;
   /** Number of script tags in the raw HTML. */
   scriptCount: number;
+  /** Presence checks for the "not proven" block. */
+  signals: PageSignals;
 }
 
 const JS_WORD_THRESHOLD = 50;
@@ -30,10 +33,26 @@ function documentTitle(document: Document): string {
   return title.replace(/\s+/g, " ").trim();
 }
 
+/** Booleans only. Runs on the full document before Readability strips anything. */
+function detectSignals(document: Document): Omit<PageSignals, "js_rendered"> {
+  const has = (selector: string) => document.querySelector(selector) !== null;
+  return {
+    json_ld: has('script[type="application/ld+json"]'),
+    dated:
+      has("time") ||
+      has('meta[property="article:modified_time"]') ||
+      has('meta[property="article:published_time"]') ||
+      has('meta[name="last-modified"]') ||
+      has('[itemprop="dateModified"]'),
+    author: has('meta[name="author"]') || has('[rel="author"]') || has('[itemprop="author"]') || has('meta[property="article:author"]'),
+  };
+}
+
 export function extractPage(html: string, url: string, question = ""): ExtractResult {
   const { document } = parseHTML(html);
   const scriptCount = document.querySelectorAll("script").length;
   const fallbackTitle = documentTitle(document);
+  const presence = detectSignals(document as unknown as Document);
 
   let contentHtml = "";
   let title = fallbackTitle;
@@ -63,5 +82,12 @@ export function extractPage(html: string, url: string, question = ""): ExtractRe
     features.word_count < JS_WORD_THRESHOLD && (html.length > JS_HTML_THRESHOLD || scriptCount > JS_SCRIPT_THRESHOLD);
 
   void url; // reserved for relative URL handling if Readability needs it later
-  return { title, features, usedReadability, looksJsRendered, scriptCount };
+  return {
+    title,
+    features,
+    usedReadability,
+    looksJsRendered,
+    scriptCount,
+    signals: { ...presence, js_rendered: looksJsRendered },
+  };
 }

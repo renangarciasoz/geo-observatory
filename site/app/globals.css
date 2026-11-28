@@ -1,63 +1,84 @@
 @import "tailwindcss";
 
 /* Light palette on bare :root. Dark overrides follow the system unless the
-   viewer picked a theme (data-theme on <html>). */
+   viewer picked a theme (data-theme on <html>). All text tokens meet WCAG AA
+   (4.5:1) on both bg and surface; see docs/brand/README.md for the numbers. */
 :root {
-  --bg: #f5f5f5;
+  --bg: #faf7f2;
   --surface: #ffffff;
-  --border: #e5e5e5;
-  --text: #171717;
-  --muted: #6b6b6b;
+  --surface-2: #f3ede4;
+  --border: #e6dfd4;
+  --text: #1c1917;
+  --muted: #6b6460;
   --accent: #c2410c;
+  --accent-strong: #ea580c;
+  --accent-soft: #ffedd5;
+  --on-accent: #ffffff;
   --ok: #15803d;
   --warn: #b45309;
   --chatgpt: #10a37f;
   --google: #4285f4;
   --perplexity: #20808d;
+  --shadow: 0 1px 2px rgb(28 25 23 / 0.06), 0 8px 24px -12px rgb(28 25 23 / 0.12);
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f0f0f;
-    --surface: #1a1a1a;
-    --border: #2a2a2a;
-    --text: #ededed;
-    --muted: #a3a3a3;
+    --bg: #161311;
+    --surface: #211d1a;
+    --surface-2: #2a2521;
+    --border: #38312b;
+    --text: #f3ede6;
+    --muted: #aaa39c;
     --accent: #fb923c;
+    --accent-strong: #fb923c;
+    --accent-soft: #3a2415;
+    --on-accent: #1c1917;
     --ok: #4ade80;
     --warn: #fbbf24;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.5);
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #0f0f0f;
-  --surface: #1a1a1a;
-  --border: #2a2a2a;
-  --text: #ededed;
-  --muted: #a3a3a3;
+  --bg: #161311;
+  --surface: #211d1a;
+  --surface-2: #2a2521;
+  --border: #38312b;
+  --text: #f3ede6;
+  --muted: #aaa39c;
   --accent: #fb923c;
+  --accent-strong: #fb923c;
+  --accent-soft: #3a2415;
+  --on-accent: #1c1917;
   --ok: #4ade80;
   --warn: #fbbf24;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.5);
   color-scheme: dark;
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
   --color-border: var(--border);
   --color-text: var(--text);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-chatgpt: var(--chatgpt);
   --color-google: var(--google);
   --color-perplexity: var(--perplexity);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display), Georgia, "Times New Roman", serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
-  --radius-card: 16px;
+  --radius-card: 18px;
   --radius-composer: 24px;
 }
 
@@ -75,10 +96,25 @@ body {
   color: var(--text);
   font-size: 16px;
   line-height: 1.6;
+  overflow-x: hidden;
 }
 
 a {
   color: inherit;
+}
+
+h1,
+h2,
+h3,
+.display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-variation-settings: "opsz" 48, "SOFT" 30;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
 :focus-visible {
@@ -87,11 +123,60 @@ a {
   border-radius: 6px;
 }
 
+/* Motion: subtle, and off when the viewer asked for less. */
+.rise {
+  animation: rise 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.rise-1 {
+  animation-delay: 60ms;
+}
+
+.rise-2 {
+  animation-delay: 120ms;
+}
+
+.rise-3 {
+  animation-delay: 180ms;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.orbit {
+  transform-origin: 50% 50%;
+  animation: orbit 60s linear infinite;
+}
+
+.orbit-counter {
+  transform-origin: 50% 50%;
+  animation: orbit 60s linear infinite reverse;
+}
+
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.dot-move {
+  transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
@@ -104,7 +189,7 @@ a {
   background: linear-gradient(90deg, var(--border) 25%, var(--surface) 50%, var(--border) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s ease infinite;
-  border-radius: 8px;
+  border-radius: 10px;
 }
 
 @keyframes shimmer {

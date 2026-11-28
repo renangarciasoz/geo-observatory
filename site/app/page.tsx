@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Composer, FocusChip } from "@/components/Composer";
+import { FindingSpot, HeroIllustration } from "@/components/illustrations";
 import { Chip, Container, LinkCard, Section } from "@/components/ui";
 import { FINDINGS } from "@/lib/findings";
 
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 const FAQ = [
   {
     q: "Do you store my page?",
-    a: "No. The server fetches it, measures it in memory and returns numbers. The URL you typed stays in your browser's address bar and nowhere else.",
+    a: "No. The server fetches it, measures it in memory and returns numbers. Your check history, if you keep one, lives in your own browser and nowhere else.",
   },
   {
     q: "Why no Domain Rating?",
@@ -21,29 +22,34 @@ const FAQ = [
     a: "No. We compare your page's features with the pages that were the number one source of an AI answer. We can't see the answer your page would get, so we can't score it.",
   },
   {
-    q: "Which AI engines does this cover?",
-    a: "The dataset covers ChatGPT, Google AI Overviews and Perplexity, 602 prompts, collected once in 2026 by GEO Citation Lab. One snapshot, English only.",
+    q: "Why so few suggestions?",
+    a: "We only suggest a change when your page is outside the top-source range and the data measured an effect for that change. Everything else is shown as context, not advice.",
   },
   {
-    q: "Where does the data come from?",
-    a: "GEO Citation Lab, CC BY 4.0. The analysis was a UCLA Data Visualization class project. The methodology page has the details.",
+    q: "Which AI engines does this cover?",
+    a: "The dataset covers ChatGPT, Google AI Overviews and Perplexity, 602 prompts, collected once in 2026 by GEO Citation Lab. One snapshot, English only.",
   },
 ];
 
 export default function HomePage() {
   return (
     <>
-      <Section className="pt-10 sm:pt-16">
-        <Container>
-          <h1 className="text-[2rem] font-semibold leading-[1.15] tracking-tight sm:text-[2.75rem]">
-            Will AI answers lean on your page?
-          </h1>
-          <p className="mt-4 max-w-[56ch] text-lg text-muted">
-            Paste a URL. We measure it the way a dataset of 23,000 AI citations was measured, and show you where it
-            stands against the pages ChatGPT, Google and Perplexity actually relied on.
-          </p>
-          <div className="mt-8">
-            <Composer />
+      <Section className="pt-8 sm:pt-14">
+        <Container wide>
+          <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+            <div>
+              <h1 className="text-[2.25rem] leading-[1.08] sm:text-[3.25rem]">Will AI answers lean on your page?</h1>
+              <p className="mt-4 max-w-[52ch] text-lg text-muted">
+                Paste a URL. We measure it the way a dataset of 23,000 AI citations was measured, and show you where it stands against the
+                pages ChatGPT, Google and Perplexity actually relied on.
+              </p>
+            </div>
+            <div className="mx-auto w-full max-w-[380px] text-text lg:max-w-none">
+              <HeroIllustration className="h-auto w-full" />
+            </div>
+          </div>
+          <div className="mt-8 max-w-[760px]">
+            <Composer allowDraft />
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
             <FocusChip>Check my page</FocusChip>
@@ -58,12 +64,12 @@ export default function HomePage() {
       <Section id="findings" className="pt-0">
         <Container wide>
           <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-2xl font-semibold tracking-tight">What we found</h2>
+            <h2 className="text-2xl">What we found</h2>
             <p className="text-sm text-muted">23,337 citations, 3 platforms, 602 prompts</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             {FINDINGS.map((f) => (
-              <LinkCard key={f.slug} href={f.href} title={f.title} tags={f.tags}>
+              <LinkCard key={f.slug} href={f.href} title={f.title} tags={f.tags} art={<FindingSpot slug={f.slug} />}>
                 {f.short}
               </LinkCard>
             ))}
@@ -73,15 +79,15 @@ export default function HomePage() {
 
       <Section className="pt-0">
         <Container>
-          <h2 className="text-2xl font-semibold tracking-tight">How it works</h2>
+          <h2 className="text-2xl">How it works</h2>
           <ol className="mt-6 grid gap-4 sm:grid-cols-3">
             {[
               ["Fetch", "We fetch your page like a plain crawler, with a 10 second limit. No JavaScript runs."],
               ["Measure", "We pull out the main content and count what the dataset counted: words, headings, lists, and five content formats."],
-              ["Compare", "We put your numbers next to the top sources of the same length and industry, and link each gap to the finding behind it."],
+              ["Compare", "We put your numbers next to the top sources of the same length and industry, and only suggest changes the data measured."],
             ].map(([title, body], i) => (
               <li key={title} className="rounded-[var(--radius-card)] border border-border bg-surface p-5">
-                <p className="text-xs text-muted">Step {i + 1}</p>
+                <p className="font-mono text-xs text-accent">0{i + 1}</p>
                 <p className="mt-1 font-semibold">{title}</p>
                 <p className="mt-1 text-sm text-muted">{body}</p>
               </li>
@@ -92,12 +98,12 @@ export default function HomePage() {
 
       <Section className="pt-0">
         <Container>
-          <h2 className="text-2xl font-semibold tracking-tight">Questions</h2>
+          <h2 className="text-2xl">Questions</h2>
           <div className="mt-6 divide-y divide-border rounded-[var(--radius-card)] border border-border bg-surface">
             {FAQ.map((item) => (
               <details key={item.q} className="group px-5 py-4">
                 <summary className="cursor-pointer list-none font-medium [&::-webkit-details-marker]:hidden">
-                  <span className="mr-2 inline-block text-muted transition-transform group-open:rotate-90">&rsaquo;</span>
+                  <span className="mr-2 inline-block text-accent transition-transform group-open:rotate-90">&rsaquo;</span>
                   {item.q}
                 </summary>
                 <p className="mt-2 pl-5 text-sm text-muted">{item.a}</p>

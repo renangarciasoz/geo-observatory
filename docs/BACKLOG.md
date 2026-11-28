@@ -2,7 +2,24 @@
 
 Grouped by area. Each item: why (the finding behind it), acceptance criteria, label, size (S under a day, M a few days, L a week or more). No GitHub issues yet; the gh CLI isn't set up in the working environment.
 
+## Done
+
+- Site v0.2 (2026-11-28): warm palette with light and dark themes, Fraunces display type, orbit logo, inline SVG illustrations, range bars on the results page.
+- Action points only from measured effects (ADR 0012): `site/lib/effects.ts`, `site/lib/actions.ts`, unit tests.
+- "Might help, not proven" block with cheap presence checks (`site/lib/unproven.ts`).
+- Re-check with client-only history, before and after view, sparklines (ADR 0013).
+- "Check a draft": pasted text or HTML measured in memory (`site/lib/draft.ts`).
+- Lint (`eslint-config-next`) and a Playwright screenshot script.
+
 ## Analysis
+
+### Export the full model coefficients
+
+Why: the checker can only cite effects that are in `data/public`. The linear and logistic models also estimate page length (log words), headings per 1,000 words, title match and Domain Rating, but only the format terms were exported. Headings and title match are therefore comparison-only on the results page.
+
+Acceptance: `data/public/model_effects.json` with every term of `lm_geo` and `glm_geo` (estimate, CI, p, n); `site/lib/effects.ts` reads structure and title match from it; the action rules and tests cover them; the methodology page lists the model n from the file instead of a constant.
+
+Label: analysis, site. Size: S.
 
 ### Models per platform
 
@@ -52,6 +69,14 @@ Acceptance: `data/public/page_type_centroids.json` with the five scaled centroid
 
 Label: analysis, site. Size: S.
 
+### More effects once the dataset refreshes
+
+Why: the action rules are only as rich as the exported effects. When the collector produces a new snapshot, the same models can be refit and the checker picks up any new or changed coefficient without code changes, as long as the JSON shapes stay the same.
+
+Acceptance: a documented refit procedure in `analysis/` (the R file stays the student's); a version field in the exported effect files; the methodology page shows the dataset date the effects come from.
+
+Label: analysis, data. Size: S.
+
 ## Collector
 
 ### Weekly collector
@@ -96,6 +121,14 @@ Label: collector. Size: M.
 
 ## Site
 
+### Measure the unproven items properly or drop them
+
+Why: the "Might help, not proven" block lists structured data, dates, author info, page speed and JavaScript rendering. The honest next step is to measure them in the collector's data so they either become effects or get removed.
+
+Acceptance: the collector records the same presence flags per cited page; one analysis pass per item; each item either moves to `format_effects.json`-style evidence or stays in the block with a "measured, no effect" note.
+
+Label: site, collector, analysis. Size: M.
+
 ### Time series view
 
 Why: once the collector runs, the interesting question is change over time.
@@ -114,17 +147,25 @@ Label: site. Size: M.
 
 ### Shareable results link without storing page content
 
-Why: people want to send results to a colleague. ADR 0005 forbids storing the page.
+Why: people want to send results to a colleague. ADR 0005 forbids storing the page, and ADR 0013 keeps history in the browser.
 
 Acceptance: a share link that encodes the computed metrics (not the page) in the URL or in a short-lived signed token, with a note that it is a snapshot from a given date; the results page can render from that payload without re-fetching.
 
 Label: site. Size: S.
 
+### Draft diff against the live page
+
+Why: "Check a draft" measures pasted text on its own. Comparing a draft with the live URL in one view would show the before and after without publishing.
+
+Acceptance: a draft check can be filed under a URL the user names; the before and after view then compares the draft with the last live check; nothing leaves the browser except the draft text for measurement.
+
+Label: site. Size: S.
+
 ### Optional AI-written suggestions
 
-Why: the current suggestions are rule-based and tied to findings, which is honest but generic. A model could tailor them to the page's topic.
+Why: the action points are rule-based and tied to findings, which is honest but generic. A model could tailor the wording to the page's topic.
 
-Acceptance: an opt-in button that sends the metrics and the user's question (never the page text) to a model and shows suggestions clearly marked as generated; off by default; cost cap.
+Acceptance: an opt-in button that sends the metrics and the user's question (never the page text) to a model and shows suggestions clearly marked as generated; off by default; cost cap; never adds an action the rules didn't produce.
 
 Label: site. Size: M.
 

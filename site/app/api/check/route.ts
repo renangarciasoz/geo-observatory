@@ -1,15 +1,18 @@
 /**
- * GET /api/check?url=...&question=...&industry=...
- * POST /api/check  { url, question?, industry? }
+ * GET  /api/check?url=...&question=...&industry=...&fresh=1
+ * POST /api/check  { url, question?, industry?, fresh? }
+ * POST /api/check  { draft, title?, question?, industry? }   (pasted HTML or text)
  *
- * Fetches the page, measures it the way the dataset was measured, compares it
- * with the benchmarks, and returns metrics. The page body lives only inside
- * this request. Nothing about it is logged or stored (ADR 0005, 0010).
+ * Fetches the page (or takes the pasted draft), measures it the way the
+ * dataset was measured, compares it with the benchmarks, and returns metrics.
+ * The page body lives only inside this request. Nothing about it is logged
+ * or stored (ADR 0005, 0010). History lives in the visitor's browser (ADR 0013).
  */
 import { NextResponse } from "next/server";
 import { compare } from "@/lib/compare";
 import { isIndustry } from "@/lib/benchmarks";
 import type { CheckFailure, CheckResult, CheckWarning } from "@/lib/checkTypes";
+import { draftToDocument, MAX_DRAFT_CHARS } from "@/lib/draft";
 import { extractPage } from "@/lib/extract";
 import { deriveFeatures } from "@/lib/features";
 import { checkRateLimit, clientKey } from "@/lib/ratelimit";
@@ -25,6 +28,7 @@ const CANNOT_MEASURE = [
 ];
 
 const MAX_QUESTION = 300;
+const MAX_TITLE = 300;
 
 function fail(code: string, message: string, httpStatus: number, status?: number, extraHeaders?: Record<string, string>) {
   const body: CheckFailure = { ok: false, error: { code, message, status } };
@@ -50,7 +54,20 @@ function fetchErrorResponse(err: FetchError) {
   }
 }
 
-async function handle(urlInput: string, questionInput: string, industryInput: string, headers: Headers) {
+interface Inputs {
+  url: string;
+  draft: string;
+  title: string;
+  question: string;
+  industry: string;
+  fresh: boolean;
+}
+
+function cleanText(value: string, max: number): string {
+  return value.replace(/\s+/g, " ").trim().slice(0, max);
+}
+
+async function handle(raw: Inputs, headers: Headers) {
   const limit = checkRateLimit(clientKey(headers));
   if (!limit.allowed) {
     return fail("rate_limited", "Too many checks from your network. Try again in a minute.", 429, undefined, {
@@ -58,36 +75,55 @@ async function handle(urlInput: string, questionInput: string, industryInput: st
     });
   }
 
-  const question = questionInput.replace(/\s+/g, " ").trim().slice(0, MAX_QUESTION);
-  const industry = isIndustry(industryInput) ? industryInput : "all";
+  const question = cleanText(raw.question, MAX_QUESTION);
+  const industry = isIndustry(raw.industry) ? raw.industry : "all";
+  const warnings: CheckWarning[] = [];
 
-  let target: URL;
-  try {
-    target = parseTargetUrl(urlInput);
-  } catch (err) {
-    return fetchErrorResponse(err as FetchError);
-  }
-  if (isVideoHost(target.hostname)) {
-    return fail("video", "We can't measure video. The dataset's influence score is text-based, and video pages were dropped from the analysis.", 422);
+  let html: string;
+  let finalUrl = "";
+  let targetUrl = "";
+  let fetchInfo = { status: 0, elapsedMs: 0, bytes: 0, redirects: 0 };
+  let mode: CheckResult["mode"] = "url";
+
+  if (raw.draft) {
+    mode = "draft";
+    if (raw.draft.length > MAX_DRAFT_CHARS) return fail("too_large", "Drafts are limited to 3 MB.", 413);
+    html = draftToDocument(raw.draft, cleanText(raw.title, MAX_TITLE) || "Draft");
+    fetchInfo = { status: 0, elapsedMs: 0, bytes: Buffer.byteLength(raw.draft, "utf8"), redirects: 0 };
+    warnings.push({ code: "draft", message: "This is a pasted draft. Published pages can differ once templates, navigation and scripts are added." });
+  } else {
+    let target: URL;
+    try {
+      target = parseTargetUrl(raw.url);
+    } catch (err) {
+      return fetchErrorResponse(err as FetchError);
+    }
+    if (isVideoHost(target.hostname)) {
+      return fail("video", "We can't measure video. The dataset's influence score is text-based, and video pages were dropped from the analysis.", 422);
+    }
+    targetUrl = target.toString();
+    let page;
+    try {
+      page = await fetchPage(target, { fresh: raw.fresh });
+    } catch (err) {
+      return fetchErrorResponse(err as FetchError);
+    }
+    if (looksLikeChallenge(page.html)) {
+      return fail("blocked_page", "This site blocked our crawler.", 422, page.status);
+    }
+    html = page.html;
+    finalUrl = page.finalUrl;
+    fetchInfo = { status: page.status, elapsedMs: page.elapsedMs, bytes: page.bytes, redirects: page.redirects };
+    if (page.truncated) warnings.push({ code: "truncated", message: "This page is over 3 MB. We measured the first 3 MB only." });
+    if (page.redirects > 0) {
+      warnings.push({ code: "redirected", message: `The link redirected ${page.redirects} time${page.redirects > 1 ? "s" : ""}. We measured the final page.` });
+    }
   }
 
-  let page;
-  try {
-    page = await fetchPage(target);
-  } catch (err) {
-    return fetchErrorResponse(err as FetchError);
-  }
-
-  if (looksLikeChallenge(page.html)) {
-    return fail("blocked_page", "This site blocked our crawler.", 422, page.status);
-  }
-
-  const extracted = extractPage(page.html, page.finalUrl, question);
+  const extracted = extractPage(html, finalUrl || "draft://local", question);
   const derived = deriveFeatures(extracted.features);
   const comparison = compare(extracted.features, derived, industry, question.length > 0);
 
-  const warnings: CheckWarning[] = [];
-  if (page.truncated) warnings.push({ code: "truncated", message: "This page is over 3 MB. We measured the first 3 MB only." });
   if (extracted.looksJsRendered) {
     warnings.push({ code: "js_rendered", message: "Most of this page is rendered by JavaScript. We measured what a plain crawler sees, which is close to what the dataset saw." });
   }
@@ -101,16 +137,19 @@ async function handle(urlInput: string, questionInput: string, industryInput: st
   if (comparison.group.fallback) {
     warnings.push({ code: "fallback_group", message: `Too few top sources in ${industry} at this length, so the comparison uses all industries.` });
   }
-  if (!extracted.usedReadability) warnings.push({ code: "no_article", message: "We couldn't find a main content block, so the whole page was measured." });
-  if (page.redirects > 0) warnings.push({ code: "redirected", message: `The link redirected ${page.redirects} time${page.redirects > 1 ? "s" : ""}. We measured the final page.` });
+  if (!extracted.usedReadability && mode === "url") {
+    warnings.push({ code: "no_article", message: "We couldn't find a main content block, so the whole page was measured." });
+  }
 
   const result: CheckResult = {
     ok: true,
-    input: { url: target.toString(), finalUrl: page.finalUrl, question, industry },
-    fetch: { status: page.status, elapsedMs: page.elapsedMs, bytes: page.bytes, redirects: page.redirects, title: extracted.title },
+    mode,
+    input: { url: targetUrl, finalUrl, question, industry },
+    fetch: { ...fetchInfo, title: extracted.title, fresh: raw.fresh },
     warnings,
     features: extracted.features,
     derived,
+    signals: extracted.signals,
     comparison,
     cannotMeasure: CANNOT_MEASURE,
   };
@@ -119,20 +158,36 @@ async function handle(urlInput: string, questionInput: string, industryInput: st
 
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
-  return handle(params.get("url") ?? "", params.get("question") ?? params.get("q") ?? "", params.get("industry") ?? "all", request.headers);
+  return handle(
+    {
+      url: params.get("url") ?? "",
+      draft: "",
+      title: "",
+      question: params.get("question") ?? params.get("q") ?? "",
+      industry: params.get("industry") ?? "all",
+      fresh: params.get("fresh") === "1",
+    },
+    request.headers,
+  );
 }
 
 export async function POST(request: Request) {
-  let body: { url?: unknown; question?: unknown; industry?: unknown };
+  let body: Record<string, unknown>;
   try {
-    body = (await request.json()) as { url?: unknown; question?: unknown; industry?: unknown };
+    body = (await request.json()) as Record<string, unknown>;
   } catch {
-    return fail("invalid_body", "Send JSON with a url field.", 400);
+    return fail("invalid_body", "Send JSON with a url or draft field.", 400);
   }
+  const str = (key: string) => (typeof body[key] === "string" ? (body[key] as string) : "");
   return handle(
-    typeof body.url === "string" ? body.url : "",
-    typeof body.question === "string" ? body.question : "",
-    typeof body.industry === "string" ? body.industry : "all",
+    {
+      url: str("url"),
+      draft: str("draft"),
+      title: str("title"),
+      question: str("question"),
+      industry: str("industry") || "all",
+      fresh: body.fresh === true || body.fresh === "1",
+    },
     request.headers,
   );
 }

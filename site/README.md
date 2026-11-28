@@ -14,11 +14,16 @@ app/
 components/             header, footer, composer, cards, chart frame, charts, results view
 lib/
   features.ts           page metrics, ported from the dataset pipeline
-  extract.ts            main-content extraction with Mozilla Readability
+  extract.ts            main-content extraction with Mozilla Readability, presence signals
   safeFetch.ts          outbound fetch with SSRF guards, timeouts, size cap
   ip.ts                 blocked address ranges
   ratelimit.ts          per-address sliding window
-  compare.ts            benchmarks lookup, page type, suggestions
+  effects.ts            the measured effects the checker may cite (ADR 0012)
+  actions.ts            action point rules: outside the range and a measured effect
+  compare.ts            benchmarks lookup, neutral comparison, page type, actions
+  unproven.ts           the "might help, not proven" list
+  history.ts            check history in localStorage (ADR 0013)
+  draft.ts              pasted text or HTML to a document for "Check a draft"
   benchmarks.ts         typed loaders for public/data/*.json
   findings.ts           the five findings' copy
 public/data/            copies of data/public/*.json (refreshed by the prebuild step)
@@ -41,10 +46,20 @@ Then open <http://localhost:3000>.
 Checks:
 
 ```bash
-npm run typecheck \
+npm run lint \
+  && npm run typecheck \
   && npm test \
   && npm run build
 ```
+
+Screenshots of the home page and two results pages, light and dark, at 375 px and 1280 px (needs a running `npm run dev` in another terminal and Playwright's Chromium once):
+
+```bash
+npx playwright install chromium \
+  && npm run screenshots
+```
+
+They land in `site/screenshots/`, which is gitignored. The script prints a warning next to any page that scrolls horizontally.
 
 Rebuild the benchmarks after the R analysis changes (reads `data/processed/geo_features.csv`, writes `data/public/benchmarks.json`):
 

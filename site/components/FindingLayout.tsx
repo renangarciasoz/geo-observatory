@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { FindingSpot } from "@/components/illustrations";
 import { Callout, Container } from "@/components/ui";
 import { FINDINGS, neighbours, type Finding } from "@/lib/findings";
 
@@ -14,8 +15,15 @@ export function FindingLayout({ finding, children, cta }: { finding: Finding; ch
         <span className="mx-2">&middot;</span>
         Finding {index + 1} of {FINDINGS.length}
       </p>
-      <h1 className="mt-4 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{finding.title}</h1>
-      <p className="mt-3 text-lg text-muted">{finding.subtitle}</p>
+      <div className="mt-4 flex items-start gap-4">
+        <div className="hidden shrink-0 text-text sm:block">
+          <FindingSpot slug={finding.slug} className="h-16 w-auto" />
+        </div>
+        <div>
+          <h1 className="text-3xl leading-tight sm:text-4xl">{finding.title}</h1>
+          <p className="mt-3 text-lg text-muted">{finding.subtitle}</p>
+        </div>
+      </div>
 
       <div className="mt-8">{children}</div>
 

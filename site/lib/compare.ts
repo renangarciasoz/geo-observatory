@@ -1,20 +1,15 @@
 /**
- * Turns a page's features into the comparison the results page shows:
- * where each metric sits against the top sources of the same length band
- * and industry, which content formats are present, the closest page type,
- * and suggestions tied to the findings.
+ * Turns a page's features into what the results page shows: a neutral
+ * comparison per metric against the top sources of the same length band and
+ * industry, the content formats with their measured effects, the closest
+ * page type, and the data-backed action points (lib/actions.ts, ADR 0012).
  *
  * All numbers come from the aggregated JSON in public/data. Nothing about the
  * checked page leaves this request.
  */
-import {
-  benchmarks,
-  formatEffects,
-  pageTypes,
-  type BenchmarkGroup,
-  type MetricKey,
-  type Quartiles,
-} from "./benchmarks";
+import { buildActions, type ActionPoint, type GroupProfile } from "./actions";
+import { benchmarks, pageTypes, type BenchmarkGroup, type MetricKey, type Quartiles } from "./benchmarks";
+import { FORMAT_LABELS, formatEffect, type MeasuredEffect } from "./effects";
 import { FORMAT_KEYS, formatFlags, type DerivedFeatures, type FormatKey, type LengthBand, type PageFeatures } from "./features";
 
 export type Where = "below" | "within" | "above";
@@ -28,6 +23,8 @@ export interface MetricComparison {
   top: Quartiles;
   restMedian: number | null;
   where: Where;
+  /** True when the metric has an exported effect and can become an action. */
+  measured: boolean;
 }
 
 export interface FormatComparison {
@@ -36,6 +33,7 @@ export interface FormatComparison {
   present: boolean;
   topRate: number;
   restRate: number;
+  effect: MeasuredEffect;
 }
 
 export interface PageTypeMatch {
@@ -45,24 +43,16 @@ export interface PageTypeMatch {
   profiles: { name: string; words: number; headings: number; influence: number; distance: number }[];
 }
 
-export interface Suggestion {
-  id: string;
-  title: string;
-  body: string;
-  href: string;
-  finding: string;
-  /** "do" is a change worth making, "note" is context. */
-  kind: "do" | "note";
-}
-
 export interface Comparison {
   lengthBand: LengthBand;
   industry: string;
   group: { length_band: LengthBand; industry: string; n_top: number; n_rest: number; fallback: boolean };
+  /** What the action rules need, so the browser can re-run them on a saved snapshot. */
+  profile: GroupProfile;
   metrics: MetricComparison[];
   formats: FormatComparison[];
   pageType: PageTypeMatch;
-  suggestions: Suggestion[];
+  actions: ActionPoint[];
 }
 
 const METRIC_LABELS: Record<MetricKey, { label: string; format: MetricComparison["format"] }> = {
@@ -92,13 +82,10 @@ const SHOWN_METRICS: MetricKey[] = [
   "title_question_match",
 ];
 
-export const FORMAT_LABELS: Record<FormatKey, string> = {
-  numbers: "Numbers",
-  definition: "Definition",
-  howto: "How-to steps",
-  comparison: "Comparison",
-  qa_format: "Q&A format",
-};
+/** Only word count has an exported effect (length_curve.json). */
+const MEASURED_METRICS = new Set<MetricKey>(["word_count"]);
+
+export { FORMAT_LABELS };
 
 const PAGE_TYPE_TEXT: Record<string, string> = {
   "Long reference articles":
@@ -166,6 +153,7 @@ export function compareMetrics(f: PageFeatures, d: DerivedFeatures, group: Bench
       top,
       restMedian: group.rest.metrics[key]?.p50 ?? null,
       where: whereLabel(value, top),
+      measured: MEASURED_METRICS.has(key),
     });
   }
   return out;
@@ -179,6 +167,7 @@ export function compareFormats(f: PageFeatures, group: BenchmarkGroup): FormatCo
     present: flags[key],
     topRate: group.top.formats[key],
     restRate: group.rest.formats[key],
+    effect: formatEffect(key),
   }));
 }
 
@@ -208,140 +197,15 @@ export function nearestPageType(wordCount: number, headingsPer1k: number | null)
   return { name: best.name, description: PAGE_TYPE_TEXT[best.name] ?? "", influence: best.influence, profiles };
 }
 
-function pct(rate: number): string {
-  return `${Math.round(rate * 100)}%`;
-}
-
-function points(term: string): number | null {
-  const e = formatEffects.find((x) => x.term === term);
-  return e ? e.estimate : null;
-}
-
-function fmtPoints(value: number | null): string {
-  if (value === null) return "";
-  const sign = value > 0 ? "+" : "";
-  return `${sign}${value.toFixed(1)} points`;
-}
-
-export function buildSuggestions(
-  f: PageFeatures,
-  d: DerivedFeatures,
-  group: BenchmarkGroup,
-  metrics: MetricComparison[],
-  formats: FormatComparison[],
-  hasQuestion: boolean,
-): Suggestion[] {
-  const out: Suggestion[] = [];
-  const byKey = Object.fromEntries(metrics.map((m) => [m.key, m])) as Partial<Record<MetricKey, MetricComparison>>;
-  const words = byKey.word_count;
-  const headings = byKey.headings_per_1k;
-  const flag = Object.fromEntries(formats.map((x) => [x.key, x])) as Record<FormatKey, FormatComparison>;
-
-  if (f.word_count < 100) {
-    out.push({
-      id: "length-short",
-      title: "Pages this short were barely used.",
-      body: "Pages under 100 words sat near the bottom on every platform. Ten times more words was worth about 13 percentile points. Length is the first thing to change.",
-      href: "/length",
-      finding: "Length",
-      kind: "do",
-    });
-  } else if (words && words.where === "below" && d.length_band !== "5k+") {
-    out.push({
-      id: "length-below",
-      title: "Top sources in this band run longer.",
-      body: `Your page has ${f.word_count.toLocaleString("en-US")} words. Top sources between ${group.length_band} words had ${words.top.p25.toLocaleString("en-US")} to ${words.top.p75.toLocaleString("en-US")}. Gains flatten after about 2,000 words, so this matters most on shorter pages.`,
-      href: "/length",
-      finding: "Length",
-      kind: "do",
-    });
-  } else if (d.length_band === "5k+") {
-    out.push({
-      id: "length-long",
-      title: "More words won't help much from here.",
-      body: "Past 5,000 words the curve is flat, and ChatGPT's median influence dips a little. Structure and clarity are the lever now, not length.",
-      href: "/length",
-      finding: "Length",
-      kind: "note",
-    });
-  }
-
-  if (headings && headings.where === "below") {
-    out.push({
-      id: "structure",
-      title: "Add headings.",
-      body: `Your page has ${headings.value.toFixed(1)} headings per 1,000 words. Top sources in this group have ${headings.top.p25.toFixed(1)} to ${headings.top.p75.toFixed(1)}. With length held fixed, ten more headings per 1,000 words was worth about 3 percentile points.`,
-      href: "/page-types",
-      finding: "Page types",
-      kind: "do",
-    });
-  }
-
-  if (!f.has_definition) {
-    out.push({
-      id: "definition",
-      title: "Define the main thing in one sentence.",
-      body: `At the same page length, pages with a definition ("X is a ...", "X refers to ...") sat ${fmtPoints(points("definition"))} higher. ${pct(flag.definition.topRate)} of top sources in this group have one.`,
-      href: "/formats",
-      finding: "Formats",
-      kind: "do",
-    });
-  }
-
-  if (!f.has_comparison) {
-    out.push({
-      id: "comparison",
-      title: "Add a direct comparison.",
-      body: `Pages that compare options ("A vs B", "compared to", "the difference between") sat ${fmtPoints(points("comparison"))} higher at the same length. ${pct(flag.comparison.topRate)} of top sources in this group have one.`,
-      href: "/formats",
-      finding: "Formats",
-      kind: "do",
-    });
-  }
-
-  if (hasQuestion && f.title_question_match < 0.25) {
-    out.push({
-      id: "title",
-      title: "Make the title answer the question.",
-      body: `Only ${Math.round(f.title_question_match * 100)}% of the question's words appear in your title. Focused pages whose titles matched the question were the type with the highest average influence.`,
-      href: "/page-types",
-      finding: "Page types",
-      kind: "do",
-    });
-  }
-
-  if (f.has_qa_format) {
-    out.push({
-      id: "qa",
-      title: "The Q&A format isn't doing much on its own.",
-      body: "Pages in a question-and-answer format had no measurable edge once length was fixed. Keep it if it reads well, but don't count on it.",
-      href: "/formats",
-      finding: "Formats",
-      kind: "note",
-    });
-  }
-
-  if (!f.has_numbers) {
-    out.push({
-      id: "numbers",
-      title: "Numbers help in news and finance, less elsewhere.",
-      body: `${pct(flag.numbers.topRate)} of top sources in this group include figures, but at the same length the model effect is slightly negative. Add numbers when they answer the question, not to hit a quota.`,
-      href: "/formats",
-      finding: "Formats",
-      kind: "note",
-    });
-  }
-
-  out.push({
-    id: "seo",
-    title: "Domain authority isn't measured here, and it didn't raise influence.",
-    body: "Domain Rating was slightly negatively related to influence on all three platforms. A thin page on a big domain still scored like a thin page.",
-    href: "/seo",
-    finding: "SEO",
-    kind: "note",
-  });
-
-  return out.slice(0, 6);
+export function groupProfile(group: BenchmarkGroup): GroupProfile {
+  return {
+    length_band: group.length_band,
+    industry: group.industry,
+    n_top: group.n_top,
+    n_rest: group.n_rest,
+    word_count: group.top.metrics.word_count,
+    formats: group.top.formats,
+  };
 }
 
 export function compare(f: PageFeatures, d: DerivedFeatures, industry: string, hasQuestion: boolean): Comparison {
@@ -349,14 +213,16 @@ export function compare(f: PageFeatures, d: DerivedFeatures, industry: string, h
   const metrics = compareMetrics(f, d, group, hasQuestion);
   const formats = compareFormats(f, group);
   const pageType = nearestPageType(f.word_count, d.headings_per_1k);
-  const suggestions = buildSuggestions(f, d, group, metrics, formats, hasQuestion);
+  const profile = groupProfile(group);
+  const actions = buildActions({ word_count: f.word_count, formats: formatFlags(f) }, profile);
   return {
     lengthBand: d.length_band,
     industry,
     group: { length_band: group.length_band, industry: group.industry, n_top: group.n_top, n_rest: group.n_rest, fallback },
+    profile,
     metrics,
     formats,
     pageType,
-    suggestions,
+    actions,
   };
 }
