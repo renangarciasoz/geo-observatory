@@ -36,7 +36,7 @@ const JUMP = [
  */
 export function ResultsView({ result, started, onRecheck }: { result: CheckResult; started: boolean; onRecheck: () => void }) {
   const router = useRouter();
-  const { input, fetch: f, warnings, features, derived, signals, comparison, cannotMeasure, mode, issues, checklist } = result;
+  const { input, fetch: f, warnings, features, derived, signals, comparison, cannotMeasure, mode, issues, checklist, score } = result;
   const bandLabel = `${comparison.group.length_band} words`;
   const industryLabel = INDUSTRY_LABELS[comparison.group.industry] ?? comparison.group.industry;
   const [history, setHistory] = useState<Snapshot[]>([]);
@@ -101,7 +101,35 @@ export function ResultsView({ result, started, onRecheck }: { result: CheckResul
         <aside className="lg:col-span-4">
           <div className="rise lg:sticky lg:top-6">
             <h1 className="break-all text-2xl leading-tight sm:text-3xl">{mode === "draft" ? f.title || "Your draft" : displayUrl(input.finalUrl)}</h1>
-            <div className="mt-4 grid grid-cols-2 gap-3" aria-label={checklist.line}>
+            <Card className="mt-4" padding="tight">
+              <CardEyebrow>Readiness score</CardEyebrow>
+              <p className="mt-1 flex items-baseline gap-2">
+                <span className={`display text-6xl font-semibold tabular leading-none ${score.gated ? "text-warn" : ""}`}>{score.value}</span>
+                <span className="text-sm text-muted">of 100</span>
+              </p>
+              <ul className="mt-3 space-y-1.5 text-xs" aria-label="How the score is built">
+                {score.parts.map((p) => (
+                  <li key={p.id} className="grid grid-cols-[1fr_auto] items-center gap-2">
+                    <span className="flex items-center gap-2">
+                      <span className="relative h-1.5 w-16 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
+                        <span className="absolute inset-y-0 left-0 rounded-full bg-accent" style={{ width: `${p.credit * 100}%` }} />
+                      </span>
+                      {p.label}
+                    </span>
+                    <span className="font-mono tabular text-muted">
+                      {p.earned} / {p.max}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-xs text-muted">
+                {score.gated ? "A blocker sets it to 0 until fixed." : "Weights are the measured effects, nothing else."} Not a chance of being cited.{" "}
+                <Link href="/methodology#score" className="underline underline-offset-2 hover:text-text">
+                  How it is built
+                </Link>
+              </p>
+            </Card>
+            <div className="mt-3 grid grid-cols-2 gap-3" aria-label={checklist.line}>
               <StatCard
                 label="Blockers found"
                 value={`${checklist.blockers.found}`}
@@ -110,12 +138,6 @@ export function ResultsView({ result, started, onRecheck }: { result: CheckResul
               />
               <StatCard label="Data-backed checks passing" value={`${checklist.checks.passing}`} unit={`of ${checklist.checks.total}`} n={comparison.actions.length ? `${comparison.actions.length} to change` : undefined} />
             </div>
-            <p className="mt-2 text-xs text-muted">
-              Two counts, no score.{" "}
-              <Link href="/methodology#blockers" className="underline underline-offset-2 hover:text-text">
-                Why
-              </Link>
-            </p>
             <p className="mt-3 text-sm text-muted">
               {mode === "url" && (f.title ? <span className="text-text">{f.title}</span> : "No title found")}
               {mode === "url" && <> &middot; fetched in {(f.elapsedMs / 1000).toFixed(1)} s{f.fresh ? ", fresh copy requested" : ""}</>}

@@ -1,15 +1,13 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Callout, Card, CardBody, CardTitle, IssueCard, Tag } from "@/components/cards";
 import { SiteOverview } from "@/components/site/SiteOverview";
 import { INDUSTRY_LABELS } from "@/components/Composer";
-import { Input, Label, PrimaryButton, Select } from "@/components/form/Field";
 import { BLOCKER_RULES, type BlockerId } from "@/lib/blockers";
 import type { CheckFailure, SitePageResult, SiteRun } from "@/lib/checkTypes";
 import { FORMAT_LABELS } from "@/lib/effects";
-import { INDUSTRIES } from "@/lib/industries";
 import { MAX_SITE_PAGES } from "@/lib/siteUrls";
 import { crawlSite, discoverSite } from "@/lib/siteRunner";
 import { clearSiteRun, loadSiteRun, saveSiteRun, siteKey, summarize } from "@/lib/siteStore";
@@ -42,15 +40,11 @@ function pathOf(url: string): string {
  */
 export function SiteClient() {
   const params = useSearchParams();
-  const router = useRouter();
-  const id = useId();
   const firstUrl = params.get("url");
   const target = firstUrl ?? params.get("domain") ?? "";
   const host = target ? siteKey(target) : "";
   const industryParam = params.get("industry") ?? "all";
   const questionParam = params.get("q") ?? "";
-  const [input, setInput] = useState(target);
-  const [industry, setIndustry] = useState(industryParam);
   const [phase, setPhase] = useState<Phase>(host ? "loading" : "idle");
   const [run, setRun] = useState<SiteRun | null>(null);
   const [error, setError] = useState<CheckFailure["error"] | null>(null);
@@ -157,16 +151,6 @@ export function SiteClient() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [host, firstUrl, industryParam, questionParam, params.get("rerun"), start]);
 
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    const trimmed = input.trim();
-    if (!trimmed) return;
-    const isUrl = /^[a-z][a-z0-9+.-]*:/i.test(trimmed) || trimmed.includes("/");
-    const q = new URLSearchParams(isUrl ? { url: /^[a-z][a-z0-9+.-]*:/i.test(trimmed) ? trimmed : `https://${trimmed}` } : { domain: trimmed });
-    if (industry !== "all") q.set("industry", industry);
-    router.push(`/site?${q.toString()}`);
-  };
-
   const stop = () => {
     stopRef.current = true;
   };
@@ -191,37 +175,7 @@ export function SiteClient() {
   };
 
   return (
-    <div className="mx-auto max-w-[1100px]">
-      <h1 className="text-3xl leading-tight sm:text-4xl">Check a whole site</h1>
-      <p className="mt-3 max-w-[60ch] text-lg text-muted">Every page we can find, from the sitemap and by following links, checked three at a time in your browser. The run is saved here, so you can come back to it.</p>
-
-      <form onSubmit={submit} className="mt-6 rounded-[var(--radius-composer)] border border-border bg-surface p-3 shadow-[var(--shadow)] sm:p-4">
-        <Label htmlFor={`${id}-domain`} hidden>
-          Site or page URL
-        </Label>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <Input
-            id={`${id}-domain`}
-            type="text"
-            inputMode="url"
-            spellCheck={false}
-            placeholder="example.com or https://example.com/page"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            className="min-w-0 flex-1 border-transparent bg-transparent py-2.5 text-base hover:border-transparent focus:border-transparent focus:ring-0"
-          />
-          <Select value={industry} onChange={(e) => setIndustry(e.target.value)} aria-label="Industry" className="sm:w-52">
-            <option value="all">{INDUSTRY_LABELS.all}</option>
-            {INDUSTRIES.map((i) => (
-              <option key={i} value={i}>
-                {INDUSTRY_LABELS[i]}
-              </option>
-            ))}
-          </Select>
-          <PrimaryButton type="submit">Check site</PrimaryButton>
-        </div>
-      </form>
-
+    <div>
       {phase === "discovering" && (
         <p className="mt-8 text-sm text-muted" aria-live="polite">
           Reading robots.txt and the sitemap of {host}&hellip;
@@ -444,13 +398,17 @@ function PageRow({ page, industry, question, open = false }: { page: SitePageRes
   return (
     <details open={open} className="group">
       <summary className="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm hover:bg-surface-2">
-        <span className={`w-12 shrink-0 font-mono text-xs tabular ${page.ok ? "text-muted" : "text-warn"}`}>{page.status ?? "–"}</span>
+        <span
+          className={`w-10 shrink-0 rounded-md px-1.5 py-0.5 text-center font-mono text-xs font-medium tabular ${page.score === null ? "bg-surface-2 text-muted" : page.score >= 60 ? "bg-ok/15 text-ok" : page.score >= 30 ? "bg-accent/15 text-accent" : "bg-warn/15 text-warn"}`}
+          title="Readiness score, 0 to 100"
+        >
+          {page.score ?? "–"}
+        </span>
         <span className="min-w-0 flex-1 truncate" title={page.url}>
           {pathOf(page.url)}
         </span>
         <span className={`font-mono text-xs tabular ${tone}`}>
-          {hard ? `${hard} blocker${hard === 1 ? "" : "s"}` : warn ? `${warn} warning${warn === 1 ? "" : "s"}` : "no blockers"}
-          {page.ok ? ` · ${page.failing.length} check${page.failing.length === 1 ? "" : "s"} failing` : ""}
+          {!page.ok ? "not fetched" : hard ? `${hard} blocker${hard === 1 ? "" : "s"}` : warn ? `${warn} warning${warn === 1 ? "" : "s"}` : page.failing.length ? `${page.failing.length} check${page.failing.length === 1 ? "" : "s"} failing` : "clean"}
         </span>
       </summary>
       <div className="space-y-2 border-t border-border bg-surface-2 px-4 py-3 text-sm">
@@ -458,6 +416,7 @@ function PageRow({ page, industry, question, open = false }: { page: SitePageRes
           {page.ok ? (
             <>
               {page.title || "No title"}
+              {page.status ? ` · HTTP ${page.status}` : ""}
               {page.wordCount != null ? ` · ${page.wordCount.toLocaleString("en-US")} words` : ""}
               {page.checklistLine ? ` · ${page.checklistLine}` : ""}
             </>
@@ -487,7 +446,7 @@ function PageRow({ page, industry, question, open = false }: { page: SitePageRes
         )}
         <p>
           <a href={checkHref(page.url, industry, question)} target="_blank" rel="noopener" className="text-accent underline underline-offset-2">
-            Open the full check in a new tab &nearr;
+            Open the full check in a new tab {"↗"}
           </a>
         </p>
       </div>

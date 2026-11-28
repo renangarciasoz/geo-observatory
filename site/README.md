@@ -27,7 +27,8 @@ components/
   cards/                one card anatomy: Card, StatCard, PostCard, ActionCard, IssueCard, InfoCard, Callout, ChartCard (ADR 0019)
   PostLayout.tsx        post page: sticky table of contents, article, right rail with key numbers
   charts/               server-rendered SVG and HTML charts (no chart library)
-  site/SiteOverview.tsx the whole-site panel: status bar, counts, issues by pages affected, pages by length band
+  site/SiteOverview.tsx the whole-site panel: site score and distribution, status bar, counts, medians against the top sources, issues by pages affected
+  site/SiteForm.tsx     the site-check form, server rendered (no useSearchParams, so it is in the static HTML)
   results/, site/       results page, site mode
 app/design/             every token, type style and card in both themes (noindex)
 lib/
@@ -41,6 +42,7 @@ lib/
   robots.ts             robots.txt parser and matcher (RFC 9309)
   crawlers.ts           AI crawler tokens with vendor source and date checked
   checklist.ts          "Blockers: n of 7 found · Data-backed checks: n of 6 passing"
+  score.ts              the readiness score, 0 to 100, weights = the measured effects, a blocker gates it to 0 (ADR 0023)
   site.ts               site mode, server side: link extraction with linkedom, re-exports the pure helpers (ADR 0015)
   siteUrls.ts           site mode helpers safe for the browser: sitemap parsing, URL filters, limits, worker pool
   siteRunner.ts         browser side of site mode: discovery call, then a crawl through /api/check, 3 at a time, following links

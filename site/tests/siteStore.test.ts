@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { SitePageResult, SiteRun } from "@/lib/checkTypes";
-import { clearSiteRun, loadSiteRun, MAX_SITES, pagesByBand, saveSiteRun, siteKey, siteLine, statusBuckets, summarize, useSiteStorage } from "@/lib/siteStore";
+import { clearSiteRun, dominantBand, loadSiteRun, MAX_SITES, pagesByBand, saveSiteRun, scoreBuckets, siteKey, siteLine, siteRanges, siteScore, statusBuckets, summarize, useSiteStorage } from "@/lib/siteStore";
 
 class FakeStorage {
   map = new Map<string, string>();
@@ -22,7 +22,9 @@ class FakeStorage {
 }
 
 function page(url: string, extra: Partial<SitePageResult> = {}): SitePageResult {
-  return { url, finalUrl: url, checkedAt: "2026-11-28T00:00:00Z", ok: true, status: 200, title: "t", error: null, wordCount: 500, issues: [], failing: [], checklistLine: "", ...extra };
+  const wordCount = extra.wordCount === undefined ? 500 : extra.wordCount;
+  const metrics = wordCount === null ? null : { word_count: wordCount, headings_per_1k: 8, paragraph_count: 10, list_count: 1, link_count: 12, image_count: 2 };
+  return { url, finalUrl: url, checkedAt: "2026-11-28T00:00:00Z", ok: true, status: 200, title: "t", error: null, wordCount: 500, score: 50, metrics, issues: [], failing: [], checklistLine: "", ...extra };
 }
 
 function run(domain: string, pages: SitePageResult[] = [], updatedAt = "2026-11-28T00:00:00Z"): SiteRun {
@@ -87,6 +89,24 @@ describe("site store", () => {
       page("https://a.com/e", { ok: false, status: 500, error: "http_error", wordCount: null }),
     ]);
     expect(statusBuckets(r)).toEqual({ clean: 1, checks: 1, warnings: 1, blockers: 1, unfetched: 1 });
+  });
+
+  it("site score is the mean of page scores with unfetched pages as 0, and buckets them", () => {
+    expect(siteScore(run("a.com"))).toBeNull();
+    const r = run("a.com", [page("https://a.com/", { score: 90 }), page("https://a.com/b", { score: 30 }), page("https://a.com/c", { ok: false, status: 500, error: "x", wordCount: null, score: null })]);
+    expect(siteScore(r)).toBe(40);
+    expect(scoreBuckets(r).map((b) => b.pages)).toEqual([1, 1, 0, 0, 1]);
+  });
+
+  it("compares the site's medians with the top sources of its most common band", () => {
+    const r = run("a.com", [page("https://a.com/", { wordCount: 1200 }), page("https://a.com/b", { wordCount: 1500 }), page("https://a.com/c", { wordCount: 300 })]);
+    expect(dominantBand(r)).toBe("1k-2k");
+    const ranges = siteRanges({ pages: r.pages, industry: "all" });
+    expect(ranges.length).toBeGreaterThan(3);
+    const words = ranges.find((x) => x.key === "word_count")!;
+    expect(words.value).toBe(1200);
+    expect(words.top.p25).toBeLessThanOrEqual(words.top.p50);
+    expect(siteRanges({ pages: [], industry: "all" })).toEqual([]);
   });
 
   it("counts fetched pages per length band with the length-check failures", () => {

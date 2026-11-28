@@ -23,12 +23,15 @@ for (const f of readdirSync(path.join(root, "content", "posts")).filter((x) => x
 }
 
 let failures = 0;
+let routeFailures = 0;
 const fail = (route, msg) => {
   failures += 1;
+  routeFailures += 1;
   console.log(`FAIL ${route}: ${msg}`);
 };
 
 for (const r of routes) {
+  routeFailures = 0;
   let html = "";
   let status = 0;
   try {
@@ -48,7 +51,7 @@ for (const r of routes) {
   if (!/application\/ld\+json/.test(html)) fail(r.path, "no JSON-LD");
   if (r.post && !/<table/.test(html)) fail(r.path, "no table in the HTML (charts must ship their numbers)");
   if (r.post && !/<time[^>]+datetime=/i.test(html)) fail(r.path, "no <time datetime>");
-  console.log(`${failures ? "" : "ok   "}${r.path}`.padEnd(40), `${status} ${(html.length / 1024).toFixed(0)} KB`);
+  console.log(`${routeFailures ? "     " : "ok   "}${r.path}`.padEnd(40), `${status} ${(html.length / 1024).toFixed(0)} KB`);
 }
 
 for (const [p, needle] of [

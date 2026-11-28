@@ -2,16 +2,17 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { JsonLdScript } from "@/components/JsonLd";
 import { SiteClient } from "@/components/site/SiteClient";
+import { SiteForm } from "@/components/site/SiteForm";
 import { Container } from "@/components/layout/Container";
 import { breadcrumbs } from "@/lib/jsonld";
 import { pageMetadata } from "@/lib/siteMeta";
 
 /**
- * Static, so the metadata lands in <head>. A page that reads searchParams is
- * dynamic and Next streams its metadata into <body>, which Lighthouse's SEO
- * audit does not count (docs/seo-geo.md). Runs (/site?domain=...) are kept out
- * of indexes by the canonical pointing here and the robots.txt disallow on
- * "/site?".
+ * Static, so the metadata lands in <head> and the title, text and form are
+ * in the HTML without JavaScript. Only the run itself reads the query string,
+ * inside the Suspense boundary. Runs (/site?domain=...) are kept out of
+ * indexes by the canonical pointing here and the robots.txt disallow on
+ * "/site?" (docs/seo-geo.md).
  */
 export const metadata: Metadata = pageMetadata({
   title: "Can AI search engines read every page of my site?",
@@ -23,9 +24,17 @@ export default function SitePage() {
   return (
     <Container className="py-8 sm:py-12">
       <JsonLdScript docs={[breadcrumbs([{ name: "Home", path: "/" }, { name: "Site check" }])]} />
-      <Suspense fallback={<p className="text-sm text-muted">Loading&hellip;</p>}>
-        <SiteClient />
-      </Suspense>
+      <div className="mx-auto max-w-[1100px]">
+        <h1 className="text-3xl leading-tight sm:text-4xl">Check a whole site</h1>
+        <p className="mt-3 max-w-[60ch] text-lg text-muted">
+          Every page we can find, from the sitemap and by following links, checked three at a time in your browser. You get a site score, every page by status, your pages against the top sources,
+          and the issues by how many pages they touch. The run is saved here, so you can come back to it.
+        </p>
+        <SiteForm />
+        <Suspense fallback={null}>
+          <SiteClient />
+        </Suspense>
+      </div>
     </Container>
   );
 }

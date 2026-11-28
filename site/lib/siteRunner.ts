@@ -46,6 +46,15 @@ export async function checkOne(url: string, industry: string, question: string, 
           title: body.fetch.title,
           error: null,
           wordCount: body.features.word_count,
+          score: body.score.value,
+          metrics: {
+            word_count: body.features.word_count,
+            headings_per_1k: body.derived.headings_per_1k,
+            paragraph_count: body.features.paragraph_count,
+            list_count: body.features.list_count,
+            link_count: body.features.link_count,
+            image_count: body.features.image_count,
+          },
           issues: body.issues.filter((i) => i.found).map((i) => ({ id: i.id, severity: i.severity, evidence: i.evidence })),
           failing: body.checklist.checks.items.filter((c) => c.status === "fail").map((c) => ({ id: c.id, note: c.note })),
           checklistLine: body.checklist.line,
@@ -63,6 +72,8 @@ export async function checkOne(url: string, industry: string, question: string, 
         title: "",
         error: body.error.code === "rate_limited" ? "rate limited" : body.error.message,
         wordCount: null,
+        score: null,
+        metrics: null,
         issues: (body.issues ?? []).filter((i) => i.found).map((i) => ({ id: i.id, severity: i.severity, evidence: i.evidence })),
         failing: [],
         checklistLine: null,
@@ -72,7 +83,7 @@ export async function checkOne(url: string, industry: string, question: string, 
   } catch (err) {
     if ((err as { name?: string }).name === "AbortError") throw err;
     return {
-      page: { url, finalUrl: url, checkedAt, ok: false, status: null, title: "", error: "network error", wordCount: null, issues: [], failing: [], checklistLine: null },
+      page: { url, finalUrl: url, checkedAt, ok: false, status: null, title: "", error: "network error", wordCount: null, score: null, metrics: null, issues: [], failing: [], checklistLine: null },
       links: [],
     };
   }

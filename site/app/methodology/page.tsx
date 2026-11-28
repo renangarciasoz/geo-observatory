@@ -21,6 +21,7 @@ const TOC = [
   ["percentiles", "Percentiles within platform"],
   ["checker", "How the checker measures your page"],
   ["blockers", "Blockers and the checklist"],
+  ["score", "The readiness score"],
   ["limitations", "Limitations"],
 ];
 
@@ -157,9 +158,26 @@ export default function MethodologyPage() {
             disallow for a training crawler is a warning, because it does not change whether the page is cited.
           </p>
           <p>
-            The line under the title is a checklist, not a score: how many of the seven blocker rules fired, and how many of the six data-backed checks (page length and the five formats) pass. There
-            is no weighted number and no prediction. Only cited pages are in the data and the model explains about a fifth of the variation, so a single number would be made up.
+            The checklist line counts how many of the seven blocker rules fired and how many of the six data-backed checks (page length and the five formats) pass.
           </p>
+        </section>
+
+        <section className="space-y-3">
+          <H2 id="score">The readiness score</H2>
+          <p>
+            A page gets one number from 0 to 100, and a site gets the mean of its pages (a page that could not be fetched counts as 0). It says how much of what the number one sources measurably do,
+            the page does. It is not a chance of being cited: only cited pages are in the data and the model explains about a fifth of the variation, so no number here predicts a citation.
+          </p>
+          <ul className="list-disc space-y-2 pl-5">
+            <li>
+              Each data-backed check weighs as many points as the data says it can move the influence percentile. Page length weighs the rise of the pooled length curve from the shortest band to the
+              longest (length_curve.json). A definition and a comparison weigh their linear-model coefficients (format_effects.json). Formats with a negative or non-significant effect weigh nothing.
+              Length is most of the score because length is most of the measured effect.
+            </li>
+            <li>Length earns credit in proportion to how far up the curve the page&apos;s length band sits. A format earns full credit when present.</li>
+            <li>A hard blocker (a page an AI crawler cannot read or index) sets the score to 0 until it is fixed. Warnings do not change the number; they are listed.</li>
+            <li>The composition is shown next to every score, part by part, with the file each weight comes from.</li>
+          </ul>
         </section>
 
         <section className="space-y-3">

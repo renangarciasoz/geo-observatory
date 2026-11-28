@@ -4,7 +4,8 @@
  * try/catch, summaries only. Coming back to /site shows the saved run instead
  * of checking everything again; an unfinished run can be resumed.
  */
-import type { SitePageResult, SiteRun } from "./checkTypes";
+import { benchmarks, type Quartiles } from "./benchmarks";
+import type { SitePageMetrics, SitePageResult, SiteRun } from "./checkTypes";
 import { LENGTH_BANDS, lengthBand, type LengthBand } from "./features";
 
 export const SITE_STORE_PREFIX = "geo-observatory:site:v1:";
@@ -154,6 +155,67 @@ export function pagesByBand(run: Pick<SiteRun, "pages">): { band: LengthBand; pa
     const row = out[LENGTH_BANDS.indexOf(lengthBand(p.wordCount))];
     row.pages += 1;
     if (p.failing.some((c) => c.id === "length")) row.failingLength += 1;
+  }
+  return out;
+}
+
+/** The site score (ADR 0023): the mean of the page scores, a page that could not be fetched counting as 0. Null before the first page. */
+export function siteScore(run: Pick<SiteRun, "pages">): number | null {
+  if (run.pages.length === 0) return null;
+  return Math.round(run.pages.reduce((a, p) => a + (p.score ?? 0), 0) / run.pages.length);
+}
+
+export const SCORE_BUCKETS = ["0-19", "20-39", "40-59", "60-79", "80-100"] as const;
+
+/** Pages per score bucket, for the distribution bars. */
+export function scoreBuckets(run: Pick<SiteRun, "pages">): { bucket: (typeof SCORE_BUCKETS)[number]; pages: number }[] {
+  const out = SCORE_BUCKETS.map((bucket) => ({ bucket, pages: 0 }));
+  for (const p of run.pages) {
+    const v = p.score ?? 0;
+    out[Math.min(4, Math.floor(v / 20))].pages += 1;
+  }
+  return out;
+}
+
+export type SiteMetricKey = keyof SitePageMetrics;
+
+export const SITE_METRICS: { key: SiteMetricKey; label: string; format: "int" | "one" }[] = [
+  { key: "word_count", label: "Words", format: "int" },
+  { key: "headings_per_1k", label: "Headings per 1,000 words", format: "one" },
+  { key: "paragraph_count", label: "Paragraphs", format: "int" },
+  { key: "list_count", label: "Lists", format: "int" },
+  { key: "link_count", label: "Links", format: "int" },
+  { key: "image_count", label: "Images", format: "int" },
+];
+
+function median(values: number[]): number | null {
+  if (values.length === 0) return null;
+  const s = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+}
+
+/** The most common length band among fetched pages, for the site's comparison group. */
+export function dominantBand(run: Pick<SiteRun, "pages">): LengthBand | null {
+  const counts = new Map<LengthBand, number>();
+  for (const p of run.pages) if (p.ok && p.wordCount !== null) counts.set(lengthBand(p.wordCount), (counts.get(lengthBand(p.wordCount)) ?? 0) + 1);
+  let best: LengthBand | null = null;
+  for (const [band, n] of counts) if (best === null || n > (counts.get(best) ?? 0)) best = band;
+  return best;
+}
+
+/** The site's median per metric next to the top-source quartiles of its dominant band and industry (falls back to all industries). */
+export function siteRanges(run: Pick<SiteRun, "pages" | "industry">): { key: SiteMetricKey; label: string; format: "int" | "one"; value: number; top: Quartiles }[] {
+  const band = dominantBand(run);
+  if (!band) return [];
+  const group = benchmarks.groups.find((g) => g.length_band === band && g.industry === run.industry) ?? benchmarks.groups.find((g) => g.length_band === band && g.industry === "all");
+  if (!group) return [];
+  const out: { key: SiteMetricKey; label: string; format: "int" | "one"; value: number; top: Quartiles }[] = [];
+  for (const m of SITE_METRICS) {
+    const top = group.top.metrics[m.key];
+    const value = median(run.pages.map((p) => p.metrics?.[m.key]).filter((v): v is number => typeof v === "number"));
+    if (!top || value === null) continue;
+    out.push({ key: m.key, label: m.label, format: m.format, value, top });
   }
   return out;
 }

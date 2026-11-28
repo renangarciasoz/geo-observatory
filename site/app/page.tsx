@@ -34,8 +34,8 @@ const FAQ = [
     a: "There is no free API for it. And in the data, Domain Rating was slightly negatively related to influence on all three platforms, so you aren't missing a lever.",
   },
   {
-    q: "Is this a ranking score?",
-    a: "No. We compare your page's features with the pages that were the number one source of an AI answer. We can't see the answer your page would get, so we can't score it.",
+    q: "What does the score mean?",
+    a: "The readiness score, 0 to 100, says how much of what the number one sources measurably do, your page does: page length weighs the rise of the length curve, a definition and a comparison weigh their measured effects, and a blocker sets it to 0. It is not a chance of being cited; we can't see the answer your page would get.",
   },
   {
     q: "Why so few suggestions?",

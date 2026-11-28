@@ -66,7 +66,11 @@ export function ReportView() {
           {date}
           {result.input.question ? ` · Question: “${result.input.question}”` : ""} · Industry: {result.input.industry}
         </p>
-        <p className="mt-3 font-mono text-sm tabular">{result.checklist.line}</p>
+        <p className="mt-3 text-sm">
+          <span className="font-mono text-lg font-medium tabular">Readiness score {result.score?.value ?? "–"} of 100</span>
+          <span className="text-muted"> · {result.score?.note ?? ""}</span>
+        </p>
+        <p className="mt-1 font-mono text-sm tabular">{result.checklist.line}</p>
       </header>
 
       <section className="mt-6">

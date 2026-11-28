@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted. The "score is a checklist" section is amended by [ADR 0023](0023-readiness-score.md) (2026-11-28): a readiness score built only from the measured effects now sits next to the checklist.
 
 ## Context
 

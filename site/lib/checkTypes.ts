@@ -3,6 +3,7 @@ import type { Issue } from "./blockers";
 import type { Checklist } from "./checklist";
 import type { Comparison } from "./compare";
 import type { DerivedFeatures, PageFeatures } from "./features";
+import type { Score } from "./score";
 
 export interface CheckWarning {
   code: "truncated" | "js_rendered" | "short" | "language" | "no_title" | "fallback_group" | "no_article" | "redirected" | "draft";
@@ -29,6 +30,8 @@ export interface CheckResult {
   /** The seven blocker rules, found or not. */
   issues: Issue[];
   checklist: Checklist;
+  /** The readiness score, 0 to 100, with its composition (ADR 0023). */
+  score: Score;
   features: PageFeatures;
   derived: DerivedFeatures;
   signals: PageSignals;
@@ -45,6 +48,15 @@ export interface CheckFailure {
   issues?: Issue[];
 }
 
+export interface SitePageMetrics {
+  word_count: number;
+  headings_per_1k: number | null;
+  paragraph_count: number;
+  list_count: number;
+  link_count: number;
+  image_count: number;
+}
+
 /** One page inside a site run. Summary only, small enough to keep hundreds in localStorage: never page text. */
 export interface SitePageResult {
   url: string;
@@ -55,6 +67,10 @@ export interface SitePageResult {
   title: string;
   error: string | null;
   wordCount: number | null;
+  /** Readiness score, 0 to 100; null when the page could not be fetched (counts as 0 for the site). */
+  score: number | null;
+  /** The metrics the site overview compares with the top sources. Null when not fetched. */
+  metrics: SitePageMetrics | null;
   /** Blocker rules that fired, with the fact each rests on. */
   issues: { id: Issue["id"]; severity: Issue["severity"]; evidence: string }[];
   /** Data-backed checks that failed, with the one-line reason. */

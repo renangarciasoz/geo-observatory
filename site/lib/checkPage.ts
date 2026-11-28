@@ -12,6 +12,7 @@ import { extractPage } from "./extract";
 import { deriveFeatures, formatFlags } from "./features";
 import { blockerDoc } from "./pageDoc";
 import { FetchError, fetchPage, fetchText, looksLikeChallenge, type FetchedText } from "./safeFetch";
+import { computeScore } from "./score";
 import { crawlCandidates, extractLinks } from "./site";
 
 export const CANNOT_MEASURE = [
@@ -150,7 +151,9 @@ function assemble(a: AssembleInput): CheckResult {
   const extracted = extractPage(a.html, a.finalUrl || "draft://local", a.question);
   const derived = deriveFeatures(extracted.features);
   const comparison = compare(extracted.features, derived, a.industry, a.question.length > 0);
-  const checklist = buildChecklist(a.issues, comparison.actions, formatFlags(extracted.features));
+  const flags = formatFlags(extracted.features);
+  const checklist = buildChecklist(a.issues, comparison.actions, flags);
+  const score = computeScore({ band: comparison.lengthBand, formats: flags, issues: a.issues });
   const warnings = [...a.warnings];
   if (extracted.looksJsRendered) {
     warnings.push({ code: "js_rendered", message: "Most of this page is rendered by JavaScript. We measured what a plain crawler sees, which is close to what the dataset saw." });
@@ -177,6 +180,7 @@ function assemble(a: AssembleInput): CheckResult {
     warnings,
     issues: a.issues,
     checklist,
+    score,
     features: extracted.features,
     derived,
     signals: { ...extracted.signals, llms_txt: a.llmsTxt },

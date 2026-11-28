@@ -16,6 +16,7 @@ Grouped by area. Each item: why (the finding behind it), acceptance criteria, la
 - Research aggregates (2026-11-28): `site/scripts/research/` with bootstrap CIs, eight new JSON files in `data/public` (question types, domain types, industries, structure, unreadable, top vs rest, model summary, overview), tests on a fixture (ADR 0021). The "export the full model coefficients" item below is covered by `model_summary.json`.
 - Site mode v2 (2026-11-28): browser-driven crawl of the whole site with the run saved per host, overview, issues by pages affected, per-page rows (ADR 0015 revised). `next-mdx-remote` replaced by `@mdx-js/mdx` (ADR 0020).
 - SEO and GEO phase 1 (2026-11-28): `docs/seo-geo.md` with every change tagged PROVEN, STANDARD or EXPERIMENT and its source; per-page metadata and canonicals, per-post Open Graph images, sitemap with real dates, robots.txt from the crawler list, JSON-LD (WebSite, Article, BreadcrumbList, Dataset, Person) with a validator, visible chart tables with takeaways, author and dates on posts, a real 404, Lighthouse CI budgets, the no-JS check script, a richer home page (ADR 0022). Open: training crawlers in robots.txt.
+- Readiness score (2026-11-28): 0 to 100 per page and per site, weights equal to the measured effects, a blocker gates it to 0, composition shown next to the number; site overview with the score distribution, the status bar and the site's medians against the top sources (ADR 0023, amends ADR 0012).
 
 ## Analysis
 
