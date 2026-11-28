@@ -1,16 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { bandSummary } from "@/lib/effects";
-import { computeScore, lengthCredit } from "@/lib/score";
+import { computeScore, lengthCredit, plateauBand } from "@/lib/score";
 
 const none = { issues: [] as { severity: "blocker" | "warning"; found: boolean }[] };
 
 describe("readiness score (ADR 0023)", () => {
-  it("weights are the measured effects and add up to 100", () => {
-    const s = computeScore({ band: "5k+", formats: { definition: true, comparison: true }, ...none });
+  it("weights are the measured effects up to the plateau and add up to 100", () => {
+    expect(plateauBand()).toBe("2k-5k"); // the 2k-5k to 5k+ step is under one point, the length finding
+    const s = computeScore({ band: "2k-5k", formats: { definition: true, comparison: true }, ...none });
     expect(s.value).toBe(100);
+    expect(computeScore({ band: "5k+", formats: { definition: true, comparison: true }, ...none }).value).toBe(100);
     expect(s.parts.map((p) => p.id)).toEqual(["length", "definition", "comparison"]);
     const length = s.parts[0];
-    expect(length.weight).toBeCloseTo(bandSummary("5k+").points - bandSummary("<100").points, 6);
+    expect(length.weight).toBeCloseTo(bandSummary("2k-5k").points - bandSummary("<100").points, 6);
     expect(s.parts[1].weight).toBeCloseTo(2.3986, 3);
     expect(s.parts[2].weight).toBeCloseTo(2.5053, 3);
     expect(length.max).toBeGreaterThan(s.parts[1].max + s.parts[2].max); // length dominates, as in the data
@@ -22,6 +24,7 @@ describe("readiness score (ADR 0023)", () => {
     expect(mid.value).toBeGreaterThan(0);
     expect(mid.value).toBeLessThan(100);
     expect(lengthCredit("1k-2k").credit).toBeGreaterThan(lengthCredit("100-500").credit);
+    expect(lengthCredit("2k-5k").credit).toBe(1);
     expect(lengthCredit("5k+").credit).toBe(1);
   });
 

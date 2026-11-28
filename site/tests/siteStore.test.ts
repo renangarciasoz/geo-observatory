@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { SitePageResult, SiteRun } from "@/lib/checkTypes";
-import { clearSiteRun, dominantBand, loadSiteRun, MAX_SITES, pagesByBand, saveSiteRun, scoreBuckets, siteKey, siteLine, siteRanges, siteScore, statusBuckets, summarize, useSiteStorage } from "@/lib/siteStore";
+import { clearSiteRun, dominantBand, loadSiteRun, MAX_SITES, pagesByBand, questionSummary, saveSiteRun, scoreBuckets, siteKey, siteLine, siteRanges, siteScore, statusBuckets, summarize, useSiteStorage } from "@/lib/siteStore";
 
 class FakeStorage {
   map = new Map<string, string>();
@@ -24,11 +24,11 @@ class FakeStorage {
 function page(url: string, extra: Partial<SitePageResult> = {}): SitePageResult {
   const wordCount = extra.wordCount === undefined ? 500 : extra.wordCount;
   const metrics = wordCount === null ? null : { word_count: wordCount, headings_per_1k: 8, paragraph_count: 10, list_count: 1, link_count: 12, image_count: 2 };
-  return { url, finalUrl: url, checkedAt: "2026-11-28T00:00:00Z", ok: true, status: 200, title: "t", error: null, wordCount: 500, score: 50, metrics, issues: [], failing: [], checklistLine: "", ...extra };
+  return { url, finalUrl: url, checkedAt: "2026-11-28T00:00:00Z", ok: true, status: 200, title: "t", error: null, wordCount: 500, score: 50, kind: "content", titleMatch: null, metrics, issues: [], failing: [], checklistLine: "", ...extra };
 }
 
-function run(domain: string, pages: SitePageResult[] = [], updatedAt = "2026-11-28T00:00:00Z"): SiteRun {
-  return { version: 1, domain, industry: "all", first: null, question: "", startedAt: updatedAt, updatedAt, status: "done", source: "sitemap", sitemapCount: pages.length, robots: null, llmsTxt: null, pages, queue: [] };
+function run(domain: string, pages: SitePageResult[] = [], updatedAt = "2026-11-28T00:00:00Z", question = ""): SiteRun {
+  return { version: 1, domain, industry: "all", first: null, question, startedAt: updatedAt, updatedAt, status: "done", source: "sitemap", sitemapCount: pages.length, robots: null, llmsTxt: null, pages, queue: [] };
 }
 
 describe("site store", () => {
@@ -75,8 +75,8 @@ describe("site store", () => {
       page("https://a.com/c", { issues: [{ id: "canonical", severity: "warning", evidence: "other url" }], failing: [{ id: "length", note: "short" }] }),
       page("https://a.com/d", { ok: false, status: 500, error: "http_error" }),
     ]);
-    expect(summarize(r)).toEqual({ checked: 4, fetched: 3, withBlockers: 2, withWarnings: 1, passingAll: 2 });
-    expect(siteLine(r)).toBe("Blockers: 2 of 4 pages affected · Data-backed checks: 2 of 3 pages pass all");
+    expect(summarize(r)).toEqual({ checked: 4, fetched: 3, content: 3, utility: 0, withBlockers: 2, withWarnings: 1, passingAll: 2 });
+    expect(siteLine(r)).toBe("Blockers: 2 of 4 pages affected · Data-backed checks: 2 of 3 content pages pass all");
     expect(siteLine(run("b.com"))).toBe("No pages checked yet");
   });
 
@@ -91,11 +91,39 @@ describe("site store", () => {
     expect(statusBuckets(r)).toEqual({ clean: 1, checks: 1, warnings: 1, blockers: 1, unfetched: 1 });
   });
 
-  it("site score is the mean of page scores with unfetched pages as 0, and buckets them", () => {
+  it("site score is the mean of content page scores with unfetched pages as 0, utility pages left out", () => {
     expect(siteScore(run("a.com"))).toBeNull();
-    const r = run("a.com", [page("https://a.com/", { score: 90 }), page("https://a.com/b", { score: 30 }), page("https://a.com/c", { ok: false, status: 500, error: "x", wordCount: null, score: null })]);
+    const r = run("a.com", [
+      page("https://a.com/", { score: 90 }),
+      page("https://a.com/b", { score: 30 }),
+      page("https://a.com/c", { ok: false, status: 500, error: "x", wordCount: null, score: null }),
+      page("https://a.com/privacy", { score: 5, kind: "utility", failing: [{ id: "comparison", note: "missing" }] }),
+    ]);
     expect(siteScore(r)).toBe(40);
     expect(scoreBuckets(r).map((b) => b.pages)).toEqual([1, 1, 0, 0, 1]);
+    expect(summarize(r).utility).toBe(1);
+    expect(summarize(r).content).toBe(2);
+    expect(siteLine(r)).toBe("Blockers: 1 of 4 pages affected · Data-backed checks: 2 of 2 content pages pass all");
+  });
+
+  it("summarizes the typed question with the dataset's type and the best title matches", () => {
+    const r = run(
+      "a.com",
+      [
+        page("https://a.com/loans", { title: "How to get a loan", titleMatch: 0.75, score: 80 }),
+        page("https://a.com/x", { title: "Rates", titleMatch: 0, score: 60 }),
+        page("https://a.com/contact", { title: "Contact loan desk", titleMatch: 0.25, kind: "utility" }),
+      ],
+      "2026-11-28T00:00:00Z",
+      "How do I get a loan?",
+    );
+    const q = questionSummary(r)!;
+    expect(q.type).toBe("how_to");
+    expect(q.medianInfluence?.value).toBeGreaterThan(0);
+    expect(q.sourcesPerAnswer.map((p) => p.platform).sort()).toEqual(["chatgpt", "google", "perplexity"]);
+    expect(q.matches.map((m) => m.url)).toEqual(["https://a.com/loans"]); // the utility page is not offered
+    expect(q.unmatched).toBe(1);
+    expect(questionSummary(run("a.com", [], undefined, "  "))).toBeNull();
   });
 
   it("compares the site's medians with the top sources of its most common band", () => {

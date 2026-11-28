@@ -69,6 +69,10 @@ export interface SitePageResult {
   wordCount: number | null;
   /** Readiness score, 0 to 100; null when the page could not be fetched (counts as 0 for the site). */
   score: number | null;
+  /** Content page, or a utility page (privacy, contact, index) kept out of the site score (lib/pageKinds.ts). */
+  kind: "content" | "utility";
+  /** Share of the question's words found in the title, 0 to 1, when a question was given. */
+  titleMatch: number | null;
   /** The metrics the site overview compares with the top sources. Null when not fetched. */
   metrics: SitePageMetrics | null;
   /** Blocker rules that fired, with the fact each rests on. */

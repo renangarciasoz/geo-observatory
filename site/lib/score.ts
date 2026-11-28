@@ -10,7 +10,8 @@
  *   and a comparison: their linear-model coefficients (format_effects.json).
  *   Formats with a negative or non-significant effect carry no weight.
  * - Length earns credit in proportion to how far up the curve the page's band
- *   sits; a format earns full credit when present.
+ *   sits, with full credit from the band where the curve flattens (2k-5k with
+ *   the current data); a format earns full credit when present.
  * - A hard blocker (a page an AI crawler cannot read or index) sets the score
  *   to 0, because nothing else matters until it is fixed. Warnings do not
  *   change the number; they are listed.
@@ -20,7 +21,7 @@
  * top sources measurably do, this page does.
  */
 import type { Issue } from "./blockers";
-import { bandSummary, formatEffect } from "./effects";
+import { bandSummary, formatEffect, MIN_LENGTH_EFFECT_POINTS } from "./effects";
 import { LENGTH_BANDS, type FormatKey, type LengthBand } from "./features";
 
 export interface ScorePart {
@@ -52,25 +53,39 @@ export interface ScoreInput {
   issues: Pick<Issue, "severity" | "found">[];
 }
 
-/** The rise of the pooled length curve, and where a band sits on it (0 to 1). */
-export function lengthCredit(band: LengthBand): { weight: number; credit: number } {
+/**
+ * The band where the length curve flattens: the first band whose step to the
+ * next one is under MIN_LENGTH_EFFECT_POINTS (ADR 0012). Full length credit
+ * starts there, because the data stops asking for more words there. With the
+ * current curve that is 2k-5k, which matches the length finding.
+ */
+export function plateauBand(): LengthBand {
+  for (let i = 0; i < LENGTH_BANDS.length - 1; i += 1) {
+    if (bandSummary(LENGTH_BANDS[i + 1]).points - bandSummary(LENGTH_BANDS[i]).points < MIN_LENGTH_EFFECT_POINTS) return LENGTH_BANDS[i];
+  }
+  return LENGTH_BANDS[LENGTH_BANDS.length - 1];
+}
+
+/** The rise of the pooled length curve up to the plateau, and where a band sits on it (0 to 1). */
+export function lengthCredit(band: LengthBand): { weight: number; credit: number; plateau: LengthBand } {
+  const plateau = plateauBand();
   const first = bandSummary(LENGTH_BANDS[0]).points;
-  const last = bandSummary(LENGTH_BANDS[LENGTH_BANDS.length - 1]).points;
+  const top = bandSummary(plateau).points;
   const here = bandSummary(band).points;
-  const weight = Math.max(last - first, 0);
+  const weight = Math.max(top - first, 0);
   const credit = weight > 0 ? Math.min(1, Math.max(0, (here - first) / weight)) : 1;
-  return { weight, credit };
+  return { weight, credit, plateau };
 }
 
 export function computeScore(input: ScoreInput): Score {
   const length = lengthCredit(input.band);
   const raw: Omit<ScorePart, "max" | "earned">[] = [
-    { id: "length", label: "Page length", weight: length.weight, credit: length.credit, source: "length_curve.json, rise of the pooled median influence percentile from the shortest band to the longest" },
+    { id: "length", label: "Page length", weight: length.weight, credit: length.credit, source: `the length curve: the rise of the pooled median influence percentile from the shortest band to ${length.plateau} words, where the curve flattens` },
   ];
   for (const key of ["definition", "comparison"] as FormatKey[]) {
     const effect = formatEffect(key);
     if (effect.direction !== "positive") continue;
-    raw.push({ id: key, label: effect.label, weight: effect.estimate, credit: input.formats[key] ? 1 : 0, source: "format_effects.json, linear model coefficient in percentile points" });
+    raw.push({ id: key, label: effect.label, weight: effect.estimate, credit: input.formats[key] ? 1 : 0, source: "the format effects model: the linear model coefficient in percentile points" });
   }
   const total = raw.reduce((a, p) => a + p.weight, 0);
   const parts: ScorePart[] = raw.map((p) => ({ ...p, max: Math.round((100 * p.weight) / total), earned: Math.round((100 * p.weight * p.credit) / total) }));

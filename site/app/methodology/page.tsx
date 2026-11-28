@@ -79,25 +79,26 @@ export default function MethodologyPage() {
             </a>
             . This site only publishes aggregates from it.
           </p>
-          <h3 className="text-lg font-semibold">The published files</h3>
+          <h3 className="text-lg font-semibold">The published tables</h3>
           <p>
-            Every number on this site is read from one of these JSON files. They are aggregates only, licensed{" "}
+            Every number on this site is read from one of these tables. They are aggregates only, licensed{" "}
             <a href={DATA_LICENSE_URL} className="underline underline-offset-2">
               CC BY 4.0
             </a>{" "}
-            with attribution to GEO Citation Lab, and the method for each is in the repository&apos;s{" "}
+            with attribution to GEO Citation Lab. Each one downloads as a JSON file; the method behind each is written up in the{" "}
             <a href={`${REPO_URL}/blob/main/data/public/README.md`} className="underline underline-offset-2">
-              data/public/README.md
-            </a>
-            . Last built {benchmarks.generated_at}.
+              data documentation
+            </a>{" "}
+            in the repository. Last built {benchmarks.generated_at}.
           </p>
           <ul className="list-disc space-y-1 pl-5 text-sm">
             {DATA_FILES.map((f) => (
               <li key={f.name}>
-                <a href={dataFileUrl(f.name)} className="font-mono underline underline-offset-2">
-                  {f.name}.json
+                <span className="font-medium">{f.title}</span>
+                <span className="text-muted">: {f.what}. </span>
+                <a href={dataFileUrl(f.name)} className="underline underline-offset-2" download>
+                  Download
                 </a>
-                <span className="text-muted">: {f.what}</span>
               </li>
             ))}
           </ul>
@@ -171,12 +172,23 @@ export default function MethodologyPage() {
           <ul className="list-disc space-y-2 pl-5">
             <li>
               Each data-backed check weighs as many points as the data says it can move the influence percentile. Page length weighs the rise of the pooled length curve from the shortest band to the
-              longest (length_curve.json). A definition and a comparison weigh their linear-model coefficients (format_effects.json). Formats with a negative or non-significant effect weigh nothing.
+              longest (the length curve). A definition and a comparison weigh their linear-model coefficients (the format effects). Formats with a negative or non-significant effect weigh nothing.
               Length is most of the score because length is most of the measured effect.
             </li>
-            <li>Length earns credit in proportion to how far up the curve the page&apos;s length band sits. A format earns full credit when present.</li>
+            <li>
+              Length earns credit in proportion to how far up the curve the page&apos;s length band sits, with full credit from the band where the curve flattens (the first step under one percentile
+              point, 2k-5k words today). A format earns full credit when present.
+            </li>
             <li>A hard blocker (a page an AI crawler cannot read or index) sets the score to 0 until it is fixed. Warnings do not change the number; they are listed.</li>
             <li>The composition is shown next to every score, part by part, with the file each weight comes from.</li>
+            <li>
+              In a site run, utility pages (privacy, terms, contact, login, cart, search, tag and category listings, index pages like /blog) are checked for blockers but left out of the site score and
+              the data-backed checks. That is a path rule, not a finding: the dataset has no page-kind label. The page says which rule matched.
+            </li>
+            <li>
+              A question typed into a site run is asked of every page. The overview classifies it with the dataset&apos;s own rules (how to, comparison, list, which, why, what is, opinion, other),
+              shows what the data says about that type, and lists the pages whose title shares words with it.
+            </li>
           </ul>
         </section>
 

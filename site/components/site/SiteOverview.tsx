@@ -8,7 +8,8 @@ import { BLOCKER_RULES } from "@/lib/blockers";
 import type { SiteRun } from "@/lib/checkTypes";
 import { FORMAT_LABELS } from "@/lib/effects";
 import { INDUSTRY_LABELS } from "@/components/Composer";
-import { dominantBand, scoreBuckets, siteLine, siteRanges, siteScore, STATUS_LABELS, STATUS_ORDER, statusBuckets, summarize, type PageStatus } from "@/lib/siteStore";
+import { PLATFORMS, type PlatformKey } from "@/lib/findings";
+import { contentPages, dominantBand, questionSummary, scoreBuckets, siteLine, siteRanges, siteScore, STATUS_LABELS, STATUS_ORDER, statusBuckets, summarize, type PageStatus } from "@/lib/siteStore";
 
 const CHECK_LABELS: Record<string, string> = { length: "Page length", ...FORMAT_LABELS };
 
@@ -37,16 +38,18 @@ export function SiteOverview({ run, running }: { run: SiteRun; running: boolean 
   const n = (v: number) => v.toLocaleString("en-US");
   const pct = (v: number) => (total ? `${Math.round((v / total) * 100)}%` : "0%");
 
+  const content = contentPages(run);
   const issueRows = BLOCKER_RULES.map((r) => ({ label: r.title, value: run.pages.filter((p) => p.issues.some((i) => i.id === r.id)).length, severity: r.severity }))
     .filter((r) => r.value > 0)
     .sort((a, b) => b.value - a.value);
   const unfetched = run.pages.filter((p) => !p.ok).length;
   if (unfetched) issueRows.unshift({ label: "Could not be fetched", value: unfetched, severity: "blocker" });
   const checkRows = Object.keys(CHECK_LABELS)
-    .map((id) => ({ label: CHECK_LABELS[id], value: run.pages.filter((p) => p.failing.some((c) => c.id === id)).length }))
+    .map((id) => ({ label: CHECK_LABELS[id], value: content.filter((p) => p.failing.some((c) => c.id === id)).length }))
     .filter((r) => r.value > 0)
     .sort((a, b) => b.value - a.value);
   const topIssue = issueRows[0];
+  const q = questionSummary(run);
 
   return (
     <section aria-labelledby="overview" className="space-y-6">
@@ -62,17 +65,57 @@ export function SiteOverview({ run, running }: { run: SiteRun; running: boolean 
             <span className="text-sm text-muted">of 100{running ? ", so far" : ""}</span>
           </p>
           <p className="mt-2 text-xs text-muted">
-            Mean of the page scores; a page that could not be fetched counts as 0. How much of what the top sources measurably do, these pages do. Not a chance of being cited.{" "}
+            Mean over {n(s.content)} content page{s.content === 1 ? "" : "s"}; a page that could not be fetched counts as 0
+            {s.utility ? `; ${n(s.utility)} utility page${s.utility === 1 ? "" : "s"} (privacy, contact, index) left out` : ""}. How much of what the top sources measurably do, these pages do. Not a chance of
+            being cited.{" "}
             <Link href="/methodology#score" className="underline underline-offset-2 hover:text-text">
               How it is built
             </Link>
           </p>
         </Card>
         <figure className="lg:col-span-8">
-          <figcaption className="mb-2 text-sm font-medium">Pages by score</figcaption>
-          <BarsWithCI rows={dist.map((d) => ({ label: d.bucket, value: d.pages, note: pct(d.pages) }))} max={Math.max(...dist.map((d) => d.pages), 1)} digits={0} />
+          <figcaption className="mb-2 text-sm font-medium">Content pages by score</figcaption>
+          <BarsWithCI rows={dist.map((d) => ({ label: d.bucket, value: d.pages, note: s.content ? `${Math.round((d.pages / s.content) * 100)}%` : undefined }))} max={Math.max(...dist.map((d) => d.pages), 1)} digits={0} />
         </figure>
       </div>
+
+      {q && (
+        <Card as="section" aria-labelledby="your-question" padding="tight">
+          <CardEyebrow>Your question</CardEyebrow>
+          <h4 id="your-question" className="mt-1 text-base font-medium">
+            &ldquo;{q.question}&rdquo;
+          </h4>
+          <p className="mt-2 text-sm text-muted">
+            A &ldquo;{q.label}&rdquo; question by the dataset&apos;s own rules.
+            {q.medianInfluence
+              ? ` Pages cited for ${q.label} questions had a median influence percentile of ${q.medianInfluence.value.toFixed(1)}${q.medianInfluence.lo !== null && q.medianInfluence.hi !== null ? ` (95% CI ${q.medianInfluence.lo.toFixed(1)} to ${q.medianInfluence.hi.toFixed(1)})` : ""}, platforms pooled.`
+              : " Too few answers of this type in the data for a number."}
+            {q.sourcesPerAnswer.length ? ` Sources per answer: ${q.sourcesPerAnswer.map((p) => `${PLATFORMS[p.platform as PlatformKey]?.label ?? p.platform} ${p.value.toFixed(1)}`).join(", ")}.` : ""}{" "}
+            <Link href="/posts/question-types" className="underline underline-offset-2 hover:text-text">
+              The question types post
+            </Link>
+          </p>
+          {q.matches.length ? (
+            <>
+              <p className="mt-3 text-sm">Pages whose title shares words with the question (the title match the dataset measured), best first:</p>
+              <ol className="mt-1 space-y-1 text-sm">
+                {q.matches.map((m) => (
+                  <li key={m.url} className="flex flex-wrap items-baseline gap-x-2">
+                    <span className="font-mono text-xs tabular text-muted">{Math.round(m.titleMatch * 100)}%</span>
+                    <a href={`/check?url=${encodeURIComponent(m.url)}&q=${encodeURIComponent(q.question)}`} target="_blank" rel="noopener" className="text-accent underline underline-offset-2">
+                      {m.title || m.url}
+                    </a>
+                    {m.score !== null && <span className="font-mono text-xs tabular text-muted">score {m.score}</span>}
+                  </li>
+                ))}
+              </ol>
+              {q.unmatched > 0 && <p className="mt-1 text-xs text-muted">{n(q.unmatched)} other content pages share no word with it.</p>}
+            </>
+          ) : (
+            <p className="mt-3 text-sm">No page title on this site shares a word with the question. Top sources matched the question in their title more often than the other cited pages; see the question types post for the numbers.</p>
+          )}
+        </Card>
+      )}
 
       <figure>
         <figcaption className="mb-2 text-sm font-medium">Every page by status</figcaption>
@@ -100,8 +143,8 @@ export function SiteOverview({ run, running }: { run: SiteRun; running: boolean 
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Pages checked" value={n(s.checked)} unit={running ? "so far" : undefined} />
-        <StatCard label="No blockers" value={n(s.checked - s.withBlockers)} unit={pct(s.checked - s.withBlockers)} source="7 rules, ADR 0014" />
-        <StatCard label="Every data-backed check passes" value={n(s.passingAll)} unit={s.fetched ? `of ${n(s.fetched)} fetched` : undefined} source="length_curve.json, format_effects.json" />
+        <StatCard label="No blockers" value={n(s.checked - s.withBlockers)} unit={pct(s.checked - s.withBlockers)} source="7 technical rules" />
+        <StatCard label="Every data-backed check passes" value={n(s.passingAll)} unit={s.content ? `of ${n(s.content)} content pages` : undefined} source="length and the two formats with a measured effect" />
         <StatCard label="Most common issue" value={topIssue ? n(topIssue.value) : "0"} unit={topIssue ? `pages: ${topIssue.label}` : "pages with an issue"} />
       </div>
 
@@ -109,8 +152,8 @@ export function SiteOverview({ run, running }: { run: SiteRun; running: boolean 
         <figure>
           <figcaption className="mb-1 text-sm font-medium">Your pages against the top sources</figcaption>
           <p className="mb-3 text-xs text-muted">
-            The median of your fetched pages, next to the middle half of the number one sources at {band} words{run.industry !== "all" ? `, ${(INDUSTRY_LABELS[run.industry] ?? run.industry).toLowerCase()}` : ""} (your most common
-            length band). Only words and the formats have a measured effect; the rest is context.
+            The median of your content pages, next to the middle half of the number one sources at {band} words{run.industry !== "all" ? `, ${(INDUSTRY_LABELS[run.industry] ?? run.industry).toLowerCase()}` : ""} (your most
+            common length band). Only words and the formats have a measured effect; the rest is context.
           </p>
           <RangeLegend />
           <ul className="mt-3 grid gap-x-8 gap-y-2 sm:grid-cols-2">
@@ -135,9 +178,9 @@ export function SiteOverview({ run, running }: { run: SiteRun; running: boolean 
             )}
           </figure>
           <figure>
-            <figcaption className="mb-2 text-sm font-medium">Data-backed checks failing, pages affected</figcaption>
+            <figcaption className="mb-2 text-sm font-medium">Data-backed checks failing, content pages affected</figcaption>
             {checkRows.length ? (
-              <BarsWithCI rows={checkRows.map((r) => ({ label: r.label, value: r.value, note: pct(r.value) }))} max={total} digits={0} />
+              <BarsWithCI rows={checkRows.map((r) => ({ label: r.label, value: r.value, note: s.content ? `${Math.round((r.value / s.content) * 100)}%` : undefined }))} max={Math.max(s.content, 1)} digits={0} />
             ) : (
               <p className="text-sm text-muted">Every fetched page passes the checks with a measured effect.</p>
             )}

@@ -7,7 +7,7 @@ platforms: [all]
 published: 2026-11-28
 updated: 2026-11-28
 order: 3
-data: [length_curve, model_summary, top_vs_rest, benchmarks]
+data: [length_curve, model_summary, top_vs_rest, benchmarks, industries]
 sources:
   - title: "GEO Citation Lab, dataset and pipeline (GitHub)"
     url: "https://github.com/yaojingang/GEOLab"
@@ -20,9 +20,11 @@ sources:
     accessed: 2026-11-28
 ---
 
+Page length is the number of words in the main content block of a page, counted the way the dataset counted them: runs of two or more letters, after the navigation, footer and scripts are stripped. In this data it is the strongest single signal of how much an AI answer leans on a cited page. Ten times more words is worth about <Val f="model_summary" p="linear.coefficients[term=log_words].estimate" k="int" /> influence percentile points with everything else held fixed, and no other feature in the model comes close.
+
 ## The question
 
-Should a page that wants to be used by AI answers be short and direct, or long and complete? Is there a point where more words stop helping?
+Should a page that wants to be used by AI answers be short and direct, or long and complete? Is there a point where more words stop helping? And is the answer the same on ChatGPT, Google AI Overviews and Perplexity?
 
 ## The short answer
 
@@ -40,6 +42,54 @@ Inside a single answer, the number one source is longer than the median of the o
 
 The benchmarks the checker uses come from the same table. For top sources of 1,000 to 2,000 words, the middle half runs from <Val f="benchmarks" p="groups[length_band=1k-2k&industry=all].top.metrics.word_count.p25" k="int" /> to <Val f="benchmarks" p="groups[length_band=1k-2k&industry=all].top.metrics.word_count.p75" k="int" /> words, median <Val f="benchmarks" p="groups[length_band=1k-2k&industry=all].top.metrics.word_count.p50" k="int" />.
 
+## Band by band, on each platform
+
+The curve is the same shape on the three platforms, but the levels and the size of each step differ. The numbers are median influence percentiles for pages with text in each band.
+
+On ChatGPT, pages under 100 words sit at the <Val f="length_curve" p="[platform=chatgpt&length_band=<100].median_pct" k="int" mul={100} />th percentile, pages of 100 to 500 words at the <Val f="length_curve" p="[platform=chatgpt&length_band=100-500].median_pct" k="int" mul={100} />th, 500 to 1,000 words at the <Val f="length_curve" p="[platform=chatgpt&length_band=500-1k].median_pct" k="int" mul={100} />th, 1,000 to 2,000 words at the <Val f="length_curve" p="[platform=chatgpt&length_band=1k-2k].median_pct" k="int" mul={100} />th, and 2,000 to 5,000 words at the <Val f="length_curve" p="[platform=chatgpt&length_band=2k-5k].median_pct" k="int" mul={100} />th. The last band, 5,000 words and up, falls back to the <Val f="length_curve" p="[platform=chatgpt&length_band=5k+].median_pct" k="int" mul={100} />th. The biggest step is the first one, from under 100 words to the next band; the steps shrink from there.
+
+On Google AI Overviews the levels are higher at every band except the first: <Val f="length_curve" p="[platform=google&length_band=<100].median_pct" k="int" mul={100} />th under 100 words, <Val f="length_curve" p="[platform=google&length_band=100-500].median_pct" k="int" mul={100} />th at 100 to 500, <Val f="length_curve" p="[platform=google&length_band=500-1k].median_pct" k="int" mul={100} />th at 500 to 1,000, <Val f="length_curve" p="[platform=google&length_band=1k-2k].median_pct" k="int" mul={100} />th at 1,000 to 2,000, <Val f="length_curve" p="[platform=google&length_band=2k-5k].median_pct" k="int" mul={100} />th at 2,000 to 5,000, and <Val f="length_curve" p="[platform=google&length_band=5k+].median_pct" k="int" mul={100} />th at 5,000 and up. Google keeps rewarding length further than ChatGPT does, and it has the most pages in every band, so its curve is also the best measured.
+
+On Perplexity the curve runs from the <Val f="length_curve" p="[platform=perplexity&length_band=<100].median_pct" k="int" mul={100} />th percentile under 100 words through the <Val f="length_curve" p="[platform=perplexity&length_band=100-500].median_pct" k="int" mul={100} />th, <Val f="length_curve" p="[platform=perplexity&length_band=500-1k].median_pct" k="int" mul={100} />th and <Val f="length_curve" p="[platform=perplexity&length_band=1k-2k].median_pct" k="int" mul={100} />th to the <Val f="length_curve" p="[platform=perplexity&length_band=2k-5k].median_pct" k="int" mul={100} />th at 2,000 to 5,000 words and the <Val f="length_curve" p="[platform=perplexity&length_band=5k+].median_pct" k="int" mul={100} />th above that. Perplexity cites the most sources per answer, so each page competes with more pages for the same answer; the within-platform percentile already accounts for that, which is why the three curves can be read side by side.
+
+Averaged over the three platforms, the step from 2,000 to 5,000 words up to 5,000 and more is under one percentile point. That is the resolution the curve is reported at, and it is where the checker and the readiness score stop asking for more words.
+
+## Compared to the other pages in the same answer
+
+The length curve compares pages across answers. A stricter test is to look inside one answer and compare the number one source with the other pages cited next to it. Pooled over the platforms, the number one source has a median of <Val f="top_vs_rest" p="groups[platform=all].features.words.median_top" k="int" /> words, compared to <Val f="top_vs_rest" p="groups[platform=all].features.words.median_rest" k="int" /> for the rest, a difference of <CI f="top_vs_rest" p="groups[platform=all].features.words.diff" d={0} /> words.
+
+The gap holds on each platform. On ChatGPT the top source's median is <Val f="top_vs_rest" p="groups[platform=chatgpt].features.words.median_top" k="int" /> words versus <Val f="top_vs_rest" p="groups[platform=chatgpt].features.words.median_rest" k="int" /> for the rest; on Google it is <Val f="top_vs_rest" p="groups[platform=google].features.words.median_top" k="int" /> versus <Val f="top_vs_rest" p="groups[platform=google].features.words.median_rest" k="int" />; on Perplexity <Val f="top_vs_rest" p="groups[platform=perplexity].features.words.median_top" k="int" /> versus <Val f="top_vs_rest" p="groups[platform=perplexity].features.words.median_rest" k="int" />. The difference between the top source and the rest is the largest on Google and the smallest on ChatGPT, which fits the curves above: Google rewards length the furthest.
+
+The same comparison on the other features is close to flat. Top sources have about the same number of lists, the same title match and the same Domain Rating as the pages next to them; the difference in headings per 1,000 words is small and the difference in links is a handful. Length is the one feature that separates the number one source from its neighbours by a wide margin. The [top source post](/posts/top-source) goes through each of those features.
+
+## Length by industry
+
+Industries differ in how long the cited pages are, which matters for the checker's targets. Across all labelled industries the median cited page with text has <CI f="industries" p="groups[category=all].median_words" d={0} /> words. Commerce pages are the longest, with a median of <CI f="industries" p="groups[category=commerce].median_words" d={0} /> words. Finance pages have a median of <CI f="industries" p="groups[category=finance].median_words" d={0} />, healthcare <CI f="industries" p="groups[category=healthcare].median_words" d={0} />, local <CI f="industries" p="groups[category=local].median_words" d={0} />, news <CI f="industries" p="groups[category=news].median_words" d={0} /> and technology <CI f="industries" p="groups[category=technology].median_words" d={0} />.
+
+Those are the cited pages, not the top sources, and they describe what gets cited in each industry rather than what works. The checker's targets are the top sources of your length band and industry, which is a narrower group; when that group has fewer than 30 pages the checker falls back to all industries and says so on the page. The [industries post](/posts/industries) has the format lifts per industry.
+
+## What the checker does with this
+
+The length check does not compare your page with the top sources of its own band, because that could almost never fail: the band is defined by your own word count. It looks one band up. The check fails when your page sits below the middle half of the top sources in the next band and the step between the two bands is at least one percentile point, averaged over the platforms. That is why pages under 2,000 words can get a length action and longer pages cannot: the step from 2,000 to 5,000 words to the band above is under a point.
+
+The targets are the top-source quartiles from the benchmarks. For top sources under 100 words the middle half runs from <Val f="benchmarks" p="groups[length_band=<100&industry=all].top.metrics.word_count.p25" k="int" /> to <Val f="benchmarks" p="groups[length_band=<100&industry=all].top.metrics.word_count.p75" k="int" /> words (<Val f="benchmarks" p="groups[length_band=<100&industry=all].n_top" k="int" /> pages); at 100 to 500 words from <Val f="benchmarks" p="groups[length_band=100-500&industry=all].top.metrics.word_count.p25" k="int" /> to <Val f="benchmarks" p="groups[length_band=100-500&industry=all].top.metrics.word_count.p75" k="int" /> (<Val f="benchmarks" p="groups[length_band=100-500&industry=all].n_top" k="int" /> pages); at 500 to 1,000 from <Val f="benchmarks" p="groups[length_band=500-1k&industry=all].top.metrics.word_count.p25" k="int" /> to <Val f="benchmarks" p="groups[length_band=500-1k&industry=all].top.metrics.word_count.p75" k="int" /> (<Val f="benchmarks" p="groups[length_band=500-1k&industry=all].n_top" k="int" /> pages); at 1,000 to 2,000 from <Val f="benchmarks" p="groups[length_band=1k-2k&industry=all].top.metrics.word_count.p25" k="int" /> to <Val f="benchmarks" p="groups[length_band=1k-2k&industry=all].top.metrics.word_count.p75" k="int" /> (<Val f="benchmarks" p="groups[length_band=1k-2k&industry=all].n_top" k="int" /> pages); at 2,000 to 5,000 from <Val f="benchmarks" p="groups[length_band=2k-5k&industry=all].top.metrics.word_count.p25" k="int" /> to <Val f="benchmarks" p="groups[length_band=2k-5k&industry=all].top.metrics.word_count.p75" k="int" /> (<Val f="benchmarks" p="groups[length_band=2k-5k&industry=all].n_top" k="int" /> pages); and at 5,000 and up from <Val f="benchmarks" p="groups[length_band=5k+&industry=all].top.metrics.word_count.p25" k="int" /> to <Val f="benchmarks" p="groups[length_band=5k+&industry=all].top.metrics.word_count.p75" k="int" /> (<Val f="benchmarks" p="groups[length_band=5k+&industry=all].n_top" k="int" /> pages).
+
+A page of 900 words is therefore compared with the top sources of 1,000 to 2,000 words, and the action card says how far it is from their middle half and what the step between the bands is worth. The action is worth the step, in points, and nothing more.
+
+In the readiness score, length is most of the weight because length is most of the measured effect: its weight is the rise of the pooled curve from the shortest band to the band where the curve flattens, and a page earns credit in proportion to how far up that rise its band sits. A page of 2,000 words or more gets full length credit; a page under 100 words gets none. The [methodology page](/methodology#score) has the formula.
+
+## Why the curve flattens
+
+Three readings fit the data, and they are not exclusive. The first is mechanical: the influence score is built from text overlap between the page and the answer, and an answer has a fixed length, so once a page covers what the answer needs, extra words have nothing left to overlap with. The second is about what long pages are: past a few thousand words, many cited pages are reference listings, archives and aggregations, which answers quote in small pieces. The third is platform behaviour: ChatGPT cites few sources per answer and seems to pull from a focused passage, so a very long page gives it more to skip; Google's curve keeps rising, which fits an engine that grounds on ranked results and takes snippets from wherever they are.
+
+Which reading is right matters less than the practical consequence, which is the same under all three: the words that count are the ones that answer the next question, not the ones that make the page longer. The ChatGPT dip above 5,000 words rests on <Val f="length_curve" p="[platform=chatgpt&length_band=5k+].pages" k="int" /> pages, so treat it as a caution rather than a rule.
+
+## Length versus structure, formats and authority
+
+The model puts the other features on the same scale, which makes the comparison direct. Ten times more words is worth about <Val f="model_summary" p="linear.coefficients[term=log_words].estimate" k="int" /> points. One more heading per 1,000 words is worth <Val f="model_summary" p="linear.coefficients[term=headings_per_1k].estimate" d={2} /> points, so a page would need many more headings to match one step of length, and the [structure post](/posts/structure) shows that inside a length band structure barely moves influence at all. A definition is worth <Val f="model_summary" p="linear.coefficients[term=cit_has_definition].estimate" d={1} /> points and a comparison <Val f="model_summary" p="linear.coefficients[term=cit_has_comparison].estimate" d={1} />, both a fraction of the length effect. Domain Rating is worth <Val f="model_summary" p="linear.coefficients[term=domain_rating].estimate" d={3} /> points per point of rating, a sign that goes the other way from what most SEO advice expects, as the [SEO post](/posts/seo) explains.
+
+The whole model explains <Val f="model_summary" p="linear.r2" k="percent" d={0} mul={100} /> of the variation in influence percentile, on <Val f="model_summary" p="n" k="int" /> pages. Length is the biggest piece of a small explained share. Most of what makes an answer lean on one page over another is not in any of these features.
+
 ## What it looks like on a real page
 
 <Example>
@@ -53,6 +103,7 @@ The long page is not padded. It answers the follow-up questions the reader would
 - If your page is under about 1,000 words, this is the first thing to fix. The checker compares your length with the top sources one band up and shows the measured difference between the bands.
 - Add the parts a reader would need next: edge cases, the second-most-common situation, the thing that goes wrong. Not more adjectives.
 - Past 2,000 words, stop adding. Trim, split, or improve structure instead. The data gives no reward for the fourth thousand words.
+- Check the industry targets before you set a length. Commerce and finance top sources are longer than local and news top sources, and the checker shows the range for your industry when there are enough pages.
 
 <CheckLink>Check your page's length</CheckLink>
 
@@ -62,6 +113,7 @@ The long page is not padded. It answers the follow-up questions the reader would
 - Length is correlated with almost everything else: longer pages have more headings, more links, more formats. The model separates these as far as a linear model can, and length still dominates.
 - The dip on ChatGPT above 5,000 words is one platform and <Val f="length_curve" p="[platform=chatgpt&length_band=5k+].pages" k="int" /> pages. It is suggestive, not a rule.
 - Only cited pages are in the data. Length may also affect whether a page gets picked at all; we cannot see that.
+- Word counts depend on the extractor. The dataset used one main-content extractor and the checker uses another, so the same page can count a little differently in each; the ranges are wide enough that this rarely changes a band.
 
 ## Outside this dataset
 
@@ -69,12 +121,20 @@ The long page is not padded. It answers the follow-up questions the reader would
 The paper behind the dataset reports the same direction: high-influence pages "tend to be longer, more structured, semantically aligned, and richer in extractable evidence". Google's guidance for AI features does not mention length at all; it asks that "important content is available in textual form" and that pages follow the same fundamentals as for regular search. Nothing in the vendor documentation we checked sets a word count.
 </Outside>
 
+## Terms used here
+
+- Length band: one of six ranges of word count, under 100, 100 to 500, 500 to 1,000, 1,000 to 2,000, 2,000 to 5,000, and 5,000 and up. Every comparison on this site happens inside a band or one band up.
+- Influence percentile: where a cited page's influence score ranks among the cited pages of the same platform, from 0 to 100. It makes ChatGPT, Google and Perplexity comparable.
+- Top source: the page with the highest influence score among the sources of one answer. The checker's targets are the top sources' quartiles.
+- Middle half: the range between the first and the third quartile of a group, the shaded band on the checker's range bars.
+
 ## Methods
 
-Median influence percentile per length band and platform on pages with text (length_curve.json). Bands: under 100, 100 to 500, 500 to 1,000, 1,000 to 2,000, 2,000 to 5,000, 5,000 and up. Model coefficients from the refit of the report's models (model_summary.json). Within-answer comparison from top_vs_rest.json: every answer with a top source and at least two other pages with text, bootstrap CI on the share. Checker targets from benchmarks.json, pages with content, groups under 30 merged into "all industries".
+Median influence percentile per length band and platform on pages with text (the length curve). Bands: under 100, 100 to 500, 500 to 1,000, 1,000 to 2,000, 2,000 to 5,000, 5,000 and up. Model coefficients from the refit of the report's models (the model summary). Within-answer comparison and the top-versus-rest medians from the top source versus the rest table: every answer with a top source and at least two other pages with text, bootstrap 95% CI on the share and on the difference in medians. Industry medians from the industries table, bootstrap 95% CI, platforms pooled, labelled industries only. Checker targets from the checker benchmarks, pages with content, groups under 30 merged into "all industries".
 
 ## Related
 
 - [Which formats help?](/posts/formats)
 - [Does structure matter?](/posts/structure)
 - [What makes the number one source?](/posts/top-source)
+- [Do these patterns change by industry?](/posts/industries)

@@ -15,6 +15,7 @@
     "test:watch": "vitest",
     "screenshots": "node scripts/screenshots.mjs",
     "check:nojs": "node scripts/nojs-check.mjs",
+    "self-check": "node scripts/self-check.mjs",
     "lhci": "lhci autorun",
     "build:benchmarks": "node ../scripts/build_benchmarks.ts",
     "build:research": "node scripts/research/build.ts"

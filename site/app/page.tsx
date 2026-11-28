@@ -8,7 +8,7 @@ import { Container, Section } from "@/components/layout/Container";
 import { Chip } from "@/components/ui";
 import { platformSummary } from "@/lib/benchmarks";
 import { getNumber } from "@/lib/data";
-import { DATA_FILES, dataFileUrl } from "@/lib/dataFiles";
+import { DATA_FILES } from "@/lib/dataFiles";
 import { PLATFORMS, type PlatformKey } from "@/lib/findings";
 import { website } from "@/lib/jsonld";
 import { getAllPosts } from "@/lib/posts";
@@ -109,10 +109,10 @@ export default function HomePage() {
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard label="AI citations after cleaning" value={n(citations)} n={`${n(rows)} rows`} source="dataset_overview.json" />
-            <StatCard label="Answers, across 3 platforms" value={n(answers)} n={`${n(questions)} questions`} source="dataset_overview.json" />
-            <StatCard label="Distinct domains cited" value={n(domains)} source="dataset_overview.json" />
-            <StatCard label="Cited pages with readable text" value={`${Math.round(withContent)}%`} unit="of citations" source="dataset_overview.json" />
+            <StatCard label="AI citations after cleaning" value={n(citations)} n={`${n(rows)} rows`} source="dataset overview" />
+            <StatCard label="Answers, across 3 platforms" value={n(answers)} n={`${n(questions)} questions`} source="dataset overview" />
+            <StatCard label="Distinct domains cited" value={n(domains)} source="dataset overview" />
+            <StatCard label="Cited pages with readable text" value={`${Math.round(withContent)}%`} unit="of citations" source="dataset overview" />
           </div>
           <ul className="mt-3 grid gap-3 sm:grid-cols-3" aria-label="Platforms">
             {PLATFORM_ORDER.map((key) => {
@@ -180,28 +180,19 @@ export default function HomePage() {
           </h2>
           <div className="mt-6 grid gap-4 lg:grid-cols-2">
             <Card as="article">
-              <CardEyebrow>For developers</CardEyebrow>
-              <CardTitle>Every aggregate is a JSON file at a stable URL</CardTitle>
+              <CardEyebrow>Open data</CardEyebrow>
+              <CardTitle>Every number on this site comes from one of {DATA_FILES.length} open tables you can download</CardTitle>
               <CardBody>
-                {DATA_FILES.length} files, aggregates only, CC BY 4.0 with attribution to GEO Citation Lab. The method behind each one is in the repository&apos;s data/public/README.md. The checker
-                itself is open source; a command-line version and an MCP server are on the backlog, not promised.
+                Aggregates only, CC BY 4.0 with attribution to GEO Citation Lab: the platform summary, the length curve, the format effects, the page types, the question and domain types, the
+                checker benchmarks and the rest. The methodology page lists them with the method behind each one. The checker and the whole site are open source.
               </CardBody>
-              <ul className="mt-3 flex flex-wrap gap-1.5 text-xs">
-                {DATA_FILES.map((f) => (
-                  <li key={f.name}>
-                    <a href={dataFileUrl(f.name)} className="rounded-full border border-border bg-surface-2 px-2.5 py-0.5 font-mono text-muted hover:text-text" title={f.what}>
-                      {f.name}.json
-                    </a>
-                  </li>
-                ))}
-              </ul>
               <p className="mt-3 text-sm">
-                <a href={REPO_URL} className="text-accent underline underline-offset-2">
-                  Repository on GitHub
-                </a>
+                <Link href="/methodology#data" className="text-accent underline underline-offset-2">
+                  Download the tables
+                </Link>
                 <span className="mx-2 text-muted">·</span>
-                <a href={`${REPO_URL}/blob/main/data/public/README.md`} className="text-accent underline underline-offset-2">
-                  Method per file
+                <a href={REPO_URL} className="text-accent underline underline-offset-2">
+                  Source code and documentation
                 </a>
               </p>
             </Card>

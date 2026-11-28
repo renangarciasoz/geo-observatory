@@ -19,6 +19,23 @@ export function sameSite(a: string, b: string): boolean {
   return strip(a) === strip(b);
 }
 
+/**
+ * The identity of a page for a site run: scheme, `www.` and a trailing slash
+ * do not make a new page, so /bad-credit-loans and /bad-credit-loans/ are
+ * checked once. The query string stays (it can be a different page). Returns
+ * the input when it is not a URL.
+ */
+export function pageKey(url: string): string {
+  try {
+    const u = new URL(url);
+    const host = u.hostname.toLowerCase().replace(/^www\./, "");
+    const path = u.pathname.length > 1 ? u.pathname.replace(/\/+$/, "") : "/";
+    return `${host}${path}${u.search}`;
+  } catch {
+    return url;
+  }
+}
+
 /** <loc> entries of a urlset, and nested sitemap locations of a sitemapindex. */
 export function parseSitemap(xml: string): { urls: string[]; sitemaps: string[] } {
   const urls: string[] = [];
@@ -55,10 +72,10 @@ export function crawlCandidates(links: string[], host: string): string[] {
     if (url.search) continue;
     if (ASSET_RE.test(url.pathname)) continue;
     url.hash = "";
-    const key = url.toString();
+    const key = pageKey(url.toString());
     if (seen.has(key)) continue;
     seen.add(key);
-    out.push(key);
+    out.push(url.toString());
   }
   return out;
 }
@@ -79,11 +96,11 @@ export function selectPages(candidates: string[], host: string, cap = MAX_DISCOV
     if (!sameSite(url.hostname, host)) continue;
     if (ASSET_RE.test(url.pathname)) continue;
     url.hash = "";
-    const key = url.toString();
+    const key = pageKey(url.toString());
     if (seen.has(key)) continue;
     seen.add(key);
     eligible += 1;
-    if (pages.length < cap) pages.push(key);
+    if (pages.length < cap) pages.push(url.toString());
   }
   return { pages, skipped: Math.max(0, eligible - pages.length) };
 }

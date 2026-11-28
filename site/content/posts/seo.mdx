@@ -7,7 +7,7 @@ platforms: [all]
 published: 2026-11-28
 updated: 2026-11-28
 order: 2
-data: [dr_correlation, model_summary, top_vs_rest, page_types]
+data: [dr_correlation, model_summary, top_vs_rest, page_types, domain_types]
 sources:
   - title: "GEO Citation Lab, dataset and pipeline (GitHub)"
     url: "https://github.com/yaojingang/GEOLab"
@@ -19,6 +19,8 @@ sources:
     url: "https://arxiv.org/abs/2311.09735"
     accessed: 2026-11-28
 ---
+
+Domain Rating is a score from 0 to 100 that an SEO tool assigns to a whole domain from the strength of its backlinks, the number most people mean by "authority". In this data it is the one feature that points the wrong way: among pages that were cited, the correlation between Domain Rating and the influence percentile is <Val f="dr_correlation" p="[platform=google].cor_dr_influence" d={2} /> on Google AI Overviews, <Val f="dr_correlation" p="[platform=perplexity].cor_dr_influence" d={2} /> on Perplexity and <Val f="dr_correlation" p="[platform=chatgpt].cor_dr_influence" d={2} /> on ChatGPT, slightly negative on all three.
 
 ## The question
 
@@ -40,6 +42,38 @@ The chart above shows the linear model. Page length is the big bar. Domain Ratin
 
 The number one source comparison says the same thing from another angle. The median Domain Rating of top sources is <Val f="top_vs_rest" p="groups[platform=all].features.domain_rating.median_top" d={1} />; for the other cited pages it is <Val f="top_vs_rest" p="groups[platform=all].features.domain_rating.median_rest" d={1} />. The difference is <CI f="top_vs_rest" p="groups[platform=all].features.domain_rating.diff" d={1} k="signed" />, an interval that includes zero.
 
+## On each platform
+
+The sign is the same on the three platforms, and so is the top-versus-rest picture. On ChatGPT the number one source has a median Domain Rating of <Val f="top_vs_rest" p="groups[platform=chatgpt].features.domain_rating.median_top" d={1} /> compared to <Val f="top_vs_rest" p="groups[platform=chatgpt].features.domain_rating.median_rest" d={1} /> for the other cited pages, a difference of <CI f="top_vs_rest" p="groups[platform=chatgpt].features.domain_rating.diff" d={1} k="signed" />. On Google it is <Val f="top_vs_rest" p="groups[platform=google].features.domain_rating.median_top" d={1} /> compared to <Val f="top_vs_rest" p="groups[platform=google].features.domain_rating.median_rest" d={1} />, a difference of <CI f="top_vs_rest" p="groups[platform=google].features.domain_rating.diff" d={1} k="signed" />. On Perplexity it is <Val f="top_vs_rest" p="groups[platform=perplexity].features.domain_rating.median_top" d={1} /> compared to <Val f="top_vs_rest" p="groups[platform=perplexity].features.domain_rating.median_rest" d={1} />, a difference of <CI f="top_vs_rest" p="groups[platform=perplexity].features.domain_rating.diff" d={1} k="signed" />.
+
+Read together with the correlations, the pattern is consistent: the page that an answer leans on most is not, on any platform, from a stronger domain than the pages it is cited next to. Where the intervals exclude zero, they do so on the negative side. The strongest negative correlation is on Google, which is the platform most people would expect to reward authority, since AI Overviews are built on top of the classic ranking.
+
+## Domain types instead of Domain Rating
+
+If authority is not the lever, what kind of site is? The dataset labels each cited domain with a type, and the types tell a clearer story than the rating does. Commercial sites account for <Pct f="domain_types" p="groups[domain_type=commercial&platform=all].share_of_citations" /> of all citations, nonprofits <Pct f="domain_types" p="groups[domain_type=nonprofit&platform=all].share_of_citations" />, news media <Pct f="domain_types" p="groups[domain_type=news_media&platform=all].share_of_citations" />, academic sites <Pct f="domain_types" p="groups[domain_type=academic&platform=all].share_of_citations" />, government sites <Pct f="domain_types" p="groups[domain_type=government&platform=all].share_of_citations" /> and encyclopedias <Pct f="domain_types" p="groups[domain_type=encyclopedia&platform=all].share_of_citations" />.
+
+Being cited often and leading the answer are different things. Among pages with text, encyclopedia pages were the number one source of their answer <Pct f="domain_types" p="groups[domain_type=encyclopedia&platform=all].top_source_rate" /> of the time, government pages <Pct f="domain_types" p="groups[domain_type=government&platform=all].top_source_rate" />, academic pages <Pct f="domain_types" p="groups[domain_type=academic&platform=all].top_source_rate" />, commercial pages <Pct f="domain_types" p="groups[domain_type=commercial&platform=all].top_source_rate" />, nonprofit pages <Pct f="domain_types" p="groups[domain_type=nonprofit&platform=all].top_source_rate" /> and news pages <Pct f="domain_types" p="groups[domain_type=news_media&platform=all].top_source_rate" />. An encyclopedia entry is a long, defining, well-structured page on exactly the question asked, which is the profile every other post on this site describes. A news page is often short on the question and long on the story around it. The type of page explains the gap better than the rating of the domain does, and the [domain types post](/posts/domain-types) goes through each type.
+
+The page-types post makes this concrete from the other direction: the cluster of focused pages from smaller sites, with a median Domain Rating of <Val f="page_types" p="[cluster=Focused, smaller sites].dr" k="int" />, had the highest average influence percentile of the three types, at the <Val f="page_types" p="[cluster=Focused, smaller sites].influence" k="int" mul={100} />th.
+
+## Compared to the content features
+
+The model puts Domain Rating on the same scale as the content features, and the comparison settles the question of where to spend effort. Across the whole 0 to 100 rating scale, Domain Rating is worth <Val f="model_summary" p="linear.coefficients[term=domain_rating].estimate" d={1} k="signed" mul={100} /> percentile points, with the interval from <Val f="model_summary" p="linear.coefficients[term=domain_rating].lo" d={1} mul={100} /> to <Val f="model_summary" p="linear.coefficients[term=domain_rating].hi" d={1} mul={100} />. Ten times more words is worth about <Val f="model_summary" p="linear.coefficients[term=log_words].estimate" k="int" /> points. A definition is worth <Val f="model_summary" p="linear.coefficients[term=cit_has_definition].estimate" d={1} k="signed" /> and a comparison <Val f="model_summary" p="linear.coefficients[term=cit_has_comparison].estimate" d={1} k="signed" />. Moving a domain's rating by thirty points, which takes years of link building, is worth less than one defining sentence, with the sign reversed.
+
+None of this says links are worthless. It says that once a page is cited, the answer uses it according to what is on the page, and the rating of the domain adds nothing to that. The [length post](/posts/length) and the [formats post](/posts/formats) have the features that do add something.
+
+## Selection versus absorption
+
+The dataset's authors describe citation in two stages. Citation selection is the platform picking which pages to cite out of everything it could reach. Citation absorption is how much a cited page then shapes the answer. This dataset observes only the second stage, because every row is a cited page. Everything on this post is about absorption.
+
+Authority could still matter in selection. A high Domain Rating may help a page get retrieved and shortlisted, exactly as it helps in classic search, and this data would never see it, because pages that were not selected are not in the data. The honest summary is two sentences: there is no evidence here that authority helps a page lead an answer once cited, and there is no evidence here either way about whether it helps a page get cited. Anyone who tells you the second part from this dataset is guessing.
+
+## What the checker does with this
+
+The checker does not measure Domain Rating and does not show it. There is no free source for it, and the data says it is not a lever for influence, so a number that costs money and changes nothing would be noise on the results page. What the checker shows instead is the profile of your page against the top sources of its length band: words, headings, paragraphs, lists, links, images and the five formats, with the two that have a measured effect marked as such. The closest page type is shown as well, so a short page on a strong domain is told that it looks like the short, strong-domain cluster, which had the lowest average influence of the three.
+
+The methodology page lists Domain Rating under what the checker cannot measure, with the reason, so that the absence is a decision and not a gap.
+
 ## What it looks like on a real page
 
 <Example>
@@ -48,13 +82,12 @@ Two pages get cited for "what is a personal loan". One is a 400-word glossary en
 In this data, the second page is the one more likely to carry the answer. It is longer, it defines the term in a sentence, it compares a personal loan with a credit card, and its title matches the question. The bank's authority got it onto the list. It did not make the answer lean on it.
 </Example>
 
-The page-types post makes this concrete: the cluster of focused pages from smaller sites, with a median Domain Rating of <Val f="page_types" p="[cluster=Focused, smaller sites].dr" k="int" />, had the highest average influence percentile of the three types, at the <Val f="page_types" p="[cluster=Focused, smaller sites].influence" k="int" mul={100} />th.
-
 ## What to do about it
 
 - Stop treating a citation report as a ranking report. Authority may get you on the list, but the data says it does not change how much the answer uses you once you are there.
 - Spend the effort on the things that do move the number: page length up to about 2,000 words, a definition, a comparison. The checker shows which of those your page is missing.
 - Do not expect the checker to show Domain Rating. It does not measure it, because there is no free source and because the data says it is not a lever.
+- If you run a strong domain, look at the page type the checker assigns. A short page on a strong domain is the lowest-influence profile in the data; the fix is on the page, not in the link profile.
 
 <CheckLink />
 
@@ -64,6 +97,7 @@ The page-types post makes this concrete: the cluster of focused pages from small
 - Domain Rating is one vendor's number. A different authority metric could behave differently. The sign was the same on all three platforms, which is some reassurance, but it is still one metric.
 - The negative sign is small. The honest reading is "no positive effect", not "authority hurts".
 - Big domains that get cited a lot, such as video and social platforms, often had no readable text, which pulls their influence down. The correlation on pages with text is still slightly negative, so that is not the whole story.
+- The rating was looked up once, by domain, after the answers were collected, so it describes the domains at that time and not on the day each answer was generated.
 
 ## Outside this dataset
 
@@ -73,12 +107,20 @@ Google's guidance for AI features says there are "no additional technical requir
 The GEO paper that named the field (Aggarwal et al.) tested content changes rather than authority: adding statistics, quotations, citations and clearer wording. It reports visibility gains of up to 40% in its benchmark and notes that what works varies by domain. That is consistent with the direction of this dataset, where content features beat the domain metric, but it is a different measure on a different corpus.
 </Outside>
 
+## Terms used here
+
+- Domain Rating: a 0 to 100 score of a domain's backlink strength from an SEO tool, here DataForSEO's domain rank rescaled. One value per domain, shared by all its pages.
+- Correlation: Pearson's correlation between the rating and the influence percentile, from -1 to 1, computed within each platform.
+- Domain type: the dataset's label for the kind of site a cited domain is, such as commercial, encyclopedia, news media, nonprofit, government or academic.
+- Selection and absorption: the two stages of citation in the dataset's framing, being picked and then being used. This data covers the second.
+
 ## Methods
 
-Pearson correlation between Domain Rating and the influence percentile, within platform, on pages with text (dr_correlation.json). The model coefficients come from the refit of the report's linear and logistic models (model_summary.json), same specification as the R analysis: influence percentile on log words, Domain Rating, headings per 1,000 words, the five format flags, platform, industry and domain type. The top-vs-rest difference is a bootstrap CI of the difference in medians (top_vs_rest.json).
+Pearson correlation between Domain Rating and the influence percentile, within platform, on pages with text (the Domain Rating correlations table). The model coefficients come from the refit of the report's linear and logistic models (the model summary), same specification as the class analysis: influence percentile on log words, Domain Rating, headings per 1,000 words, the five format flags, platform, industry and domain type. The top-vs-rest difference is a bootstrap CI of the difference in medians (the top source versus the rest table), per platform and pooled. Domain type shares and top-source rates from the domain types table, bootstrap 95% CI, groups under 30 suppressed.
 
 ## Related
 
 - [What kind of page wins?](/posts/page-types)
 - [What makes the number one source?](/posts/top-source)
+- [Which domain types get cited, and which lead?](/posts/domain-types)
 - [What our model can and can't tell you](/posts/model)

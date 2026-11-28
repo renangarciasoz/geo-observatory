@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Card, CardBody, CardTitle, StatCard } from "@/components/cards";
 import { FindingSpot } from "@/components/illustrations";
 import { Container, Grid } from "@/components/layout/Container";
+import { dataFileTitle } from "@/lib/dataFiles";
 import { keyNumbers } from "@/lib/keyNumbers";
 import type { Post, PostMeta } from "@/lib/posts";
 import { AUTHOR, DATA_LICENSE_URL, DATA_URL } from "@/lib/siteMeta";
@@ -134,7 +135,11 @@ export function PostLayout({ post, all, children }: { post: Post; all: PostMeta[
                 ))}
               </ol>
               <p className="mt-2 text-xs text-muted">
-                Data files: {post.data.map((d) => `${d}.json`).join(", ")}. Source data:{" "}
+                Numbers from: {post.data.map((d) => dataFileTitle(d).toLowerCase()).join(", ")}, all{" "}
+                <Link href="/methodology#data" className="underline underline-offset-2">
+                  open to download
+                </Link>
+                . Source data:{" "}
                 <a href={DATA_URL} className="underline underline-offset-2">
                   GEO Citation Lab
                 </a>

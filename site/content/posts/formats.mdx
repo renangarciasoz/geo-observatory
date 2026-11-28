@@ -7,7 +7,7 @@ platforms: [all]
 published: 2026-11-28
 updated: 2026-11-28
 order: 4
-data: [format_effects, industries, industry_format_lift, top_vs_rest]
+data: [format_effects, industries, industry_format_lift, top_vs_rest, model_summary, benchmarks]
 sources:
   - title: "GEO Citation Lab, dataset and pipeline (GitHub)"
     url: "https://github.com/yaojingang/GEOLab"
@@ -19,6 +19,8 @@ sources:
     url: "https://arxiv.org/abs/2604.25707"
     accessed: 2026-11-28
 ---
+
+A content format, in this data, is a text pattern the dataset looked for in every cited page: a definition sentence, a comparison, numbers, how-to steps, or a question-and-answer layout. Each page either has the pattern or does not. Once page length is held fixed, two of the five go with higher influence: a definition is worth <CI f="format_effects" p="[term=definition]" d={1} k="signed" /> influence percentile points and a comparison <CI f="format_effects" p="[term=comparison]" d={1} k="signed" />. The other three are worth nothing or slightly less than nothing.
 
 ## The question
 
@@ -42,6 +44,50 @@ The industry view uses raw lifts, not the model, so length is back in. A definit
 
 Top sources have the formats only a little more often than the other cited pages: <Pct f="top_vs_rest" p="groups[platform=all].features.has_definition.rate_top" /> of top sources have a definition against <Pct f="top_vs_rest" p="groups[platform=all].features.has_definition.rate_rest" /> of the rest; for comparisons it is <Pct f="top_vs_rest" p="groups[platform=all].features.has_comparison.rate_top" /> against <Pct f="top_vs_rest" p="groups[platform=all].features.has_comparison.rate_rest" />.
 
+## Format by format
+
+Each format has three numbers worth knowing: what the model says it is worth at a fixed length, how much more often the number one source of an answer has it compared to the other cited pages, and the raw lift when length is left in. They tell different stories, and the gap between them is the point of this post.
+
+A definition is the strongest of the five. Its model coefficient is <CI f="format_effects" p="[term=definition]" d={1} k="signed" /> points. Top sources have one in <Pct f="top_vs_rest" p="groups[platform=all].features.has_definition.rate_top" /> of cases compared to <Pct f="top_vs_rest" p="groups[platform=all].features.has_definition.rate_rest" /> of the other cited pages. The raw lift across all labelled industries is <CI f="industries" p="groups[category=all].format_lift_pct.definition.lift" d={2} />x, with <Val f="industries" p="groups[category=all].format_lift_pct.definition.n_with" k="int" /> pages that have one and <Val f="industries" p="groups[category=all].format_lift_pct.definition.n_without" k="int" /> that do not. The raw lift is far bigger than the model effect because pages with a definition are the long, explanatory pages, and length is doing most of the lifting.
+
+A comparison is the second. Its coefficient is <CI f="format_effects" p="[term=comparison]" d={1} k="signed" /> points, about the same as a definition. Top sources have one in <Pct f="top_vs_rest" p="groups[platform=all].features.has_comparison.rate_top" /> of cases compared to <Pct f="top_vs_rest" p="groups[platform=all].features.has_comparison.rate_rest" /> of the rest, a wider gap in rate than the definition has. The raw lift across industries is <CI f="industries" p="groups[category=all].format_lift_pct.comparison.lift" d={2} />x. Fewer pages have a comparison than a definition, which is one reason the checker treats it as the second action rather than the first.
+
+Numbers are the puzzle. The coefficient is <CI f="format_effects" p="[term=numbers]" d={1} k="signed" /> points, the clearest negative effect in the model. Yet top sources have numbers in <Pct f="top_vs_rest" p="groups[platform=all].features.has_numbers.rate_top" /> of cases compared to <Pct f="top_vs_rest" p="groups[platform=all].features.has_numbers.rate_rest" /> of the rest, and the raw lift is <CI f="industries" p="groups[category=all].format_lift_pct.numbers.lift" d={2} />x. Both are true: pages with figures are longer and win on length; at the same length, the pages dense with figures lose a little. The pattern catches prices, years and percentages, so a product listing or a statistics table counts as "numbers" as much as a well-sourced claim does.
+
+How-to steps are <CI f="format_effects" p="[term=howto]" d={1} k="signed" /> points at a fixed length. Top sources have them in <Pct f="top_vs_rest" p="groups[platform=all].features.has_howto.rate_top" /> of cases compared to <Pct f="top_vs_rest" p="groups[platform=all].features.has_howto.rate_rest" /> of the rest, and the raw lift is <CI f="industries" p="groups[category=all].format_lift_pct.howto.lift" d={2} />x. The [question types post](/posts/question-types) shows that pages cited for how-to questions sit higher than pages cited for what-is questions; that is about the question, not about the page having a step list, and the two should not be confused.
+
+Q&A format is the rarest and the flattest. Its coefficient is <CI f="format_effects" p="[term=qa format]" d={1} k="signed" /> points, an interval that includes zero. Top sources have it in <Pct f="top_vs_rest" p="groups[platform=all].features.has_qa_format.rate_top" /> of cases compared to <Pct f="top_vs_rest" p="groups[platform=all].features.has_qa_format.rate_rest" /> of the rest, no gap to speak of, and the raw lift is <CI f="industries" p="groups[category=all].format_lift_pct.qa_format.lift" d={2} />x, the smallest of the five. Only <Val f="industries" p="groups[category=all].format_lift_pct.qa_format.n_with" k="int" /> labelled pages have the pattern at all, which is why its interval is wide.
+
+## Compared to length
+
+The format effects are small next to the length effect, and the comparison is direct because the model puts them on the same scale. Ten times more words is worth about <Val f="model_summary" p="linear.coefficients[term=log_words].estimate" k="int" /> percentile points. A definition and a comparison together are worth about <Val f="model_summary" p="linear.coefficients[term=cit_has_definition].estimate" d={1} /> plus <Val f="model_summary" p="linear.coefficients[term=cit_has_comparison].estimate" d={1} /> points. A page can add both formats in two sentences, which is a good trade for two sentences, but a 300-word page with both is still a 300-word page. The [length post](/posts/length) has the whole curve.
+
+This ordering is what the readiness score encodes. Length carries most of the weight because length carries most of the measured effect; a definition and a comparison each carry their coefficient; the other three formats carry nothing. The [methodology page](/methodology#score) has the formula.
+
+## Formats by industry
+
+The raw lifts differ by industry, with length left in, which is the view a site owner in one industry sees before any adjustment. For a definition, the lift is <CI f="industries" p="groups[category=news].format_lift_pct.definition.lift" d={2} />x in news, <CI f="industries" p="groups[category=technology].format_lift_pct.definition.lift" d={2} />x in technology, <CI f="industries" p="groups[category=healthcare].format_lift_pct.definition.lift" d={2} />x in healthcare, <CI f="industries" p="groups[category=finance].format_lift_pct.definition.lift" d={2} />x in finance, <CI f="industries" p="groups[category=local].format_lift_pct.definition.lift" d={2} />x in local and <CI f="industries" p="groups[category=commerce].format_lift_pct.definition.lift" d={2} />x in commerce.
+
+For a comparison the spread is similar: <CI f="industries" p="groups[category=news].format_lift_pct.comparison.lift" d={2} />x in news, <CI f="industries" p="groups[category=technology].format_lift_pct.comparison.lift" d={2} />x in technology, <CI f="industries" p="groups[category=finance].format_lift_pct.comparison.lift" d={2} />x in finance, <CI f="industries" p="groups[category=healthcare].format_lift_pct.comparison.lift" d={2} />x in healthcare, <CI f="industries" p="groups[category=local].format_lift_pct.comparison.lift" d={2} />x in local and <CI f="industries" p="groups[category=commerce].format_lift_pct.comparison.lift" d={2} />x in commerce. News is where both formats lift the most and commerce where they lift the least, on raw numbers. The [industries post](/posts/industries) goes through why, and what the length differences between industries have to do with it.
+
+<Chart id="industry-heatmap" />
+
+## What the checker does with this
+
+The checker detects the five formats with the same patterns as the dataset, on the main content block of your page, and shows each one as present or missing. Only two can become an action: a definition and a comparison, because only those have a positive effect whose interval excludes zero. An action appears when the format is missing and enough top sources in your length band have it to make a target; the card shows the effect with its interval, the number of pages behind it, and the share of top sources that have the format.
+
+Those shares come from the benchmarks. Among top sources of 1,000 to 2,000 words across all industries, <Val f="benchmarks" p="groups[length_band=1k-2k&industry=all].top.formats.definition" k="int" mul={100} /> percent have a definition and <Val f="benchmarks" p="groups[length_band=1k-2k&industry=all].top.formats.comparison" k="int" mul={100} /> percent a comparison; among top sources of 2,000 to 5,000 words it is <Val f="benchmarks" p="groups[length_band=2k-5k&industry=all].top.formats.definition" k="int" mul={100} /> and <Val f="benchmarks" p="groups[length_band=2k-5k&industry=all].top.formats.comparison" k="int" mul={100} /> percent. Numbers, how-to steps and Q&A are shown as "no action needed" with the reason, and they count as passing in the checklist, because the data never asks you to add them.
+
+A format check is a pattern match, so it can be satisfied with one honest sentence. The checker is not asking for a glossary block or a comparison table. It is asking whether the page says what the subject is and how it differs from the nearest alternative, in words.
+
+## How the patterns are matched, and what slips through
+
+The patterns run on the text of the main content block, after the extractor has dropped the navigation, the footer and the scripts, so a definition in a sidebar glossary or a comparison in a cookie banner does not count. They are case-insensitive and they look for the literal phrases, not for meaning. That has consequences in both directions.
+
+A page can have a real definition that the pattern misses: "An index fund tracks an index" defines the term without "is a", "refers to", "defined as" or "means", and it does not count. The fix is not to game the pattern but to write the sentence the way a reader would expect a definition to read, which usually contains one of those phrases anyway. In the other direction, a page can satisfy the pattern without defining anything: "this means that" and "the difference between the two prices" both match. The dataset was measured with the same patterns, so whatever noise they carry is in the effect sizes already; the checker simply applies the same rule to your page so that the comparison with the top sources is like for like.
+
+The checker's draft mode runs the same patterns on pasted text, so a sentence can be tested before it is published. Headings, bold text and schema markup play no part in any of the five formats.
+
 ## What it looks like on a real page
 
 <Example>
@@ -56,6 +102,7 @@ The same page has a bulleted "Frequently asked questions" block at the bottom. I
 - If your page does not compare the thing with its nearest alternative, add that comparison, in words a reader would search for.
 - Do not add numbers to hit a quota. At a fixed length, pages with figures sat slightly lower. Use numbers when they answer the question.
 - Do not build an FAQ for the checker. The Q&A effect is not distinguishable from zero.
+- Do the formats after the length. Two sentences are worth a few points; the band above is worth more, and the formats are easier to write inside a page that already covers the subject.
 
 <CheckLink>See which formats your page has</CheckLink>
 
@@ -65,6 +112,7 @@ The same page has a bulleted "Frequently asked questions" block at the bottom. I
 - The patterns are crude. "Means" matches "this means that" as well as a definition; "vs" matches a sports score. The data was measured this way, so the checker measures the same way, but the labels are approximate.
 - The model explains about a fifth of the variation in influence. Most of what makes an answer lean on a page is not in these five flags.
 - The negative numbers effect is a puzzle, not a recommendation to delete figures. One reading: pages dense with statistics are tables and listings, which answers quote less. We cannot test that here.
+- The formats were measured on pages as they were. Nobody added a definition to a page and watched its influence change, so these are associations, with length held fixed, not the result of an edit.
 
 ## Outside this dataset
 
@@ -74,12 +122,20 @@ The GEO paper (Aggarwal et al.) tested content edits on its own benchmark and re
 The paper behind this dataset lists definitions, numerical facts, comparisons and procedural steps among the "extractable evidence" that high-influence pages are rich in, which is the raw-comparison view, before length is held fixed.
 </Outside>
 
+## Terms used here
+
+- Format: one of five text patterns the dataset detected on a page, present or absent. Not a layout or a schema type.
+- Coefficient: the model's estimate of the format's effect in influence percentile points, with page length and the other features held fixed.
+- Raw lift: the median influence percentile of pages with the format divided by the median without it, with nothing held fixed.
+- Top source: the page with the highest influence score among the sources of one answer.
+
 ## Methods
 
-Format effects are the five format coefficients of the report's linear model on the influence percentile, with log words, Domain Rating, headings per 1,000 words, platform, industry and domain type as controls (format_effects.json; n = <Val f="model_summary" p="n" k="int" /> pages with text and a Domain Rating). Industry lifts: median influence percentile with the format divided by the median without it, bootstrap 95% CI, platforms pooled, labelled industries only (industries.json). Top-vs-rest rates from top_vs_rest.json.
+Format effects are the five format coefficients of the report's linear model on the influence percentile, with log words, Domain Rating, headings per 1,000 words, platform, industry and domain type as controls (the format effects; n = <Val f="model_summary" p="n" k="int" /> pages with text and a Domain Rating). Industry lifts: median influence percentile with the format divided by the median without it, bootstrap 95% CI, platforms pooled, labelled industries only (the industries table). Top-vs-rest rates from the top source versus the rest table, bootstrap 95% CI. Top-source format shares from the checker benchmarks, pages with content, groups under 30 merged into "all industries".
 
 ## Related
 
 - [How long should a page be?](/posts/length)
 - [Do these patterns change by industry?](/posts/industries)
 - [What our model can and can't tell you](/posts/model)
+- [Which question types reward which pages?](/posts/question-types)

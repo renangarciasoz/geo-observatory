@@ -42,7 +42,10 @@ lib/
   robots.ts             robots.txt parser and matcher (RFC 9309)
   crawlers.ts           AI crawler tokens with vendor source and date checked
   checklist.ts          "Blockers: n of 7 found · Data-backed checks: n of 6 passing"
-  score.ts              the readiness score, 0 to 100, weights = the measured effects, a blocker gates it to 0 (ADR 0023)
+  score.ts              the readiness score, 0 to 100, weights = the measured effects up to the plateau, a blocker gates it to 0 (ADR 0023)
+  pageKinds.ts          content vs utility pages by path rule (privacy, contact, index); utility pages stay out of the site score
+  questionTypes.ts      the dataset's question types, same regexes as the pipeline, for the "your question" card
+scripts/self-check.mjs  the checker against every page of a deployed copy, with the site score (npm run self-check -- <url>)
   site.ts               site mode, server side: link extraction with linkedom, re-exports the pure helpers (ADR 0015)
   siteUrls.ts           site mode helpers safe for the browser: sitemap parsing, URL filters, limits, worker pool
   siteRunner.ts         browser side of site mode: discovery call, then a crawl through /api/check, 3 at a time, following links
@@ -110,6 +113,12 @@ npm run check:nojs \
   && npm run lhci
 ```
 
+The site's own checker against a deployed copy (the checker refuses private addresses, so it needs a public URL): every page's readiness score, blockers and failing checks, and the site score over the content pages. Exit code 1 until every content page scores 100 with no blocker.
+
+```bash
+npm run self-check -- https://geo-observatory.com
+```
+
 Rebuild the benchmarks after the R analysis changes (reads `data/processed/geo_features.csv`, writes `data/public/benchmarks.json`):
 
 ```bash
@@ -134,7 +143,7 @@ pip install beautifulsoup4 lxml \
 1. Import the GitHub repo in Vercel.
 2. Set the Root Directory to `site`. Keep "Include source files outside of the Root Directory" on, so the prebuild step can read `../data/public`. If it is off, the committed copies in `public/data` are used.
 3. Framework preset: Next.js. Build command: `npm run build`. Node 22.
-4. Set `NEXT_PUBLIC_SITE_URL` to the public origin (for example `https://geo-observatory.vercel.app`, no trailing slash). Canonical links, Open Graph URLs, the sitemap, robots.txt and the JSON-LD all use it; without it they fall back to the Vercel default.
+4. Set `NEXT_PUBLIC_SITE_URL` to the public origin (`https://geo-observatory.com`, no trailing slash) in the production environment. Canonical links, Open Graph URLs, the sitemap, robots.txt and the JSON-LD all use it; the code defaults to the production domain so a missing variable never points canonicals at a preview host. In the Vercel domain settings, redirect the `*.vercel.app` host to the domain.
 5. Vercel clones are shallow, so static pages go into the sitemap without a `lastmod`; posts keep their `updated` date. A full clone gets dates for every page.
 
 No database, no secrets. The checker route runs on the Node runtime with a 10 second fetch budget, so the default function timeout is enough.

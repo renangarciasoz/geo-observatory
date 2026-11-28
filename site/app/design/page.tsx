@@ -84,7 +84,7 @@ function Specimen() {
       <section>
         <h3 className="mb-3 text-xs uppercase tracking-wide text-muted">StatCard</h3>
         <div className="grid gap-3 sm:grid-cols-3">
-          <StatCard label="Sources per answer, ChatGPT" value="7.4" n="594 answers" color="#10a37f" source="platform_summary.json" />
+          <StatCard label="Sources per answer, ChatGPT" value="7.4" n="594 answers" color="#10a37f" source="platform summary" />
           <StatCard label="Median influence percentile, 5k+ words" value="75" unit="th" n="964 pages" delta="+6 vs 1k to 2k" />
           <StatCard label="Q&A format, effect at fixed length" value="+0.9" unit="points, p = 0.29" n="not significant" />
         </div>

@@ -4,7 +4,8 @@ import { crawlCandidates, extractLinks, MAX_DISCOVERED, MAX_SITE_PAGES, parseSit
 describe("site mode helpers", () => {
   it("keeps only followable same-site page links when crawling", () => {
     const links = ["https://a.com/x", "https://www.a.com/y#top", "https://a.com/y", "https://a.com/search?q=1", "https://a.com/f.pdf", "https://a.com/style.css", "https://b.com/z", "ftp://a.com/q", "nope"];
-    expect(crawlCandidates(links, "a.com")).toEqual(["https://a.com/x", "https://www.a.com/y", "https://a.com/y"]);
+    // www.a.com/y and a.com/y are one page (pageKey), so the second is dropped.
+    expect(crawlCandidates(links, "a.com")).toEqual(["https://a.com/x", "https://www.a.com/y"]);
     expect(MAX_SITE_PAGES).toBeGreaterThanOrEqual(1000);
   });
 
@@ -35,8 +36,8 @@ describe("site mode helpers", () => {
     expect(skipped).toBe(15);
   });
 
-  it("drops other hosts, assets and duplicates", () => {
-    const { pages, skipped } = selectPages(["https://a.com/x", "https://a.com/x#a", "https://b.com/y", "https://a.com/f.pdf", "https://www.a.com/z"], "a.com");
+  it("drops other hosts, assets and duplicates, including trailing-slash and www variants", () => {
+    const { pages, skipped } = selectPages(["https://a.com/x", "https://a.com/x#a", "https://a.com/x/", "https://www.a.com/x", "https://b.com/y", "https://a.com/f.pdf", "https://www.a.com/z"], "a.com");
     expect(pages).toEqual(["https://a.com/x", "https://www.a.com/z"]);
     expect(skipped).toBe(0);
     expect(sameSite("www.A.com", "a.com")).toBe(true);

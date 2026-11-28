@@ -14,6 +14,7 @@ import { clearHistory, loadHistory, saveSnapshot, snapshotFrom, type Snapshot, t
 import { NOT_MEASURED, UNPROVEN } from "@/lib/unproven";
 import { displayUrl } from "./CheckClient";
 import { fmtValue, RangeBar, RangeLegend } from "./RangeBar";
+import { pageKind } from "@/lib/pageKinds";
 import { SiteTeaser } from "./SiteTeaser";
 import { Sparkline } from "./Sparkline";
 
@@ -38,6 +39,8 @@ export function ResultsView({ result, started, onRecheck }: { result: CheckResul
   const router = useRouter();
   const { input, fetch: f, warnings, features, derived, signals, comparison, cannotMeasure, mode, issues, checklist, score } = result;
   const bandLabel = `${comparison.group.length_band} words`;
+  const kind = mode === "url" ? pageKind(input.finalUrl || input.url) : null;
+  const utility = kind?.kind === "utility" ? kind : null;
   const industryLabel = INDUSTRY_LABELS[comparison.group.industry] ?? comparison.group.industry;
   const [history, setHistory] = useState<Snapshot[]>([]);
   const [cleared, setCleared] = useState(false);
@@ -220,8 +223,14 @@ export function ResultsView({ result, started, onRecheck }: { result: CheckResul
         </aside>
 
         <div className="min-w-0 lg:col-span-8">
-          {warnings.length > 0 && (
+          {(warnings.length > 0 || utility) && (
             <div className="rise rise-1 space-y-2">
+              {utility && (
+                <Callout variant="neutral" title="This looks like a utility page">
+                  {utility.reason}: a privacy, contact or index page. AI answers rarely cite these for their substance, so a site run leaves it out of the site score and does not ask it for length or
+                  formats. The checks below still ran.
+                </Callout>
+              )}
               {warnings.map((w) => (
                 <Callout key={w.code} variant="warn">
                   {w.message}

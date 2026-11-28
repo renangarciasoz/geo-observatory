@@ -7,7 +7,7 @@ platforms: [all]
 published: 2026-11-28
 updated: 2026-11-28
 order: 1
-data: [platform_summary, dataset_overview, question_types]
+data: [platform_summary, dataset_overview, question_types, length_curve, top_vs_rest, unreadable]
 sources:
   - title: "GEO Citation Lab, dataset and pipeline (GitHub)"
     url: "https://github.com/yaojingang/GEOLab"
@@ -22,6 +22,8 @@ sources:
     url: "https://platform.openai.com/docs/bots"
     accessed: 2026-11-28
 ---
+
+A platform, in this data, is one of the three AI answer products the dataset queried with the same questions: ChatGPT, Google AI Overviews and Perplexity. The dataset's central finding is that a citation is not the same event on each of them. ChatGPT cites <Val f="platform_summary" p="[platform=chatgpt].sources_per_answer" d={1} /> sources per answer, compared to <Val f="platform_summary" p="[platform=google].sources_per_answer" d={1} /> on Google and <Val f="platform_summary" p="[platform=perplexity].sources_per_answer" d={1} /> on Perplexity, and the median ChatGPT citation carries several times the influence of a median Google or Perplexity one.
 
 ## The question
 
@@ -43,6 +45,32 @@ The influence score is the dataset's measure of how much a cited page shaped the
 
 Sources per answer barely move with the type of question. A how-to question on Perplexity gets <Val f="question_types" p="groups[question_type=how_to&platform=perplexity].sources_per_answer" /> sources; a what-is question gets <Val f="question_types" p="groups[question_type=what_is&platform=perplexity].sources_per_answer" />. The platform decides how many sources an answer carries, not the question.
 
+## Three products, three ways to cite
+
+ChatGPT answered <Val f="platform_summary" p="[platform=chatgpt].answers" k="int" /> questions with <Val f="platform_summary" p="[platform=chatgpt].citations" k="int" /> citations. Its answers carry the fewest sources and the heaviest ones: the median influence score of a citation is <Val f="platform_summary" p="[platform=chatgpt].median_influence" d={2} />, and inside an answer the number one source is longer than the median of the others in <Pct f="top_vs_rest" p="groups[platform=chatgpt].within_answer.top_is_longer_than_median_of_rest" /> of cases. <Pct f="unreadable" p="by_platform[platform=chatgpt].unreadable" /> of the pages it cited had no readable text, the lowest share of the three. Its length curve rises from the <Val f="length_curve" p="[platform=chatgpt&length_band=<100].median_pct" k="int" mul={100} />th percentile under 100 words to the <Val f="length_curve" p="[platform=chatgpt&length_band=2k-5k].median_pct" k="int" mul={100} />th at 2,000 to 5,000 words and then falls back for the longest pages, the only platform where that happens.
+
+Google AI Overviews answered <Val f="platform_summary" p="[platform=google].answers" k="int" /> questions, the fewest, with <Val f="platform_summary" p="[platform=google].citations" k="int" /> citations. A Google answer carries about twice as many sources as a ChatGPT answer, so the median citation's influence score is <Val f="platform_summary" p="[platform=google].median_influence" d={2} />, a fraction of ChatGPT's. Google is where length pays off the furthest: the number one source is longer than the median of the rest in <Pct f="top_vs_rest" p="groups[platform=google].within_answer.top_is_longer_than_median_of_rest" /> of answers, and the curve keeps rising to the <Val f="length_curve" p="[platform=google&length_band=5k+].median_pct" k="int" mul={100} />th percentile for pages of 5,000 words or more. <Pct f="unreadable" p="by_platform[platform=google].unreadable" /> of its cited pages had no readable text.
+
+Perplexity answered <Val f="platform_summary" p="[platform=perplexity].answers" k="int" /> questions with <Val f="platform_summary" p="[platform=perplexity].citations" k="int" /> citations, the most of the three, and spreads them the thinnest: the median citation's influence score is <Val f="platform_summary" p="[platform=perplexity].median_influence" d={2} />. The number one source is longer than the median of the rest in <Pct f="top_vs_rest" p="groups[platform=perplexity].within_answer.top_is_longer_than_median_of_rest" /> of answers, and <Pct f="unreadable" p="by_platform[platform=perplexity].unreadable" /> of its cited pages had no readable text, the highest share, which fits a product that lists many links including video and social pages.
+
+Pooled across the three, <Val f="top_vs_rest" p="groups[platform=all].n_top" k="int" /> cited pages with text were the number one source of their answer, against <Val f="top_vs_rest" p="groups[platform=all].n_rest" k="int" /> that were cited without leading. The within-platform percentile is what makes those numbers comparable: a page at the 60th percentile on ChatGPT and a page at the 60th on Perplexity are each ahead of the same share of their platform's cited pages, even though their raw scores are far apart.
+
+## Question types on each platform
+
+The type of question changes the median influence of a cited page more than it changes the number of sources. On ChatGPT, pages cited for what-is questions sit at a median of <CI f="question_types" p="groups[question_type=what_is&platform=chatgpt].median_influence_pct" d={1} /> on the influence percentile, pages cited for how-to questions at <CI f="question_types" p="groups[question_type=how_to&platform=chatgpt].median_influence_pct" d={1} /> and pages cited for why questions at <CI f="question_types" p="groups[question_type=why&platform=chatgpt].median_influence_pct" d={1} />. On Google the same three types sit at <CI f="question_types" p="groups[question_type=what_is&platform=google].median_influence_pct" d={1} />, <CI f="question_types" p="groups[question_type=how_to&platform=google].median_influence_pct" d={1} /> and <CI f="question_types" p="groups[question_type=why&platform=google].median_influence_pct" d={1} />; on Perplexity at <CI f="question_types" p="groups[question_type=what_is&platform=perplexity].median_influence_pct" d={1} />, <CI f="question_types" p="groups[question_type=how_to&platform=perplexity].median_influence_pct" d={1} /> and <CI f="question_types" p="groups[question_type=why&platform=perplexity].median_influence_pct" d={1} />.
+
+Sources per answer, by contrast, hold still within a platform. ChatGPT gives a what-is question <Val f="question_types" p="groups[question_type=what_is&platform=chatgpt].sources_per_answer" d={1} /> sources and a how-to question <Val f="question_types" p="groups[question_type=how_to&platform=chatgpt].sources_per_answer" d={1} />; Google gives them <Val f="question_types" p="groups[question_type=what_is&platform=google].sources_per_answer" d={1} /> and <Val f="question_types" p="groups[question_type=how_to&platform=google].sources_per_answer" d={1} />. The [question types post](/posts/question-types) has all eight types with their intervals, and the site check classifies a typed question into the same types.
+
+## Compared with each other
+
+Set side by side, the three products differ on three things and agree on one. They differ on how many sources an answer carries, from about seven on ChatGPT to about seventeen on Perplexity. They differ on how much credit the median citation gets, by an order of magnitude between ChatGPT and Perplexity. And they differ on how far length pays off: Google rewards it to the top band, ChatGPT stops short of it. They agree on the direction of every finding on this site: longer pages carry more weight, a definition and a comparison help a little at a fixed length, and Domain Rating does not help once a page is cited. Nothing on this site reverses sign between platforms, which is why the posts pool the three and the checker uses one set of targets.
+
+## What the checker does with this
+
+Every number the checker shows is measured within a platform first. A page's influence percentile is its rank among the cited pages of the same platform, so a ChatGPT citation and a Perplexity citation are compared with their own kind before anything is pooled. The benchmarks that the range bars draw on are then pooled across the three platforms, because the top-source quartiles for length, headings, links and the formats point the same way on each and the pooled groups are larger. The checker does not offer per-platform targets: with groups under 30 pages suppressed, splitting the six length bands and six industries three more ways would leave too many empty cells.
+
+What the platform finding changes is how to read a citation report, not what to write. A list of Perplexity citations is a weak signal of impact and a ChatGPT citation is a strong one; the home page shows the three platforms' sources per answer and median influence next to the composer so that the difference is visible before a check starts.
+
 ## What it looks like on a real page
 
 <Example>
@@ -60,6 +88,7 @@ Nothing in this finding changes what you should write. It changes how you should
 - Compare your page with other pages on the same platform, not across platforms. The checker does this by using the within-platform percentile everywhere.
 - A list of Perplexity citations is a weak signal of impact. A ChatGPT citation is a strong one.
 - Google is the one that may not show an AI answer at all, so a missing Google citation is often a missing AI Overview, not a verdict on your page.
+- If one platform matters most to you, read the length curve for that platform: on ChatGPT the pages above 5,000 words sat lower than the band below, on Google they did not.
 
 <CheckLink>Check where your page stands</CheckLink>
 
@@ -69,6 +98,7 @@ Nothing in this finding changes what you should write. It changes how you should
 - The influence score is text overlap. A page that shaped the answer without being quoted, say by giving the model the structure of its reply, gets a low score. That is a limit of the measure, not of the page.
 - One snapshot, 2026, English prompts. Platforms change how they cite.
 - The three platforms were queried through their consumer interfaces, with their own search layers, so these numbers describe the products as a user saw them at the time.
+- Google answered fewer questions, so its groups are smaller and its intervals wider than the other two in every split by question type or industry.
 
 ## Outside this dataset
 
@@ -80,12 +110,21 @@ OpenAI documents a separate crawler for search results, OAI-SearchBot, and says 
 The paper behind the dataset frames the same two stages: citation selection, where a platform picks sources, and citation absorption, where a cited page contributes to the answer. Its headline finding is the one in this post: Perplexity and Google cite more sources, ChatGPT cites fewer with substantially higher average influence.
 </Outside>
 
+## Terms used here
+
+- Sources per answer: citations divided by distinct answers, per platform. The number of pages an answer links to, on average.
+- Influence score: the dataset's measure of how much a cited page shaped its answer, from 0 to 1, built from link count, link position, paragraph coverage and text overlap.
+- Influence percentile: where a citation's influence score ranks among the citations of the same platform, from 0 to 100.
+- Top source: the page with the highest influence score among the sources of one answer.
+
 ## Methods
 
-Counts and medians over the cleaned table (<Val f="dataset_overview" p="citations" k="int" /> citations after dropping Chinese-language pages). Sources per answer is citations divided by distinct answers per platform. The median influence score uses the raw score; every other post uses the within-platform percentile for the reason this post explains. Files: platform_summary.json, question_types.json, dataset_overview.json.
+Counts and medians over the cleaned table (<Val f="dataset_overview" p="citations" k="int" /> citations after dropping Chinese-language pages). Sources per answer is citations divided by distinct answers per platform. The median influence score uses the raw score; every other post uses the within-platform percentile for the reason this post explains. The within-answer comparison comes from the top source versus the rest table, the unreadable shares from the unreadable pages table and the curve from the length curve, each with bootstrap 95% CIs where shown. Question types from the question types table, groups under 30 citations suppressed. Every table is listed on the methodology page with its method and a download.
 
 ## Related
 
 - [Does SEO help?](/posts/seo)
 - [How long should a page be?](/posts/length)
 - [What makes the number one source?](/posts/top-source)
+- [Which question types reward which pages?](/posts/question-types)
+- [Which cited pages can't be read at all?](/posts/unreadable)

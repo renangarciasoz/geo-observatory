@@ -8,7 +8,8 @@
  */
 import type { Metadata } from "next";
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://geo-observatory.vercel.app").replace(/\/$/, "");
+/** The public origin. Set NEXT_PUBLIC_SITE_URL in each environment; the default is the production domain so a missing variable never points canonicals at a preview host. */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://geo-observatory.com").replace(/\/$/, "");
 export const SITE_NAME = "geo-observatory";
 export const SITE_TAGLINE = "Will AI answers lean on your page?";
 export const SITE_DESCRIPTION =

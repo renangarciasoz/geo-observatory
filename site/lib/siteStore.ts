@@ -6,7 +6,9 @@
  */
 import { benchmarks, type Quartiles } from "./benchmarks";
 import type { SitePageMetrics, SitePageResult, SiteRun } from "./checkTypes";
+import { get } from "./data";
 import { LENGTH_BANDS, lengthBand, type LengthBand } from "./features";
+import { classifyQuestion, QUESTION_TYPE_LABELS, type QuestionType } from "./questionTypes";
 
 export const SITE_STORE_PREFIX = "geo-observatory:site:v1:";
 /** How many hosts to keep. The oldest run is dropped when a new host arrives past this. */
@@ -109,14 +111,14 @@ export function clearSiteRun(domainOrUrl: string): void {
   }
 }
 
-/** Counts a run needs on every render; cheap enough to recompute. */
+/** Counts a run needs on every render; cheap enough to recompute. Blockers count every page; the data-backed checks count content pages only. */
 export function summarize(run: Pick<SiteRun, "pages">) {
   const checked = run.pages.length;
-  const fetched = run.pages.filter((p) => p.ok);
+  const content = contentPages(run).filter((p) => p.ok);
   const withBlockers = run.pages.filter((p) => p.issues.some((i) => i.severity === "blocker") || !p.ok).length;
   const withWarnings = run.pages.filter((p) => p.ok && p.issues.length > 0 && p.issues.every((i) => i.severity === "warning")).length;
-  const passingAll = fetched.filter((p) => p.failing.length === 0).length;
-  return { checked, fetched: fetched.length, withBlockers, withWarnings, passingAll };
+  const passingAll = content.filter((p) => p.failing.length === 0).length;
+  return { checked, fetched: run.pages.filter((p) => p.ok).length, content: content.length, utility: utilityPages(run).length, withBlockers, withWarnings, passingAll };
 }
 
 export type PageStatus = "clean" | "checks" | "warnings" | "blockers" | "unfetched";
@@ -159,22 +161,63 @@ export function pagesByBand(run: Pick<SiteRun, "pages">): { band: LengthBand; pa
   return out;
 }
 
-/** The site score (ADR 0023): the mean of the page scores, a page that could not be fetched counting as 0. Null before the first page. */
+/** The pages that count for the score and the data-backed checks: content pages, not utility ones (lib/pageKinds.ts). Older runs have no kind and count as content. */
+export function contentPages(run: Pick<SiteRun, "pages">): SitePageResult[] {
+  return run.pages.filter((p) => (p.kind ?? "content") === "content");
+}
+
+export function utilityPages(run: Pick<SiteRun, "pages">): SitePageResult[] {
+  return run.pages.filter((p) => p.kind === "utility");
+}
+
+/** The site score (ADR 0023): the mean of the content pages' scores, a page that could not be fetched counting as 0. Null before the first content page. */
 export function siteScore(run: Pick<SiteRun, "pages">): number | null {
-  if (run.pages.length === 0) return null;
-  return Math.round(run.pages.reduce((a, p) => a + (p.score ?? 0), 0) / run.pages.length);
+  const pages = contentPages(run);
+  if (pages.length === 0) return null;
+  return Math.round(pages.reduce((a, p) => a + (p.score ?? 0), 0) / pages.length);
 }
 
 export const SCORE_BUCKETS = ["0-19", "20-39", "40-59", "60-79", "80-100"] as const;
 
-/** Pages per score bucket, for the distribution bars. */
+/** Content pages per score bucket, for the distribution bars. */
 export function scoreBuckets(run: Pick<SiteRun, "pages">): { bucket: (typeof SCORE_BUCKETS)[number]; pages: number }[] {
   const out = SCORE_BUCKETS.map((bucket) => ({ bucket, pages: 0 }));
-  for (const p of run.pages) {
+  for (const p of contentPages(run)) {
     const v = p.score ?? 0;
     out[Math.min(4, Math.floor(v / 20))].pages += 1;
   }
   return out;
+}
+
+export interface QuestionSummary {
+  question: string;
+  type: QuestionType;
+  label: string;
+  /** From question_types.json, platforms pooled. */
+  medianInfluence: { value: number; lo: number | null; hi: number | null } | null;
+  sourcesPerAnswer: { platform: string; value: number }[];
+  /** Content pages whose title shares words with the question, best first. */
+  matches: { url: string; title: string; titleMatch: number; score: number | null }[];
+  /** Content pages whose title shares nothing with the question. */
+  unmatched: number;
+}
+
+/** What the data says about the typed question, and which pages' titles answer it. */
+export function questionSummary(run: Pick<SiteRun, "pages" | "question">): QuestionSummary | null {
+  const question = run.question.trim();
+  if (!question) return null;
+  const type = classifyQuestion(question);
+  const groups = (get("question_types", "groups") as Record<string, unknown>[]).filter((g) => g.question_type === type);
+  const pooled = groups.find((g) => g.platform === "all");
+  const medianInfluence = pooled ? (pooled.median_influence_pct as QuestionSummary["medianInfluence"]) : null;
+  const sourcesPerAnswer = groups.filter((g) => g.platform !== "all").map((g) => ({ platform: String(g.platform), value: g.sources_per_answer as number }));
+  const pages = contentPages(run).filter((p) => p.ok);
+  const matches = pages
+    .filter((p) => (p.titleMatch ?? 0) > 0)
+    .map((p) => ({ url: p.url, title: p.title, titleMatch: p.titleMatch ?? 0, score: p.score }))
+    .sort((a, b) => b.titleMatch - a.titleMatch || (b.score ?? 0) - (a.score ?? 0))
+    .slice(0, 5);
+  return { question, type, label: QUESTION_TYPE_LABELS[type], medianInfluence, sourcesPerAnswer, matches, unmatched: pages.length - pages.filter((p) => (p.titleMatch ?? 0) > 0).length };
 }
 
 export type SiteMetricKey = keyof SitePageMetrics;
@@ -195,10 +238,10 @@ function median(values: number[]): number | null {
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 }
 
-/** The most common length band among fetched pages, for the site's comparison group. */
+/** The most common length band among fetched content pages, for the site's comparison group. */
 export function dominantBand(run: Pick<SiteRun, "pages">): LengthBand | null {
   const counts = new Map<LengthBand, number>();
-  for (const p of run.pages) if (p.ok && p.wordCount !== null) counts.set(lengthBand(p.wordCount), (counts.get(lengthBand(p.wordCount)) ?? 0) + 1);
+  for (const p of contentPages(run)) if (p.ok && p.wordCount !== null) counts.set(lengthBand(p.wordCount), (counts.get(lengthBand(p.wordCount)) ?? 0) + 1);
   let best: LengthBand | null = null;
   for (const [band, n] of counts) if (best === null || n > (counts.get(best) ?? 0)) best = band;
   return best;
@@ -213,7 +256,7 @@ export function siteRanges(run: Pick<SiteRun, "pages" | "industry">): { key: Sit
   const out: { key: SiteMetricKey; label: string; format: "int" | "one"; value: number; top: Quartiles }[] = [];
   for (const m of SITE_METRICS) {
     const top = group.top.metrics[m.key];
-    const value = median(run.pages.map((p) => p.metrics?.[m.key]).filter((v): v is number => typeof v === "number"));
+    const value = median(contentPages(run).map((p) => p.metrics?.[m.key]).filter((v): v is number => typeof v === "number"));
     if (!top || value === null) continue;
     out.push({ key: m.key, label: m.label, format: m.format, value, top });
   }
@@ -224,5 +267,5 @@ export function siteRanges(run: Pick<SiteRun, "pages" | "industry">): { key: Sit
 export function siteLine(run: Pick<SiteRun, "pages">): string {
   const s = summarize(run);
   if (s.checked === 0) return "No pages checked yet";
-  return `Blockers: ${s.withBlockers} of ${s.checked} pages affected · Data-backed checks: ${s.passingAll} of ${s.fetched} pages pass all`;
+  return `Blockers: ${s.withBlockers} of ${s.checked} pages affected · Data-backed checks: ${s.passingAll} of ${s.content} content pages pass all`;
 }

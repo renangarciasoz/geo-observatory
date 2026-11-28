@@ -206,6 +206,8 @@ function RunView({ run, wanted, phase, onStop, onResume, onAgain }: { run: SiteR
     const byCheck = new Map<string, SitePageResult[]>();
     for (const p of run.pages) {
       for (const i of p.issues) byIssue.set(i.id, [...(byIssue.get(i.id) ?? []), p]);
+      // Utility pages (privacy, contact, index) are not asked for comparisons or length (lib/pageKinds.ts).
+      if (p.kind === "utility") continue;
       for (const c of p.failing) byCheck.set(c.id, [...(byCheck.get(c.id) ?? []), p]);
     }
     const issueGroups = Array.from(byIssue.entries())
@@ -399,16 +401,27 @@ function PageRow({ page, industry, question, open = false }: { page: SitePageRes
     <details open={open} className="group">
       <summary className="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm hover:bg-surface-2">
         <span
-          className={`w-10 shrink-0 rounded-md px-1.5 py-0.5 text-center font-mono text-xs font-medium tabular ${page.score === null ? "bg-surface-2 text-muted" : page.score >= 60 ? "bg-ok/15 text-ok" : page.score >= 30 ? "bg-accent/15 text-accent" : "bg-warn/15 text-warn"}`}
-          title="Readiness score, 0 to 100"
+          className={`w-10 shrink-0 rounded-md px-1.5 py-0.5 text-center font-mono text-xs font-medium tabular ${page.score === null || page.kind === "utility" ? "bg-surface-2 text-muted" : page.score >= 60 ? "bg-ok/15 text-ok" : page.score >= 30 ? "bg-accent/15 text-accent" : "bg-warn/15 text-warn"}`}
+          title={page.kind === "utility" ? "Utility page, not scored" : "Readiness score, 0 to 100"}
         >
-          {page.score ?? "–"}
+          {page.kind === "utility" ? "–" : (page.score ?? "–")}
         </span>
         <span className="min-w-0 flex-1 truncate" title={page.url}>
           {pathOf(page.url)}
         </span>
+        {page.kind === "utility" && <Tag>utility</Tag>}
         <span className={`font-mono text-xs tabular ${tone}`}>
-          {!page.ok ? "not fetched" : hard ? `${hard} blocker${hard === 1 ? "" : "s"}` : warn ? `${warn} warning${warn === 1 ? "" : "s"}` : page.failing.length ? `${page.failing.length} check${page.failing.length === 1 ? "" : "s"} failing` : "clean"}
+          {!page.ok
+            ? "not fetched"
+            : hard
+              ? `${hard} blocker${hard === 1 ? "" : "s"}`
+              : warn
+                ? `${warn} warning${warn === 1 ? "" : "s"}`
+                : page.kind === "utility"
+                  ? "not scored"
+                  : page.failing.length
+                    ? `${page.failing.length} check${page.failing.length === 1 ? "" : "s"} failing`
+                    : "clean"}
         </span>
       </summary>
       <div className="space-y-2 border-t border-border bg-surface-2 px-4 py-3 text-sm">
@@ -434,7 +447,8 @@ function PageRow({ page, industry, question, open = false }: { page: SitePageRes
             ))}
           </ul>
         )}
-        {page.failing.length > 0 && (
+        {page.kind === "utility" && <p className="text-xs text-muted">A utility page (privacy, contact, index): checked for blockers, left out of the site score and the data-backed checks.</p>}
+        {page.failing.length > 0 && page.kind !== "utility" && (
           <ul className="space-y-1">
             {page.failing.map((c) => (
               <li key={c.id}>

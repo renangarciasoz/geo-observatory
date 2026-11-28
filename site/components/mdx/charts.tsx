@@ -19,7 +19,7 @@ type Est = { value: number; lo: number | null; hi: number | null };
 const pl = (k: string) => PLATFORMS[k as PlatformKey]?.label ?? k;
 const pc = (k: string) => PLATFORMS[k as PlatformKey]?.color;
 const f1 = (v: number) => v.toFixed(1);
-const RESEARCH_SOURCE = "Source: GEO Citation Lab (CC BY 4.0). Bootstrap 95% CIs, 1,000 resamples, groups under 30 suppressed; site/scripts/research.";
+const RESEARCH_SOURCE = "Source: GEO Citation Lab (CC BY 4.0). Bootstrap 95% CIs, 1,000 resamples, groups under 30 suppressed.";
 
 export const CHARTS: Record<string, () => ReactNode> = {
   platforms: () => {
@@ -344,7 +344,7 @@ export const CHARTS: Record<string, () => ReactNode> = {
         takeaway="Length carries the model; every other coefficient is a few points, and the whole model explains about a fifth of the variation."
         ariaLabel={rows.map((r) => `${r.label} ${r.value > 0 ? "+" : ""}${f1(r.value)}`).join(", ")}
         table={{ columns: ["Term", "Points", "95% low", "95% high", "p"], rows: shown.map((c) => [c.term, f1(c.estimate), f1(c.lo), f1(c.hi), c.p < 0.001 ? "<0.001" : c.p.toFixed(3)]) }}
-        source="Source: GEO Citation Lab (CC BY 4.0). Refit of the report's linear model, site/scripts/research; platform, industry and domain type controls not shown."
+        source="Source: GEO Citation Lab (CC BY 4.0). Refit of the report's linear model; platform, industry and domain type controls not shown."
       >
         <BarsWithCI rows={rows} digits={1} max={15} zero />
       </ChartCard>
