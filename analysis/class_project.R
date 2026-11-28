@@ -225,14 +225,6 @@ summary(answers$total_citations)
 # - Two groups: one around 5-12 sources and a sharp peak at 16-20, almost nothing above 20.
 #   Matches the platform split (ChatGPT ~7 per answer, Google and Perplexity 15-17), checked in section 5.
 
-
-# TODO: distribution of influence_score overall and per platform.
-# TODO: distributions of page length (cit_word_count), structure counts
-#       (headings, lists, tables, images), and Final_DR.
-# TODO: frequency of categorical fields: platform, category, domain_type,
-#       question_type, llm_semantic_role, llm_influence_type.
-
-
 # -----------------------------------------------------------------------------
 # 5. Bivariate and multivariate analysis
 # -----------------------------------------------------------------------------
