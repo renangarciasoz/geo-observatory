@@ -27,20 +27,25 @@ function evidenceLine(a: ActionPoint): string {
   return `Effect ${fmtPoints(e.estimate)} percentile points${ci}. n = ${e.n.toLocaleString("en-US")} pages. Target from ${a.n.toLocaleString("en-US")} top sources in this group.`;
 }
 
-export function ResultsView({ result, onRecheck }: { result: CheckResult; onRecheck: () => void }) {
+export function ResultsView({ result, started, onRecheck }: { result: CheckResult; started: boolean; onRecheck: () => void }) {
   const { input, fetch: f, warnings, features, derived, signals, comparison, cannotMeasure, mode } = result;
   const bandLabel = `${comparison.group.length_band} words`;
   const industryLabel = INDUSTRY_LABELS[comparison.group.industry] ?? comparison.group.industry;
   const [history, setHistory] = useState<Snapshot[]>([]);
   const [cleared, setCleared] = useState(false);
+  const [recorded, setRecorded] = useState(true);
 
-  // Save this check and load the ones before it. Browser only (ADR 0013).
+  // Record this check and load the ones before it. Browser only (ADR 0013).
+  // A reload or a shared link is not a new check: it reuses the last snapshot
+  // instead of adding one, unless there is no history yet for this URL.
   useEffect(() => {
     if (mode !== "url") return;
-    const list = saveSnapshot(snapshotFrom(result));
-    setHistory(list);
+    const existing = loadHistory(input.url);
+    const record = started || existing.length === 0;
+    setHistory(record ? saveSnapshot(snapshotFrom(result)) : existing);
+    setRecorded(record);
     setCleared(false);
-  }, [result, mode]);
+  }, [result, mode, started, input.url]);
 
   const previous = history.length >= 2 ? history[history.length - 2] : null;
   const previousActions = useMemo(
@@ -100,6 +105,9 @@ export function ResultsView({ result, onRecheck }: { result: CheckResult; onRech
           </div>
         )}
         {cleared && <p className="mt-2 text-xs text-muted">History cleared from this browser.</p>}
+        {!recorded && mode === "url" && (
+          <p className="mt-2 text-xs text-muted">Reloaded page: not counted as a new check. Use Re-check to record one.</p>
+        )}
       </header>
 
       {warnings.length > 0 && (

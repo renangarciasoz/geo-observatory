@@ -10,7 +10,7 @@
 import { buildActions, type ActionPoint, type GroupProfile } from "./actions";
 import { benchmarks, pageTypes, type BenchmarkGroup, type MetricKey, type Quartiles } from "./benchmarks";
 import { FORMAT_LABELS, formatEffect, type MeasuredEffect } from "./effects";
-import { FORMAT_KEYS, formatFlags, type DerivedFeatures, type FormatKey, type LengthBand, type PageFeatures } from "./features";
+import { FORMAT_KEYS, LENGTH_BANDS, formatFlags, type DerivedFeatures, type FormatKey, type LengthBand, type PageFeatures } from "./features";
 
 export type Where = "below" | "within" | "above";
 
@@ -197,7 +197,15 @@ export function nearestPageType(wordCount: number, headingsPer1k: number | null)
   return { name: best.name, description: PAGE_TYPE_TEXT[best.name] ?? "", influence: best.influence, profiles };
 }
 
-export function groupProfile(group: BenchmarkGroup): GroupProfile {
+export function groupProfile(group: BenchmarkGroup, industry: string): GroupProfile {
+  const nextBand = LENGTH_BANDS[LENGTH_BANDS.indexOf(group.length_band) + 1];
+  let next: GroupProfile["next_band"] = null;
+  if (nextBand) {
+    const { group: upper } = selectGroup(nextBand, industry);
+    if (upper.top.metrics.word_count) {
+      next = { length_band: upper.length_band, word_count: upper.top.metrics.word_count, n_top: upper.n_top };
+    }
+  }
   return {
     length_band: group.length_band,
     industry: group.industry,
@@ -205,6 +213,7 @@ export function groupProfile(group: BenchmarkGroup): GroupProfile {
     n_rest: group.n_rest,
     word_count: group.top.metrics.word_count,
     formats: group.top.formats,
+    next_band: next,
   };
 }
 
@@ -213,7 +222,7 @@ export function compare(f: PageFeatures, d: DerivedFeatures, industry: string, h
   const metrics = compareMetrics(f, d, group, hasQuestion);
   const formats = compareFormats(f, group);
   const pageType = nearestPageType(f.word_count, d.headings_per_1k);
-  const profile = groupProfile(group);
+  const profile = groupProfile(group, industry);
   const actions = buildActions({ word_count: f.word_count, formats: formatFlags(f) }, profile);
   return {
     lengthBand: d.length_band,

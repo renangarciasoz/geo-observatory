@@ -29,6 +29,12 @@ export interface GroupProfile {
   word_count: Quartiles | null;
   /** Share of top sources with each format. */
   formats: Record<FormatKey, number>;
+  /**
+   * The next length band up, with its top sources' word count quartiles. The
+   * length effect in length_curve.json is the step between bands, so the
+   * length check compares the page with the band above it. Null for 5k+.
+   */
+  next_band: { length_band: LengthBand; word_count: Quartiles; n_top: number } | null;
 }
 
 /** The slice of a page the action rules need. Also what a history snapshot keeps. */
@@ -75,30 +81,28 @@ function pct(rate: number): string {
 export function buildActions(page: PageSummary, group: GroupProfile): ActionPoint[] {
   const out: ActionPoint[] = [];
 
-  // Length: outside the middle half of top sources, and the target band measured higher.
-  const top = group.word_count;
-  if (top) {
+  // Length. The curve measures the step from one band to the next, so the
+  // check looks one band up: the page fails when it sits below the middle
+  // half of top sources in the next band and that band measured higher.
+  // (An earlier version compared the page with its own band, which by
+  // construction almost never fired. Fixed 2026-11-28, see ADR 0012.)
+  const next = group.next_band;
+  if (next) {
     const current = lengthBand(page.word_count);
-    const targetBand = lengthBand(top.p50);
-    const outside = page.word_count < top.p25 || page.word_count > top.p75;
-    if (outside && targetBand !== current) {
-      const effect = lengthEffect(current, targetBand);
-      if (effect.direction === "positive") {
-        const shorter = page.word_count > top.p75;
-        out.push({
-          id: "length",
-          kind: "length",
-          title: shorter ? "Trim the page" : "Make the page longer",
-          change: shorter
-            ? `Top sources at this length and industry run ${words(top.p25)} to ${words(top.p75)}. Cut what doesn't answer the question.`
-            : `Top sources at this length and industry run ${words(top.p25)} to ${words(top.p75)}. Add the parts a reader would still need: more detail, examples, the edge cases.`,
-          current: { value: page.word_count, label: words(page.word_count) },
-          target: { low: top.p25, high: top.p75, label: `${words(top.p25)} to ${words(top.p75)}` },
-          effect,
-          priority: effect.estimate,
-          n: group.n_top,
-        });
-      }
+    const effect = lengthEffect(current, next.length_band);
+    const top = next.word_count;
+    if (effect.direction === "positive" && page.word_count < top.p25) {
+      out.push({
+        id: "length",
+        kind: "length",
+        title: "Make the page longer",
+        change: `Top sources of ${next.length_band} words in this industry run ${words(top.p25)} to ${words(top.p75)}. Add the parts a reader would still need: more detail, examples, the edge cases. Pages over 2,000 words gained little more.`,
+        current: { value: page.word_count, label: words(page.word_count) },
+        target: { low: top.p25, high: top.p75, label: `${words(top.p25)} to ${words(top.p75)}` },
+        effect,
+        priority: effect.estimate,
+        n: next.n_top,
+      });
     }
   }
 

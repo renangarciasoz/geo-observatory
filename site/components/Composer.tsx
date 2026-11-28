@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
 import { INDUSTRIES } from "@/lib/industries";
+import { checkKey, markPending } from "@/lib/pending";
 
 interface Props {
   initialUrl?: string;
@@ -12,6 +13,8 @@ interface Props {
   expanded?: boolean;
   /** Show the "Check a draft" tab. */
   allowDraft?: boolean;
+  /** Focus the URL field on mount. Only the home page wants this; anywhere else it scrolls the page. */
+  autoFocus?: boolean;
 }
 
 export const INDUSTRY_LABELS: Record<string, string> = {
@@ -37,7 +40,7 @@ export function buildCheckHref(url: string, question: string, industry: string):
 const inputClass =
   "w-full rounded-xl border border-border bg-bg px-3 py-2 text-sm outline-none placeholder:text-muted focus-visible:border-accent";
 
-export function Composer({ initialUrl = "", initialQuestion = "", initialIndustry = "all", expanded = false, allowDraft = false }: Props) {
+export function Composer({ initialUrl = "", initialQuestion = "", initialIndustry = "all", expanded = false, allowDraft = false, autoFocus = false }: Props) {
   const router = useRouter();
   const id = useId();
   const [tab, setTab] = useState<"url" | "draft">("url");
@@ -88,6 +91,7 @@ export function Composer({ initialUrl = "", initialQuestion = "", initialIndustr
       return;
     }
     setError("");
+    markPending(checkKey(candidate, question, industry));
     router.push(buildCheckHref(candidate, question, industry));
   };
 
@@ -128,7 +132,7 @@ export function Composer({ initialUrl = "", initialQuestion = "", initialIndustr
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 className="min-w-0 flex-1 rounded-xl bg-transparent px-3 py-2.5 text-base outline-none placeholder:text-muted"
-                autoFocus={!initialUrl}
+                autoFocus={autoFocus}
               />
               <button
                 type="submit"

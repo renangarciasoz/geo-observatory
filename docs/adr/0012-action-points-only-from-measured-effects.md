@@ -13,7 +13,11 @@ The first version of the checker showed rule-of-thumb suggestions: add headings,
 A change is shown as an action only when both hold:
 
 1. The page is outside the top-source range for that metric. For a count (word count) that means below the 25th or above the 75th percentile of top sources in the page's length band and industry. For a binary feature (a content format) it means the page lacks it, with the share of top sources that have it shown as the target.
-2. The metric has a measured effect in `data/public` or `benchmarks.json`. Today that is page length, from `length_curve.json` (the difference in median influence percentile between the page's band and the band that holds the top-source median, averaged over the three platforms, with the page counts behind it), and the five content formats, from `format_effects.json` (linear model coefficients in percentile points with 95% confidence intervals).
+2. The metric has a measured effect in `data/public` or `benchmarks.json`. Today that is page length, from `length_curve.json`, and the five content formats, from `format_effects.json` (linear model coefficients in percentile points with 95% confidence intervals).
+
+The length check looks one band up. The curve measures the step in median influence percentile from one length band to the next (averaged over the three platforms, with the page counts behind it), so the page fails the check when it sits below the middle half of top sources in the next band and that step is positive. Steps under one percentile point count as flat; that is the reporting resolution of the curve, not a tuned weight, and it is what makes the 2k-5k to 5k+ step read as "no gain", matching the length finding. So pages under 2,000 words can get a length action and longer pages don't.
+
+A first version compared the page with the top sources of its own band. Since the band is defined by the page's own word count, that check could almost never fail, and a 40-word page was told its length was "in range". Fixed on 2026-11-28; the unit test for very short pages now guards against it.
 
 Each action card shows what to change in plain words, the effect size with its interval, the number of pages behind it, a link to the finding page, and the current value with the target range. Priority is the effect size, and the list is sorted by it. There is no combined score.
 

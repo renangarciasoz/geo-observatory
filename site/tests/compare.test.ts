@@ -134,5 +134,16 @@ describe("compare", () => {
     const c = compare(f, deriveFeatures(f), "all", false);
     expect(c.profile.word_count).not.toBeNull();
     expect(Object.keys(c.profile.formats).sort()).toEqual(["comparison", "definition", "howto", "numbers", "qa_format"]);
+    expect(c.profile.next_band?.length_band).toBe("2k-5k");
+  });
+
+  it("has no next band above 5k+ and falls back to all industries for the band above", () => {
+    const f = page({ word_count: 9000 });
+    expect(compare(f, deriveFeatures(f), "all", false).profile.next_band).toBeNull();
+    // 1k-2k/finance exists, 2k-5k/finance exists too; <100/news exists but 100-500/news fell back.
+    const small = page({ word_count: 50 });
+    const c = compare(small, deriveFeatures(small), "news", false);
+    expect(c.group.industry).toBe("news");
+    expect(c.profile.next_band?.length_band).toBe("100-500");
   });
 });

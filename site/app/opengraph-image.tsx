@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 
-export const runtime = "edge";
+// Node runtime on purpose: the edge runtime disables static generation for
+// this route, and the image never changes, so it should be built once.
 export const alt = "geo-observatory: will AI answers lean on your page?";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";

@@ -6,10 +6,18 @@ import { useCallback, useEffect, useState } from "react";
 import { Composer, DRAFT_KEY } from "@/components/Composer";
 import { Callout } from "@/components/ui";
 import type { CheckFailure, CheckResult } from "@/lib/checkTypes";
+import { consumePending, markPending } from "@/lib/pending";
 import { ResultsView } from "./ResultsView";
 
-/** A finished request, tagged with the query it answered so a new query shows the loading view. */
-type Settled = { key: string; kind: "error"; error: CheckFailure["error"] } | { key: string; kind: "done"; result: CheckResult };
+/**
+ * A finished request, tagged with the query it answered so a new query shows
+ * the loading view. `started` is true when the visitor started this check
+ * (composer or Re-check), false on a reload or a shared link; only started
+ * checks are recorded in the history.
+ */
+type Settled =
+  | { key: string; kind: "error"; error: CheckFailure["error"] }
+  | { key: string; kind: "done"; result: CheckResult; started: boolean };
 
 const ERROR_HELP: Record<string, { title: string; body: string; href?: string }> = {
   invalid_url: { title: "That doesn't look like a web address.", body: "Paste a full link like https://example.com/page." },
@@ -66,10 +74,11 @@ export function CheckClient() {
   const [fresh, setFresh] = useState(false);
 
   const recheck = useCallback(() => {
+    markPending(key);
     setFresh(true);
     setSettled(null);
     setRun((n) => n + 1);
-  }, []);
+  }, [key]);
 
   useEffect(() => {
     if (!url && !isDraft) return;
@@ -94,7 +103,7 @@ export function CheckClient() {
     request
       .then(async (res) => {
         const body = (await res.json()) as CheckResult | CheckFailure;
-        if (body.ok) setSettled({ key: runKey, kind: "done", result: body });
+        if (body.ok) setSettled({ key: runKey, kind: "done", result: body, started: isDraft || consumePending(key) });
         else setSettled({ key: runKey, kind: "error", error: body.error });
       })
       .catch((err: unknown) => {
@@ -147,7 +156,7 @@ export function CheckClient() {
     );
   }
 
-  return <ResultsView result={state.result} onRecheck={recheck} />;
+  return <ResultsView result={state.result} started={state.started} onRecheck={recheck} />;
 }
 
 function BackLink() {

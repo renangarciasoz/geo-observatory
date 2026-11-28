@@ -66,16 +66,19 @@ export function HeroIllustration({ className = "" }: { className?: string }) {
         <ellipse cx="180" cy="150" rx="112" ry="84" fill="none" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1.5" />
       </g>
       <Page x={128} y={78} w={104} h={144} lines={6} />
-      <g className="orbit" style={{ transformBox: "view-box" }}>
+      {/* Each planet floats in place so its label stays next to it. */}
+      <g className="float">
         <Planet cx={320} cy={100} r={9} color={PLANETS.chatgpt} />
+      </g>
+      <g className="float float-2">
         <Planet cx={40} cy={190} r={8} color={PLANETS.google} />
       </g>
-      <g className="orbit-counter" style={{ transformBox: "view-box" }}>
+      <g className="float float-3">
         <Planet cx={236} cy={232} r={8} color={PLANETS.perplexity} />
       </g>
-      <g fill="currentColor" fillOpacity="0.5" fontSize="11" fontFamily="var(--font-sans)">
-        <text x="318" y="128" textAnchor="middle">ChatGPT</text>
-        <text x="40" y="214" textAnchor="middle">Google</text>
+      <g fill="currentColor" fillOpacity="0.55" fontSize="11" fontFamily="var(--font-sans)">
+        <text x="320" y="128" textAnchor="middle">ChatGPT</text>
+        <text x="40" y="216" textAnchor="middle">Google</text>
         <text x="236" y="258" textAnchor="middle">Perplexity</text>
       </g>
     </svg>

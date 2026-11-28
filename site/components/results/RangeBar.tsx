@@ -1,7 +1,9 @@
 /**
  * One metric against the top sources: the shaded band is their middle half
  * (25th to 75th percentile), the tick their median, the dot is the page.
- * Values are also written as text, so nothing depends on the drawing.
+ * Drawn with positioned HTML rather than a stretched SVG so the dot stays
+ * round at any width. Values are also written as text, so nothing depends
+ * on the drawing.
  */
 import type { Quartiles } from "@/lib/benchmarks";
 
@@ -29,19 +31,29 @@ export function RangeBar({ value, top, format, previous = null, label }: Props) 
   const pad = (hi - lo) * 0.15 || Math.max(1, Math.abs(hi) * 0.2);
   const min = Math.max(0, lo - pad);
   const max = hi + pad;
+  // 4% to 96% of the track, so a dot at either end is never clipped.
   const x = (v: number) => 4 + ((v - min) / (max - min)) * 92;
   const text = `${label}: ${fmtValue(value, format)}. Top sources' middle half ${fmtValue(top.p25, format)} to ${fmtValue(top.p75, format)}, median ${fmtValue(top.p50, format)}.`;
 
   return (
     <div className="w-full">
-      <svg viewBox="0 0 100 18" preserveAspectRatio="none" className="h-5 w-full" role="img" aria-label={text}>
-        <rect x={x(top.p25)} y="6" width={Math.max(x(top.p75) - x(top.p25), 0.8)} height="6" rx="1.5" className="fill-border" />
-        <rect x={x(top.p50) - 0.35} y="3" width="0.7" height="12" className="fill-muted" />
-        {previous !== null && <circle cx={x(previous)} cy="9" r="3" fill="var(--surface)" stroke="var(--muted)" strokeWidth="1.2" />}
-        <g className="dot-move" style={{ transform: `translateX(${x(value)}px)` }}>
-          <circle cx="0" cy="9" r="3.6" fill="var(--accent)" stroke="var(--surface)" strokeWidth="1.2" />
-        </g>
-      </svg>
+      <div className="relative h-5 w-full" role="img" aria-label={text}>
+        <div
+          className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-border"
+          style={{ left: `${x(top.p25)}%`, width: `${Math.max(x(top.p75) - x(top.p25), 0.8)}%` }}
+        />
+        <div className="absolute top-1/2 h-3.5 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-muted" style={{ left: `${x(top.p50)}%` }} />
+        {previous !== null && (
+          <div
+            className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-muted bg-surface"
+            style={{ left: `${x(previous)}%` }}
+          />
+        )}
+        <div
+          className="dot-move absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-accent shadow-[0_0_0_1px_var(--border)]"
+          style={{ left: `${x(value)}%` }}
+        />
+      </div>
       <div className="flex justify-between font-mono text-[10px] tabular text-muted" aria-hidden="true">
         <span>{fmtValue(top.p25, format)}</span>
         <span>median {fmtValue(top.p50, format)}</span>

@@ -127,12 +127,20 @@ export function bandSummary(band: LengthBand): BandSummary {
   return { band, points, pages: perPlatform.reduce((a, b) => a + b.pages, 0), perPlatform };
 }
 
+/**
+ * A band step under one percentile point counts as no effect. One point is
+ * the resolution the curve is reported at, not a tuned weight; it is what
+ * makes the 2k-5k to 5k+ step (+1.0 averaged over platforms, with ChatGPT
+ * going down) read as flat, which is the finding on the length page.
+ */
+export const MIN_LENGTH_EFFECT_POINTS = 1;
+
 /** The measured difference in median influence percentile between two length bands. */
 export function lengthEffect(from: LengthBand, to: LengthBand): MeasuredEffect {
   const a = bandSummary(from);
   const b = bandSummary(to);
   const estimate = b.points - a.points;
-  const direction: EffectDirection = Math.abs(estimate) < 1 ? "none" : estimate > 0 ? "positive" : "negative";
+  const direction: EffectDirection = Math.abs(estimate) < MIN_LENGTH_EFFECT_POINTS ? "none" : estimate > 0 ? "positive" : "negative";
   const summary =
     direction === "none"
       ? `Pages of ${to} words and ${from} words had about the same median influence percentile.`

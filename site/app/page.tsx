@@ -49,7 +49,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className="mt-8 max-w-[760px]">
-            <Composer allowDraft />
+            <Composer allowDraft autoFocus />
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
             <FocusChip>Check my page</FocusChip>
