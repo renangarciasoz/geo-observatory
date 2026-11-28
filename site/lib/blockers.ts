@@ -176,14 +176,15 @@ export function runBlockers(input: BlockerInput): Issue[] {
         // keep as is
       }
       found = normaliseUrl(resolved) !== normaliseUrl(input.finalUrl);
-      evidence = found ? `<link rel="canonical" href="${resolved}">` : "";
+      // Both URLs, so a host mismatch (www against the bare domain, a preview host) is visible at a glance.
+      evidence = found ? `<link rel="canonical" href="${resolved}"> on the page served at ${input.finalUrl}` : "";
     }
     issues.push({
       ...rule("canonical"),
       found,
       evidence,
       fix: found
-        ? "If this URL is the one you want cited, point the canonical at itself. Otherwise check the canonical page instead."
+        ? "If this URL is the one you want cited, point the canonical at itself: same host (www or not), same scheme, same path. If the site redirects to another host, the canonical must name that host. Otherwise check the canonical page instead."
         : canonical
           ? "The canonical points at this page."
           : "No canonical tag (fine: the URL stands for itself).",

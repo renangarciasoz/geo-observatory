@@ -8,18 +8,22 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Callout, ChartCard } from "@/components/cards";
 import { getEstimate, getNumber } from "@/lib/data";
+import { ordinal } from "@/lib/format";
 import { slugify } from "@/lib/posts";
 import { CHARTS } from "./charts";
 
-function format(v: number, digits: number, kind: "number" | "percent" | "signed" | "int" = "number"): string {
+type Kind = "number" | "percent" | "signed" | "int" | "ordinal";
+
+function format(v: number, digits: number, kind: Kind = "number"): string {
   if (kind === "int") return Math.round(v).toLocaleString("en-US");
+  if (kind === "ordinal") return ordinal(v);
   if (kind === "percent") return `${v.toFixed(digits)}%`;
   if (kind === "signed") return `${v > 0 ? "+" : ""}${v.toFixed(digits)}`;
   return v.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
 /** A number from a data file. `f` file name, `p` path (see lib/data.ts), `d` digits, `k` kind. */
-export function Val({ f, p, d = 1, k = "number", mul = 1 }: { f: string; p: string; d?: number; k?: "number" | "percent" | "signed" | "int"; mul?: number }) {
+export function Val({ f, p, d = 1, k = "number", mul = 1 }: { f: string; p: string; d?: number; k?: Kind; mul?: number }) {
   return <span className="tabular">{format(getNumber(f, p) * mul, d, k)}</span>;
 }
 

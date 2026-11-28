@@ -21,9 +21,8 @@ export function Callout({ variant = "neutral", title, children, className = "" }
   return (
     <Card tone={v.tone} padding="tight" className={className}>
       {v.eyebrow && (
-        <div className="mb-1 flex items-center justify-between gap-2">
-          <CardEyebrow>{v.eyebrow}</CardEyebrow>
-          {(variant === "outside" || variant === "not-proven") && <Tag>{v.eyebrow}</Tag>}
+        <div className="mb-1 flex items-center gap-2">
+          {variant === "outside" || variant === "not-proven" ? <Tag>{v.eyebrow}</Tag> : <CardEyebrow>{v.eyebrow}</CardEyebrow>}
         </div>
       )}
       {title && <CardTitle as="p">{title}</CardTitle>}

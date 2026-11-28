@@ -8,6 +8,7 @@ import { Container, Section } from "@/components/layout/Container";
 import { Chip } from "@/components/ui";
 import { platformSummary } from "@/lib/benchmarks";
 import { getEstimate, getNumber } from "@/lib/data";
+import { ordinal } from "@/lib/format";
 import { DATA_FILES } from "@/lib/dataFiles";
 import { PLATFORMS, type PlatformKey } from "@/lib/findings";
 import { website } from "@/lib/jsonld";
@@ -79,7 +80,7 @@ function brief(): { slug: string; question: string; body: string }[] {
     {
       slug: "length",
       question: "How long should a page be?",
-      body: `Longer, up to about 2,000 words. Pages under 100 words sit at the ${pctOf(g("length_curve", "[platform=google&length_band=<100].median_pct"))}th influence percentile on Google and pages of 1,000 to 2,000 words at the ${pctOf(g("length_curve", "[platform=google&length_band=1k-2k].median_pct"))}th; ten times more words is worth about ${int(g("model_summary", "linear.coefficients[term=log_words].estimate"))} points in the model, with nothing else close. Past 2,000 words the curve flattens, and on ChatGPT the longest pages sit below the band beneath them. Inside one answer, the number one source is the longer page ${f1(e("top_vs_rest", "groups[platform=all].within_answer.top_is_longer_than_median_of_rest").value)}% of the time.`,
+      body: `Longer, up to about 2,000 words. Pages under 100 words sit at the ${ordinal(pctOf(g("length_curve", "[platform=google&length_band=<100].median_pct")))} influence percentile on Google and pages of 1,000 to 2,000 words at the ${ordinal(pctOf(g("length_curve", "[platform=google&length_band=1k-2k].median_pct")))}; ten times more words is worth about ${int(g("model_summary", "linear.coefficients[term=log_words].estimate"))} points in the model, with nothing else close. Past 2,000 words the curve flattens, and on ChatGPT the longest pages sit below the band beneath them. Inside one answer, the number one source is the longer page ${f1(e("top_vs_rest", "groups[platform=all].within_answer.top_is_longer_than_median_of_rest").value)}% of the time.`,
     },
     {
       slug: "formats",
@@ -89,7 +90,7 @@ function brief(): { slug: string; question: string; body: string }[] {
     {
       slug: "page-types",
       question: "What kind of page wins?",
-      body: `Cited pages fall into three types. Long reference articles, about ${int(g("page_types", "[cluster=Long reference articles].words"))} words, average the ${pctOf(g("page_types", "[cluster=Long reference articles].influence"))}th influence percentile. Thin pages, about ${int(g("page_types", "[cluster=Thin pages].words"))} words with no headings and the highest median Domain Rating at ${int(g("page_types", "[cluster=Thin pages].dr"))}, average the ${pctOf(g("page_types", "[cluster=Thin pages].influence"))}th. Focused pages from smaller sites, about ${int(g("page_types", "[cluster=Focused, smaller sites].words"))} words with ${f1(g("page_types", "[cluster=Focused, smaller sites].headings"))} headings per 1,000 words and a Domain Rating of ${int(g("page_types", "[cluster=Focused, smaller sites].dr"))}, average the ${pctOf(g("page_types", "[cluster=Focused, smaller sites].influence"))}th, the highest. A big domain does not save a short page.`,
+      body: `Cited pages fall into three types. Long reference articles, about ${int(g("page_types", "[cluster=Long reference articles].words"))} words, average the ${ordinal(pctOf(g("page_types", "[cluster=Long reference articles].influence")))} influence percentile. Thin pages, about ${int(g("page_types", "[cluster=Thin pages].words"))} words with no headings and the highest median Domain Rating at ${int(g("page_types", "[cluster=Thin pages].dr"))}, average the ${ordinal(pctOf(g("page_types", "[cluster=Thin pages].influence")))}. Focused pages from smaller sites, about ${int(g("page_types", "[cluster=Focused, smaller sites].words"))} words with ${f1(g("page_types", "[cluster=Focused, smaller sites].headings"))} headings per 1,000 words and a Domain Rating of ${int(g("page_types", "[cluster=Focused, smaller sites].dr"))}, average the ${ordinal(pctOf(g("page_types", "[cluster=Focused, smaller sites].influence")))}, the highest. A big domain does not save a short page.`,
     },
     {
       slug: "question-types",

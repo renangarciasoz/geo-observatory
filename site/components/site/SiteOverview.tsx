@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Card, CardEyebrow, StatCard } from "@/components/cards";
 import { BarsWithCI } from "@/components/charts/BarsWithCI";
-import { RangeBar, RangeLegend } from "@/components/results/RangeBar";
+import { fmtValue, RangeBar, RangeLegend } from "@/components/results/RangeBar";
 import { BLOCKER_RULES } from "@/lib/blockers";
 import type { SiteRun } from "@/lib/checkTypes";
 import { FORMAT_LABELS } from "@/lib/effects";
@@ -156,14 +156,20 @@ export function SiteOverview({ run, running }: { run: SiteRun; running: boolean 
             common length band). Only words and the formats have a measured effect; the rest is context.
           </p>
           <RangeLegend />
-          <ul className="mt-3 grid gap-x-8 gap-y-2 sm:grid-cols-2">
+          <ul className="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-2">
             {ranges.map((r) => (
               <li key={r.key} className="grid grid-cols-[150px_1fr] items-center gap-3 text-sm">
-                <span>{r.label}</span>
+                <span>
+                  {r.label}
+                  <span className="block font-mono text-xs tabular">
+                    yours {fmtValue(r.value, r.format)} <span className="text-muted">· top {fmtValue(r.top.p50, r.format)}</span>
+                  </span>
+                </span>
                 <RangeBar value={r.value} top={r.top} format={r.format} label={r.label} />
               </li>
             ))}
           </ul>
+          <p className="mt-2 text-xs text-muted">The numbers under each bar are the top sources&apos; first and third quartiles; the dot is your median; hover or focus a bar for all three.</p>
         </figure>
       )}
 

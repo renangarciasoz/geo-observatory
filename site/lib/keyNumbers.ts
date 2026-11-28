@@ -6,6 +6,7 @@
 import type { StatCardProps } from "@/components/cards/StatCard";
 import { drCorrelation, formatEffects, lengthCurve, pageTypes, platformSummary } from "./benchmarks";
 import { get, getEstimate, getNumber } from "./data";
+import { ordinal } from "./format";
 import { PLATFORMS } from "./findings";
 
 const fmt1 = (v: number) => v.toFixed(1);
@@ -51,9 +52,9 @@ export function keyNumbers(slug: string): StatCardProps[] {
       const mid = bandMean("1k-2k");
       const long = bandMean("5k+");
       return [
-        { label: "Median influence percentile, under 100 words", value: int(short.points), unit: "th", n: `${int(short.pages)} pages`, source: "length curve" },
-        { label: "Median influence percentile, 1k to 2k words", value: int(mid.points), unit: "th", n: `${int(mid.pages)} pages`, source: "length curve" },
-        { label: "Median influence percentile, 5k+ words", value: int(long.points), unit: "th", n: `${int(long.pages)} pages`, delta: `${signed(long.points - mid.points)} vs 1k to 2k`, source: "length curve" },
+        { label: "Median influence percentile, under 100 words", value: ordinal(short.points), unit: "percentile", n: `${int(short.pages)} pages`, source: "length curve" },
+        { label: "Median influence percentile, 1k to 2k words", value: ordinal(mid.points), unit: "percentile", n: `${int(mid.pages)} pages`, source: "length curve" },
+        { label: "Median influence percentile, 5k+ words", value: ordinal(long.points), unit: "percentile", n: `${int(long.pages)} pages`, delta: `${signed(long.points - mid.points)} vs 1k to 2k`, source: "length curve" },
       ];
     }
     case "formats": {
@@ -70,7 +71,7 @@ export function keyNumbers(slug: string): StatCardProps[] {
     case "page-types":
       return [...pageTypes]
         .sort((a, b) => b.influence - a.influence)
-        .map((p) => ({ label: `${p.cluster}, average influence percentile`, value: int(p.influence * 100), unit: "th", n: `~${int(p.words)} words, DR ${int(p.dr)}`, source: "page_types.json" }));
+        .map((p) => ({ label: `${p.cluster}, average influence percentile`, value: ordinal(p.influence * 100), unit: "percentile", n: `~${int(p.words)} words, DR ${int(p.dr)}`, source: "page types" }));
     case "question-types": {
       const why = getEstimate("question_types", "groups[question_type=why&platform=all].median_influence_pct");
       const what = getEstimate("question_types", "groups[question_type=what_is&platform=all].median_influence_pct");
