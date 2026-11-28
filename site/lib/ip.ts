@@ -28,8 +28,9 @@ blocked.addSubnet("240.0.0.0", 4, "ipv4"); // reserved, includes broadcast
 // IPv6
 blocked.addSubnet("::", 128, "ipv6"); // unspecified
 blocked.addSubnet("::1", 128, "ipv6"); // loopback
-blocked.addSubnet("::ffff:0:0", 96, "ipv6"); // IPv4-mapped, checked against the IPv4 rules below too
-blocked.addSubnet("::", 96, "ipv6"); // IPv4-compatible (deprecated)
+// IPv4-mapped (::ffff:0:0/96) and IPv4-compatible (::/96) addresses are refused in
+// isBlockedAddress itself. They can't be BlockList rules: Node stores IPv4 rules and
+// addresses in mapped form, so those two subnets would match every IPv4 address.
 blocked.addSubnet("64:ff9b::", 96, "ipv6"); // NAT64
 blocked.addSubnet("64:ff9b:1::", 48, "ipv6"); // local NAT64
 blocked.addSubnet("100::", 64, "ipv6"); // discard
@@ -41,7 +42,8 @@ blocked.addSubnet("fe80::", 10, "ipv6"); // link-local
 blocked.addSubnet("fec0::", 10, "ipv6"); // site-local (deprecated)
 blocked.addSubnet("ff00::", 8, "ipv6"); // multicast
 
-const MAPPED_V4 = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i;
+// ::ffff:a.b.c.d, ::ffff:xxxx:xxxx, and the deprecated IPv4-compatible ::a.b.c.d / ::xxxx:xxxx forms.
+const MAPPED_V4 = /^(?:::ffff:|::)(?:\d{1,3}(?:\.\d{1,3}){3}|[0-9a-f]{1,4}:[0-9a-f]{1,4})$/i;
 
 /** True when the address must not be connected to. Unparseable input counts as blocked. */
 export function isBlockedAddress(address: string): boolean {
