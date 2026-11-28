@@ -228,16 +228,139 @@ summary(answers$total_citations)
 # -----------------------------------------------------------------------------
 # 5. Bivariate and multivariate analysis
 # -----------------------------------------------------------------------------
-# TODO: RQ1 influence vs Final_DR, within platform.
-# TODO: RQ2 influence vs page length and structure; look for a plateau.
-# TODO: RQ3 platform comparison: citations per answer, influence spread,
-#       influence_rank range, domain types used.
-# TODO: RQ5 patterns by category (industry).
-# TODO: correlation matrix of numeric page features (corrplot).
-# TODO: remember influence_score components (ref_count, first_position_ratio,
-#       paragraph_coverage_ratio, tfidf_cosine, bigram_overlap,
-#       trigram_overlap) are not predictors.
+ggplot(geo, aes(x = platform, y = influence_score)) +
+  geom_boxplot(fill = "steelblue") +
+  labs(title = "ChatGPT sources carry about 10x more weight than Perplexity's", x = "AI platform", y = "Influence score")
 
+geo %>%
+  group_by(platform) %>%
+  summarise(median_influence = median(influence_score),
+            mean_influence = mean(influence_score))
+# - Median influence: ChatGPT 0.251, Google 0.032, Perplexity 0.020.
+# - ChatGPT almost never cites a source it doesn't use, Perplexity has lots of zero-influence sources
+#   and a long tail of a few very influential ones.
+# - Confirms the bump in the influence histogram was ChatGPT. Raw influence can't be compared across
+#   platforms, so it gets normalized within platform in section 6.
+
+ggplot(answers, aes(x = platform, y = total_citations)) +
+  geom_boxplot(fill = "steelblue") +
+  labs(title = "Perplexity always cites about 18 sources, ChatGPT about 7", x = "AI platform", y = "Sources cited in one answer")
+# - ChatGPT: median 7 sources (mostly 5-10). Google: median 15 and the most variable (up to 45).
+# - Perplexity is very consistent, almost always 17-19 sources, looks like a near-fixed number.
+# - Explains the two groups in the univariate histogram.
+
+ggplot(geo, aes(x = domain_rating, y = influence_score)) +
+  geom_point(alpha = 0.1, size = 0.8, color = "steelblue") +
+  geom_smooth(method = "lm", color = "red") +
+  facet_wrap(~ platform, scales = "free_y") +
+  labs(title = "Stronger SEO doesn't mean more influence in AI answers", x = "Domain Rating (0-100)", y = "Influence score")
+
+geo %>%
+  filter(has_content) %>%
+  group_by(platform) %>%
+  summarise(cor_dr_influence = cor(domain_rating, influence_score, use = "complete.obs"))
+# - Correlation between DR and influence is negative on all 3 platforms
+#   (ChatGPT -0.14, Google -0.25, Perplexity -0.08).
+# - The vertical stripes at high DR are big domains cited many times (YouTube, Reddit, social),
+#   with low influence since the score is based on text overlap.
+# - Using only pages with text, it's still slightly negative (-0.12, -0.13, -0.07).
+#   So domain authority doesn't increase influence, if anything it lowers it a bit. Answers question 1.
+
+geo$length_band <- cut(geo$cit_word_count,
+                       breaks = c(0, 100, 500, 1000, 2000, 5000, Inf),
+                       labels = c("<100", "100-500", "500-1k", "1k-2k", "2k-5k", "5k+"))
+table(geo$length_band, useNA = "ifany")
+
+geo %>%
+  filter(has_content) %>%
+  ggplot(aes(x = length_band, y = influence_score)) +
+  geom_boxplot(fill = "steelblue") +
+  facet_wrap(~ platform, scales = "free_y") +
+  labs(title = "Longer pages carry more weight, with diminishing returns", x = "Page length (words)", y = "Influence score") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+# - Influence goes up with page length on all 3 platforms. Pages under 100 words are barely used.
+# - Gains get smaller after ~2,000 words. ChatGPT peaks at 2k-5k and drops a little at 5k+,
+#   Google and Perplexity keep rising slowly.
+# - Caveat: influence is based on text overlap, so longer pages have more text to match.
+#   Part of this effect may come from how the score is built.
+
+fmt_long <- geo %>%
+  filter(has_content) %>%
+  select(platform, category, influence_score, cit_has_numbers, cit_has_definition,
+         cit_has_howto, cit_has_comparison, cit_has_qa_format) %>%
+  pivot_longer(starts_with("cit_has_"), names_to = "format", values_to = "has_format")
+fmt_long$format <- gsub("_", " ", sub("cit_has_", "", fmt_long$format))
+
+fmt_summary <- fmt_long %>%
+  group_by(platform, format, has_format) %>%
+  summarise(median_influence = median(influence_score), .groups = "drop")
+fmt_summary
+
+ggplot(fmt_summary, aes(x = format, y = median_influence, fill = has_format)) +
+  geom_col(position = "dodge") +
+  facet_wrap(~ platform, scales = "free_y") +
+  labs(title = "Definitions, numbers and comparisons boost influence, an FAQ barely does", x = "Content format", y = "Median influence", fill = "Page has it") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+# - Pages with each format have higher median influence on all 3 platforms.
+# - Biggest gains on Google and Perplexity: definitions ~3x, numbers ~2.6x, comparisons ~2.3x on Perplexity.
+#   ChatGPT gains are small (3-20%), it already uses most of what it cites.
+# - Q&A/FAQ format barely helps (no difference on Perplexity).
+# - Pages with these formats are probably longer too, the model in section 7 separates the two.
+
+geo %>%
+  filter(has_content) %>%
+  group_by(cit_has_definition) %>%
+  summarise(median_words = median(cit_word_count))
+# - Pages with a definition are much longer (median 1,548 words vs 190), so length and format
+#   are mixed up here. The model in section 7 checks if formats still matter at the same length.
+
+lift <- fmt_long %>%
+  filter(category != "Uncategorized") %>%
+  group_by(category, format, has_format) %>%
+  summarise(median_influence = median(influence_score), .groups = "drop") %>%
+  pivot_wider(names_from = has_format, values_from = median_influence) %>%
+  mutate(lift = `TRUE` / `FALSE`)
+lift
+
+ggplot(lift, aes(x = format, y = category, fill = lift)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = round(lift, 1))) +
+  scale_fill_gradient(low = "white", high = "steelblue") +
+  labs(title = "What works depends on the industry: data and definitions matter most in news and finance", x = "Content format", y = "Industry", fill = "Lift")
+# - Lift = median influence with the format / without it.
+# - News has the biggest gains: numbers 5.7x, definitions 4.8x. Finance is next, about 2-2.6x for most formats.
+# - Commerce, local, technology and healthcare gain less (1.1-1.8x).
+# - Q&A format never helps much (max 1.2x) and is below 1 in news, technology and commerce.
+# - Same caveat as before: longer pages tend to have these formats, and platforms are pooled here.
+
+ggplot(geo, aes(x = platform, fill = fct_lump_n(domain_type, 7))) +
+  geom_bar(position = "fill") +
+  scale_y_continuous(labels = scales::percent) +
+  labs(title = "All three AIs lean on commercial sites, ChatGPT stands out with encyclopedias", x = "AI platform", y = "Share of citations", fill = "Domain type")
+
+round(prop.table(table(geo$platform, geo$domain_type), margin = 1) * 100, 1)
+# - Commercial sites are 63-65% of citations on every platform, the overall mix is similar.
+# - ChatGPT cites encyclopedias (likely Wikipedia) far more: 8.5% vs about 1% on the others.
+# - Perplexity cites more academic sources (6.4% vs 2.5% on ChatGPT), Google more government (5.6%)
+#   and user-content platforms like Reddit (2.9%).
+
+cor_vars <- geo %>%
+  filter(has_content) %>%
+  select(influence_score, domain_rating, cit_word_count, cit_heading_total,
+         cit_paragraph_count, cit_list_count, cit_table_count, cit_image_count,
+         cit_link_count, title_question_match, cit_info_density, path_depth)
+
+cor_matrix <- cor(cor_vars, use = "pairwise.complete.obs")
+
+corrplot(cor_matrix, method = "color", type = "upper",
+         addCoef.col = "black", number.cex = 0.6, tl.col = "black", tl.cex = 0.7,
+         title = "Page size matters a little, domain authority doesn't", mar = c(0, 0, 2, 0))
+# - Excludes the columns used to build influence_score.
+# - All correlations with influence are weak. The biggest are size related: word count 0.19,
+#   headings 0.16, links 0.14. Domain Rating is ~0 here (pooled platforms hide the within-platform negative link).
+# - Word count is strongly tied to headings (0.68), links (0.60) and paragraphs (0.48),
+#   so the model should use one size measure, not all of them.
+# - High-DR sites have fewer headings and titles that match the question less.
 
 # -----------------------------------------------------------------------------
 # 6. Feature engineering
