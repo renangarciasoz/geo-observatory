@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { ActionCard, Callout, Card, CardBody, CardEyebrow, CardTitle, IssueCard } from "@/components/cards";
+import { ActionCard, Callout, Card, CardBody, CardEyebrow, CardTitle, IssueCard, StatCard } from "@/components/cards";
 import { Composer, INDUSTRY_LABELS } from "@/components/Composer";
 import { PageTypeSpot } from "@/components/illustrations";
 import { Grid } from "@/components/layout/Container";
@@ -100,7 +100,21 @@ export function ResultsView({ result, started, onRecheck }: { result: CheckResul
         <aside className="lg:col-span-4">
           <div className="rise lg:sticky lg:top-6">
             <h1 className="break-all text-2xl leading-tight sm:text-3xl">{mode === "draft" ? f.title || "Your draft" : displayUrl(input.finalUrl)}</h1>
-            <p className="mt-3 inline-flex flex-wrap items-center gap-2 rounded-full border border-border bg-surface px-4 py-1.5 font-mono text-sm tabular">{checklist.line}</p>
+            <div className="mt-4 grid grid-cols-2 gap-3" aria-label={checklist.line}>
+              <StatCard
+                label="Blockers found"
+                value={`${checklist.blockers.found}`}
+                unit={`of ${checklist.blockers.total}`}
+                n={checklist.blockers.found ? `${checklist.blockers.hard} blocking, ${checklist.blockers.warnings} warning${checklist.blockers.warnings === 1 ? "" : "s"}` : undefined}
+              />
+              <StatCard label="Data-backed checks passing" value={`${checklist.checks.passing}`} unit={`of ${checklist.checks.total}`} n={comparison.actions.length ? `${comparison.actions.length} to change` : undefined} />
+            </div>
+            <p className="mt-2 text-xs text-muted">
+              Two counts, no score.{" "}
+              <Link href="/methodology#blockers" className="underline underline-offset-2 hover:text-text">
+                Why
+              </Link>
+            </p>
             <p className="mt-3 text-sm text-muted">
               {mode === "url" && (f.title ? <span className="text-text">{f.title}</span> : "No title found")}
               {mode === "url" && <> &middot; fetched in {(f.elapsedMs / 1000).toFixed(1)} s{f.fresh ? ", fresh copy requested" : ""}</>}
