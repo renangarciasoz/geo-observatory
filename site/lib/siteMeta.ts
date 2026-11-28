@@ -8,8 +8,14 @@
  */
 import type { Metadata } from "next";
 
-/** The public origin. Set NEXT_PUBLIC_SITE_URL in each environment; the default is the production domain so a missing variable never points canonicals at a preview host. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://geo-observatory.com").replace(/\/$/, "");
+/**
+ * The public origin: the host the site is actually served on, www included,
+ * because the canonical, the sitemap and robots.txt must name that host and
+ * no other. Set NEXT_PUBLIC_SITE_URL in each environment; the default is the
+ * production host so a missing variable never points canonicals at a preview
+ * host or at the bare domain, which redirects to www.
+ */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.geo-observatory.com").replace(/\/$/, "");
 export const SITE_NAME = "geo-observatory";
 export const SITE_TAGLINE = "Will AI answers lean on your page?";
 export const SITE_DESCRIPTION =

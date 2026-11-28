@@ -117,7 +117,7 @@ npm run check:nojs \
 The site's own checker against a deployed copy (the checker refuses private addresses, so it needs a public URL): every page's readiness score, blockers and failing checks, and the site score over the content pages. Exit code 1 until every content page scores 100 with no blocker.
 
 ```bash
-npm run self-check -- https://geo-observatory.com
+npm run self-check -- https://www.geo-observatory.com
 ```
 
 Rebuild the benchmarks after the R analysis changes (reads `data/processed/geo_features.csv`, writes `data/public/benchmarks.json`):
@@ -144,7 +144,7 @@ pip install beautifulsoup4 lxml \
 1. Import the GitHub repo in Vercel.
 2. Set the Root Directory to `site`. Keep "Include source files outside of the Root Directory" on, so the prebuild step can read `../data/public`. If it is off, the committed copies in `public/data` are used.
 3. Framework preset: Next.js. Build command: `npm run build`. Node 22.
-4. Set `NEXT_PUBLIC_SITE_URL` to the public origin (`https://geo-observatory.com`, no trailing slash) in the production environment. Canonical links, Open Graph URLs, the sitemap, robots.txt and the JSON-LD all use it; the code defaults to the production domain so a missing variable never points canonicals at a preview host. In the Vercel domain settings, redirect the `*.vercel.app` host to the domain.
+4. Set `NEXT_PUBLIC_SITE_URL` to the host the site is served on, exactly (`https://www.geo-observatory.com`, no trailing slash), in the production environment, and redeploy after changing it: the value is baked in at build time. Canonical links, Open Graph URLs, the sitemap, robots.txt and the JSON-LD all use it, and every one of them must name the served host: a canonical on the bare domain while the site answers on `www` is "canonical points elsewhere" on every page, and a sitemap listing another host is refused by Search Console. The code defaults to the production host so a missing variable never points at a preview host. In the Vercel domain settings, keep one host primary and the others redirecting to it.
 5. Vercel clones are shallow, so static pages go into the sitemap without a `lastmod`; posts keep their `updated` date. A full clone gets dates for every page.
 
 No database, no secrets. The checker route runs on the Node runtime with a 10 second fetch budget, so the default function timeout is enough.
