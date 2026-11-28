@@ -1,0 +1,3653 @@
+{
+  "generated_at": "2026-11-28",
+  "source": "GEO Citation Lab (CC BY 4.0), data/processed/geo_features.csv, pages with content only",
+  "min_group_size": 30,
+  "rows_with_content": 16113,
+  "top_source_rate": 0.093,
+  "length_bands": [
+    "<100",
+    "100-500",
+    "500-1k",
+    "1k-2k",
+    "2k-5k",
+    "5k+"
+  ],
+  "industries": [
+    "all",
+    "commerce",
+    "finance",
+    "healthcare",
+    "local",
+    "news",
+    "technology"
+  ],
+  "metrics": [
+    "word_count",
+    "headings_per_1k",
+    "paragraph_count",
+    "avg_para_words",
+    "list_count",
+    "list_item_count",
+    "table_count",
+    "image_count",
+    "link_count",
+    "title_question_match",
+    "n_formats"
+  ],
+  "formats": [
+    "numbers",
+    "definition",
+    "howto",
+    "comparison",
+    "qa_format"
+  ],
+  "scale": {
+    "log_words": {
+      "mean": 2.6769,
+      "sd": 0.8123
+    },
+    "headings_per_1k": {
+      "mean": 5.6059,
+      "sd": 6.2864
+    }
+  },
+  "groups": [
+    {
+      "length_band": "<100",
+      "industry": "all",
+      "n_top": 157,
+      "n_rest": 3362,
+      "top": {
+        "n": 157,
+        "metrics": {
+          "word_count": {
+            "p25": 14,
+            "p50": 28,
+            "p75": 50
+          },
+          "headings_per_1k": null,
+          "paragraph_count": {
+            "p25": 1,
+            "p50": 1,
+            "p75": 2
+          },
+          "avg_para_words": {
+            "p25": 7,
+            "p50": 14,
+            "p75": 29
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "link_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0.09,
+            "p75": 0.13
+          },
+          "n_formats": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1
+          }
+        },
+        "formats": {
+          "numbers": 0.306,
+          "definition": 0.051,
+          "howto": 0,
+          "comparison": 0,
+          "qa_format": 0.032
+        }
+      },
+      "rest": {
+        "n": 3362,
+        "metrics": {
+          "word_count": {
+            "p25": 14,
+            "p50": 28,
+            "p75": 46
+          },
+          "headings_per_1k": null,
+          "paragraph_count": {
+            "p25": 1,
+            "p50": 1,
+            "p75": 2
+          },
+          "avg_para_words": {
+            "p25": 7,
+            "p50": 14.8,
+            "p75": 28
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "link_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0.11,
+            "p75": 0.17
+          },
+          "n_formats": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1
+          }
+        },
+        "formats": {
+          "numbers": 0.253,
+          "definition": 0.035,
+          "howto": 0.01,
+          "comparison": 0.006,
+          "qa_format": 0.043
+        }
+      }
+    },
+    {
+      "length_band": "<100",
+      "industry": "local",
+      "n_top": 33,
+      "n_rest": 433,
+      "top": {
+        "n": 33,
+        "metrics": {
+          "word_count": {
+            "p25": 16,
+            "p50": 32,
+            "p75": 53
+          },
+          "headings_per_1k": null,
+          "paragraph_count": {
+            "p25": 1,
+            "p50": 1,
+            "p75": 2
+          },
+          "avg_para_words": {
+            "p25": 6.5,
+            "p50": 15.8,
+            "p75": 23
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "link_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0.11
+          },
+          "n_formats": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1
+          }
+        },
+        "formats": {
+          "numbers": 0.364,
+          "definition": 0.061,
+          "howto": 0,
+          "comparison": 0,
+          "qa_format": 0
+        }
+      },
+      "rest": {
+        "n": 433,
+        "metrics": {
+          "word_count": {
+            "p25": 17,
+            "p50": 32,
+            "p75": 54
+          },
+          "headings_per_1k": null,
+          "paragraph_count": {
+            "p25": 1,
+            "p50": 1,
+            "p75": 2
+          },
+          "avg_para_words": {
+            "p25": 7,
+            "p50": 18,
+            "p75": 35
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "link_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0.14
+          },
+          "n_formats": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1
+          }
+        },
+        "formats": {
+          "numbers": 0.273,
+          "definition": 0.044,
+          "howto": 0.025,
+          "comparison": 0.007,
+          "qa_format": 0.012
+        }
+      }
+    },
+    {
+      "length_band": "<100",
+      "industry": "news",
+      "n_top": 32,
+      "n_rest": 690,
+      "top": {
+        "n": 32,
+        "metrics": {
+          "word_count": {
+            "p25": 8,
+            "p50": 17,
+            "p75": 29
+          },
+          "headings_per_1k": null,
+          "paragraph_count": {
+            "p25": 1,
+            "p50": 1,
+            "p75": 1
+          },
+          "avg_para_words": {
+            "p25": 7.88,
+            "p50": 8,
+            "p75": 18
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "link_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "title_question_match": {
+            "p25": 0.1,
+            "p50": 0.13,
+            "p75": 0.14
+          },
+          "n_formats": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0.25
+          }
+        },
+        "formats": {
+          "numbers": 0.25,
+          "definition": 0,
+          "howto": 0,
+          "comparison": 0,
+          "qa_format": 0
+        }
+      },
+      "rest": {
+        "n": 690,
+        "metrics": {
+          "word_count": {
+            "p25": 13,
+            "p50": 28,
+            "p75": 37
+          },
+          "headings_per_1k": null,
+          "paragraph_count": {
+            "p25": 1,
+            "p50": 1,
+            "p75": 2
+          },
+          "avg_para_words": {
+            "p25": 8,
+            "p50": 14,
+            "p75": 28
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "link_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "title_question_match": {
+            "p25": 0.08,
+            "p50": 0.13,
+            "p75": 0.17
+          },
+          "n_formats": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1
+          }
+        },
+        "formats": {
+          "numbers": 0.181,
+          "definition": 0.025,
+          "howto": 0.006,
+          "comparison": 0,
+          "qa_format": 0.096
+        }
+      }
+    },
+    {
+      "length_band": "100-500",
+      "industry": "all",
+      "n_top": 174,
+      "n_rest": 2662,
+      "top": {
+        "n": 174,
+        "metrics": {
+          "word_count": {
+            "p25": 223.5,
+            "p50": 335,
+            "p75": 406.75
+          },
+          "headings_per_1k": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 4.73
+          },
+          "paragraph_count": {
+            "p25": 5,
+            "p50": 8.5,
+            "p75": 13
+          },
+          "avg_para_words": {
+            "p25": 23.7,
+            "p50": 35,
+            "p75": 48.45
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "link_count": {
+            "p25": 0,
+            "p50": 1,
+            "p75": 4
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0.13,
+            "p75": 0.25
+          },
+          "n_formats": {
+            "p25": 1,
+            "p50": 1,
+            "p75": 2
+          }
+        },
+        "formats": {
+          "numbers": 0.632,
+          "definition": 0.328,
+          "howto": 0.109,
+          "comparison": 0.052,
+          "qa_format": 0.057
+        }
+      },
+      "rest": {
+        "n": 2662,
+        "metrics": {
+          "word_count": {
+            "p25": 193,
+            "p50": 286,
+            "p75": 401
+          },
+          "headings_per_1k": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 6.05
+          },
+          "paragraph_count": {
+            "p25": 4,
+            "p50": 7,
+            "p75": 11
+          },
+          "avg_para_words": {
+            "p25": 25.2,
+            "p50": 36.5,
+            "p75": 56.15
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "link_count": {
+            "p25": 0,
+            "p50": 1,
+            "p75": 4
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0.13,
+            "p75": 0.22
+          },
+          "n_formats": {
+            "p25": 1,
+            "p50": 1,
+            "p75": 1
+          }
+        },
+        "formats": {
+          "numbers": 0.601,
+          "definition": 0.231,
+          "howto": 0.064,
+          "comparison": 0.092,
+          "qa_format": 0.062
+        }
+      }
+    },
+    {
+      "length_band": "100-500",
+      "industry": "local",
+      "n_top": 31,
+      "n_rest": 401,
+      "top": {
+        "n": 31,
+        "metrics": {
+          "word_count": {
+            "p25": 159.5,
+            "p50": 266,
+            "p75": 391
+          },
+          "headings_per_1k": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1.16
+          },
+          "paragraph_count": {
+            "p25": 3.5,
+            "p50": 6,
+            "p75": 13
+          },
+          "avg_para_words": {
+            "p25": 23.4,
+            "p50": 38.2,
+            "p75": 58
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "link_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 4.5
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0.13
+          },
+          "n_formats": {
+            "p25": 1,
+            "p50": 1,
+            "p75": 2
+          }
+        },
+        "formats": {
+          "numbers": 0.548,
+          "definition": 0.452,
+          "howto": 0.097,
+          "comparison": 0.032,
+          "qa_format": 0
+        }
+      },
+      "rest": {
+        "n": 401,
+        "metrics": {
+          "word_count": {
+            "p25": 168,
+            "p50": 283,
+            "p75": 393
+          },
+          "headings_per_1k": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 6.36
+          },
+          "paragraph_count": {
+            "p25": 3,
+            "p50": 8,
+            "p75": 12
+          },
+          "avg_para_words": {
+            "p25": 23.5,
+            "p50": 35.9,
+            "p75": 56.2
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "link_count": {
+            "p25": 0,
+            "p50": 1,
+            "p75": 4
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0.11,
+            "p75": 0.2
+          },
+          "n_formats": {
+            "p25": 1,
+            "p50": 1,
+            "p75": 2
+          }
+        },
+        "formats": {
+          "numbers": 0.603,
+          "definition": 0.287,
+          "howto": 0.06,
+          "comparison": 0.14,
+          "qa_format": 0.087
+        }
+      }
+    },
+    {
+      "length_band": "500-1k",
+      "industry": "all",
+      "n_top": 263,
+      "n_rest": 2789,
+      "top": {
+        "n": 263,
+        "metrics": {
+          "word_count": {
+            "p25": 616,
+            "p50": 760,
+            "p75": 896
+          },
+          "headings_per_1k": {
+            "p25": 0,
+            "p50": 5.96,
+            "p75": 9.76
+          },
+          "paragraph_count": {
+            "p25": 14,
+            "p50": 20,
+            "p75": 27
+          },
+          "avg_para_words": {
+            "p25": 24.95,
+            "p50": 32.1,
+            "p75": 41.3
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 2
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 7
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1
+          },
+          "link_count": {
+            "p25": 0,
+            "p50": 3,
+            "p75": 8
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0.14,
+            "p75": 0.25
+          },
+          "n_formats": {
+            "p25": 1,
+            "p50": 2,
+            "p75": 2
+          }
+        },
+        "formats": {
+          "numbers": 0.738,
+          "definition": 0.551,
+          "howto": 0.156,
+          "comparison": 0.198,
+          "qa_format": 0.049
+        }
+      },
+      "rest": {
+        "n": 2789,
+        "metrics": {
+          "word_count": {
+            "p25": 610,
+            "p50": 731,
+            "p75": 862
+          },
+          "headings_per_1k": {
+            "p25": 0,
+            "p50": 4.41,
+            "p75": 9.09
+          },
+          "paragraph_count": {
+            "p25": 12,
+            "p50": 18,
+            "p75": 25
+          },
+          "avg_para_words": {
+            "p25": 26.4,
+            "p50": 34.5,
+            "p75": 49
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 5
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "link_count": {
+            "p25": 1,
+            "p50": 3,
+            "p75": 8
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0.14,
+            "p75": 0.25
+          },
+          "n_formats": {
+            "p25": 1,
+            "p50": 2,
+            "p75": 2
+          }
+        },
+        "formats": {
+          "numbers": 0.765,
+          "definition": 0.555,
+          "howto": 0.196,
+          "comparison": 0.2,
+          "qa_format": 0.044
+        }
+      }
+    },
+    {
+      "length_band": "500-1k",
+      "industry": "commerce",
+      "n_top": 32,
+      "n_rest": 336,
+      "top": {
+        "n": 32,
+        "metrics": {
+          "word_count": {
+            "p25": 595.5,
+            "p50": 770.5,
+            "p75": 859.5
+          },
+          "headings_per_1k": {
+            "p25": 1.32,
+            "p50": 6.49,
+            "p75": 9.71
+          },
+          "paragraph_count": {
+            "p25": 11.75,
+            "p50": 17,
+            "p75": 23
+          },
+          "avg_para_words": {
+            "p25": 26.3,
+            "p50": 34.2,
+            "p75": 48.15
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 2
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 9.25
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0.25
+          },
+          "link_count": {
+            "p25": 2,
+            "p50": 4.5,
+            "p75": 10.25
+          },
+          "title_question_match": {
+            "p25": 0.08,
+            "p50": 0.18,
+            "p75": 0.26
+          },
+          "n_formats": {
+            "p25": 0.75,
+            "p50": 1,
+            "p75": 2
+          }
+        },
+        "formats": {
+          "numbers": 0.594,
+          "definition": 0.375,
+          "howto": 0.156,
+          "comparison": 0.25,
+          "qa_format": 0.031
+        }
+      },
+      "rest": {
+        "n": 336,
+        "metrics": {
+          "word_count": {
+            "p25": 607.75,
+            "p50": 717,
+            "p75": 859.75
+          },
+          "headings_per_1k": {
+            "p25": 0,
+            "p50": 6.31,
+            "p75": 9.24
+          },
+          "paragraph_count": {
+            "p25": 12,
+            "p50": 17,
+            "p75": 25
+          },
+          "avg_para_words": {
+            "p25": 26.1,
+            "p50": 34.5,
+            "p75": 48.18
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 5
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1
+          },
+          "link_count": {
+            "p25": 0.75,
+            "p50": 3,
+            "p75": 8
+          },
+          "title_question_match": {
+            "p25": 0.09,
+            "p50": 0.14,
+            "p75": 0.25
+          },
+          "n_formats": {
+            "p25": 1,
+            "p50": 2,
+            "p75": 2
+          }
+        },
+        "formats": {
+          "numbers": 0.729,
+          "definition": 0.521,
+          "howto": 0.182,
+          "comparison": 0.173,
+          "qa_format": 0.051
+        }
+      }
+    },
+    {
+      "length_band": "500-1k",
+      "industry": "finance",
+      "n_top": 40,
+      "n_rest": 368,
+      "top": {
+        "n": 40,
+        "metrics": {
+          "word_count": {
+            "p25": 674,
+            "p50": 767,
+            "p75": 893.5
+          },
+          "headings_per_1k": {
+            "p25": 0,
+            "p50": 3.3,
+            "p75": 7.94
+          },
+          "paragraph_count": {
+            "p25": 17.75,
+            "p50": 24.5,
+            "p75": 32.5
+          },
+          "avg_para_words": {
+            "p25": 20.25,
+            "p50": 32.7,
+            "p75": 34.85
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 2.25
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0.25
+          },
+          "link_count": {
+            "p25": 2,
+            "p50": 5,
+            "p75": 8
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0.05,
+            "p75": 0.25
+          },
+          "n_formats": {
+            "p25": 1,
+            "p50": 2,
+            "p75": 3
+          }
+        },
+        "formats": {
+          "numbers": 0.725,
+          "definition": 0.725,
+          "howto": 0.175,
+          "comparison": 0.25,
+          "qa_format": 0.075
+        }
+      },
+      "rest": {
+        "n": 368,
+        "metrics": {
+          "word_count": {
+            "p25": 600.75,
+            "p50": 702,
+            "p75": 838
+          },
+          "headings_per_1k": {
+            "p25": 0,
+            "p50": 3.01,
+            "p75": 7.71
+          },
+          "paragraph_count": {
+            "p25": 12,
+            "p50": 18,
+            "p75": 25
+          },
+          "avg_para_words": {
+            "p25": 26.88,
+            "p50": 35.65,
+            "p75": 53.2
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 3
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "link_count": {
+            "p25": 0,
+            "p50": 3,
+            "p75": 7
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0.11,
+            "p75": 0.25
+          },
+          "n_formats": {
+            "p25": 1,
+            "p50": 2,
+            "p75": 2
+          }
+        },
+        "formats": {
+          "numbers": 0.785,
+          "definition": 0.614,
+          "howto": 0.171,
+          "comparison": 0.239,
+          "qa_format": 0.049
+        }
+      }
+    },
+    {
+      "length_band": "500-1k",
+      "industry": "healthcare",
+      "n_top": 38,
+      "n_rest": 379,
+      "top": {
+        "n": 38,
+        "metrics": {
+          "word_count": {
+            "p25": 608.5,
+            "p50": 675.5,
+            "p75": 908.75
+          },
+          "headings_per_1k": {
+            "p25": 0,
+            "p50": 1.91,
+            "p75": 8.24
+          },
+          "paragraph_count": {
+            "p25": 11,
+            "p50": 16,
+            "p75": 20
+          },
+          "avg_para_words": {
+            "p25": 30.13,
+            "p50": 34.5,
+            "p75": 47.85
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 0.5,
+            "p75": 3
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 1.5,
+            "p75": 12
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "link_count": {
+            "p25": 0,
+            "p50": 1.5,
+            "p75": 8.25
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0.14,
+            "p75": 0.25
+          },
+          "n_formats": {
+            "p25": 1,
+            "p50": 1,
+            "p75": 2
+          }
+        },
+        "formats": {
+          "numbers": 0.737,
+          "definition": 0.421,
+          "howto": 0.132,
+          "comparison": 0.237,
+          "qa_format": 0.079
+        }
+      },
+      "rest": {
+        "n": 379,
+        "metrics": {
+          "word_count": {
+            "p25": 610,
+            "p50": 693,
+            "p75": 850.5
+          },
+          "headings_per_1k": {
+            "p25": 0,
+            "p50": 4.18,
+            "p75": 8.1
+          },
+          "paragraph_count": {
+            "p25": 11,
+            "p50": 16,
+            "p75": 20
+          },
+          "avg_para_words": {
+            "p25": 30.5,
+            "p50": 38,
+            "p75": 54.9
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 7
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "link_count": {
+            "p25": 1,
+            "p50": 3,
+            "p75": 8
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0.13,
+            "p75": 0.22
+          },
+          "n_formats": {
+            "p25": 1,
+            "p50": 2,
+            "p75": 2
+          }
+        },
+        "formats": {
+          "numbers": 0.828,
+          "definition": 0.504,
+          "howto": 0.129,
+          "comparison": 0.216,
+          "qa_format": 0.045
+        }
+      }
+    },
+    {
+      "length_band": "500-1k",
+      "industry": "local",
+      "n_top": 53,
+      "n_rest": 426,
+      "top": {
+        "n": 53,
+        "metrics": {
+          "word_count": {
+            "p25": 637,
+            "p50": 742,
+            "p75": 874
+          },
+          "headings_per_1k": {
+            "p25": 1.19,
+            "p50": 7.15,
+            "p75": 10.84
+          },
+          "paragraph_count": {
+            "p25": 13,
+            "p50": 18,
+            "p75": 24
+          },
+          "avg_para_words": {
+            "p25": 26.9,
+            "p50": 35.4,
+            "p75": 45.2
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 3
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 10
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1
+          },
+          "link_count": {
+            "p25": 0,
+            "p50": 1,
+            "p75": 6
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0.13,
+            "p75": 0.29
+          },
+          "n_formats": {
+            "p25": 1,
+            "p50": 1,
+            "p75": 2
+          }
+        },
+        "formats": {
+          "numbers": 0.679,
+          "definition": 0.528,
+          "howto": 0.075,
+          "comparison": 0.132,
+          "qa_format": 0.019
+        }
+      },
+      "rest": {
+        "n": 426,
+        "metrics": {
+          "word_count": {
+            "p25": 609,
+            "p50": 731.5,
+            "p75": 835
+          },
+          "headings_per_1k": {
+            "p25": 0,
+            "p50": 5.39,
+            "p75": 9.32
+          },
+          "paragraph_count": {
+            "p25": 12,
+            "p50": 16,
+            "p75": 24
+          },
+          "avg_para_words": {
+            "p25": 26.4,
+            "p50": 36.65,
+            "p75": 50.8
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 2
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 8
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1
+          },
+          "link_count": {
+            "p25": 1,
+            "p50": 3,
+            "p75": 8
+          },
+          "title_question_match": {
+            "p25": 0.09,
+            "p50": 0.14,
+            "p75": 0.25
+          },
+          "n_formats": {
+            "p25": 1,
+            "p50": 2,
+            "p75": 2
+          }
+        },
+        "formats": {
+          "numbers": 0.709,
+          "definition": 0.589,
+          "howto": 0.185,
+          "comparison": 0.244,
+          "qa_format": 0.054
+        }
+      }
+    },
+    {
+      "length_band": "1k-2k",
+      "industry": "all",
+      "n_top": 372,
+      "n_rest": 2928,
+      "top": {
+        "n": 372,
+        "metrics": {
+          "word_count": {
+            "p25": 1186.75,
+            "p50": 1439,
+            "p75": 1722
+          },
+          "headings_per_1k": {
+            "p25": 2.99,
+            "p50": 6.12,
+            "p75": 10.01
+          },
+          "paragraph_count": {
+            "p25": 24,
+            "p50": 33,
+            "p75": 46
+          },
+          "avg_para_words": {
+            "p25": 26,
+            "p50": 37,
+            "p75": 46.8
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 1,
+            "p75": 5
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 4,
+            "p75": 18
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 2
+          },
+          "link_count": {
+            "p25": 3,
+            "p50": 10,
+            "p75": 20
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0.14,
+            "p75": 0.29
+          },
+          "n_formats": {
+            "p25": 2,
+            "p50": 2,
+            "p75": 3
+          }
+        },
+        "formats": {
+          "numbers": 0.828,
+          "definition": 0.75,
+          "howto": 0.39,
+          "comparison": 0.339,
+          "qa_format": 0.054
+        }
+      },
+      "rest": {
+        "n": 2928,
+        "metrics": {
+          "word_count": {
+            "p25": 1169,
+            "p50": 1371,
+            "p75": 1656
+          },
+          "headings_per_1k": {
+            "p25": 2.75,
+            "p50": 5.77,
+            "p75": 9.71
+          },
+          "paragraph_count": {
+            "p25": 23,
+            "p50": 32,
+            "p75": 45
+          },
+          "avg_para_words": {
+            "p25": 26.3,
+            "p50": 36.1,
+            "p75": 48.6
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 1,
+            "p75": 4
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 4,
+            "p75": 16
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 2
+          },
+          "link_count": {
+            "p25": 3,
+            "p50": 9,
+            "p75": 19
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0.14,
+            "p75": 0.25
+          },
+          "n_formats": {
+            "p25": 2,
+            "p50": 2,
+            "p75": 3
+          }
+        },
+        "formats": {
+          "numbers": 0.85,
+          "definition": 0.784,
+          "howto": 0.35,
+          "comparison": 0.32,
+          "qa_format": 0.041
+        }
+      }
+    },
+    {
+      "length_band": "1k-2k",
+      "industry": "commerce",
+      "n_top": 64,
+      "n_rest": 459,
+      "top": {
+        "n": 64,
+        "metrics": {
+          "word_count": {
+            "p25": 1204.25,
+            "p50": 1442,
+            "p75": 1684
+          },
+          "headings_per_1k": {
+            "p25": 4.32,
+            "p50": 6.81,
+            "p75": 9.71
+          },
+          "paragraph_count": {
+            "p25": 23,
+            "p50": 29,
+            "p75": 39.75
+          },
+          "avg_para_words": {
+            "p25": 32.6,
+            "p50": 42.8,
+            "p75": 49.43
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 3
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 14.25
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 2
+          },
+          "link_count": {
+            "p25": 1,
+            "p50": 8.5,
+            "p75": 20
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0.14,
+            "p75": 0.25
+          },
+          "n_formats": {
+            "p25": 2,
+            "p50": 3,
+            "p75": 3
+          }
+        },
+        "formats": {
+          "numbers": 0.844,
+          "definition": 0.938,
+          "howto": 0.313,
+          "comparison": 0.422,
+          "qa_format": 0.078
+        }
+      },
+      "rest": {
+        "n": 459,
+        "metrics": {
+          "word_count": {
+            "p25": 1181.5,
+            "p50": 1342,
+            "p75": 1655
+          },
+          "headings_per_1k": {
+            "p25": 3.06,
+            "p50": 5.75,
+            "p75": 10.36
+          },
+          "paragraph_count": {
+            "p25": 23,
+            "p50": 31,
+            "p75": 45
+          },
+          "avg_para_words": {
+            "p25": 26.3,
+            "p50": 37.4,
+            "p75": 49.55
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 1,
+            "p75": 5
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 3,
+            "p75": 28
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 2
+          },
+          "link_count": {
+            "p25": 2.5,
+            "p50": 6,
+            "p75": 17
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0.13,
+            "p75": 0.25
+          },
+          "n_formats": {
+            "p25": 2,
+            "p50": 2,
+            "p75": 3
+          }
+        },
+        "formats": {
+          "numbers": 0.837,
+          "definition": 0.856,
+          "howto": 0.292,
+          "comparison": 0.327,
+          "qa_format": 0.011
+        }
+      }
+    },
+    {
+      "length_band": "1k-2k",
+      "industry": "finance",
+      "n_top": 50,
+      "n_rest": 290,
+      "top": {
+        "n": 50,
+        "metrics": {
+          "word_count": {
+            "p25": 1250.25,
+            "p50": 1439,
+            "p75": 1696
+          },
+          "headings_per_1k": {
+            "p25": 2.02,
+            "p50": 4.95,
+            "p75": 10.31
+          },
+          "paragraph_count": {
+            "p25": 18.5,
+            "p50": 34,
+            "p75": 41
+          },
+          "avg_para_words": {
+            "p25": 31.42,
+            "p50": 41.6,
+            "p75": 49.97
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 1,
+            "p75": 4.75
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 2.5,
+            "p75": 12.75
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "link_count": {
+            "p25": 2.25,
+            "p50": 8,
+            "p75": 21.75
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0.11,
+            "p75": 0.24
+          },
+          "n_formats": {
+            "p25": 2,
+            "p50": 3,
+            "p75": 3
+          }
+        },
+        "formats": {
+          "numbers": 1,
+          "definition": 0.74,
+          "howto": 0.44,
+          "comparison": 0.36,
+          "qa_format": 0.04
+        }
+      },
+      "rest": {
+        "n": 290,
+        "metrics": {
+          "word_count": {
+            "p25": 1175,
+            "p50": 1387,
+            "p75": 1616.75
+          },
+          "headings_per_1k": {
+            "p25": 2.3,
+            "p50": 4.99,
+            "p75": 9.52
+          },
+          "paragraph_count": {
+            "p25": 20,
+            "p50": 28,
+            "p75": 41
+          },
+          "avg_para_words": {
+            "p25": 29.13,
+            "p50": 41.45,
+            "p75": 61.3
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 1,
+            "p75": 4
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 4,
+            "p75": 15
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1
+          },
+          "link_count": {
+            "p25": 2,
+            "p50": 6,
+            "p75": 13
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0.14,
+            "p75": 0.29
+          },
+          "n_formats": {
+            "p25": 2,
+            "p50": 2,
+            "p75": 3
+          }
+        },
+        "formats": {
+          "numbers": 0.876,
+          "definition": 0.817,
+          "howto": 0.276,
+          "comparison": 0.462,
+          "qa_format": 0.028
+        }
+      }
+    },
+    {
+      "length_band": "1k-2k",
+      "industry": "healthcare",
+      "n_top": 45,
+      "n_rest": 425,
+      "top": {
+        "n": 45,
+        "metrics": {
+          "word_count": {
+            "p25": 1193,
+            "p50": 1401,
+            "p75": 1746
+          },
+          "headings_per_1k": {
+            "p25": 3.31,
+            "p50": 6.64,
+            "p75": 10.06
+          },
+          "paragraph_count": {
+            "p25": 22,
+            "p50": 31,
+            "p75": 38
+          },
+          "avg_para_words": {
+            "p25": 34.6,
+            "p50": 41.5,
+            "p75": 48.4
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 1,
+            "p75": 5
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 6,
+            "p75": 13
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1
+          },
+          "link_count": {
+            "p25": 4,
+            "p50": 9,
+            "p75": 19
+          },
+          "title_question_match": {
+            "p25": 0.11,
+            "p50": 0.13,
+            "p75": 0.22
+          },
+          "n_formats": {
+            "p25": 1,
+            "p50": 2,
+            "p75": 3
+          }
+        },
+        "formats": {
+          "numbers": 0.667,
+          "definition": 0.578,
+          "howto": 0.4,
+          "comparison": 0.422,
+          "qa_format": 0.022
+        }
+      },
+      "rest": {
+        "n": 425,
+        "metrics": {
+          "word_count": {
+            "p25": 1146,
+            "p50": 1300,
+            "p75": 1603
+          },
+          "headings_per_1k": {
+            "p25": 2.86,
+            "p50": 5.46,
+            "p75": 9.74
+          },
+          "paragraph_count": {
+            "p25": 21,
+            "p50": 29,
+            "p75": 38
+          },
+          "avg_para_words": {
+            "p25": 31.9,
+            "p50": 40,
+            "p75": 53.5
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 1,
+            "p75": 3
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 4,
+            "p75": 13
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1
+          },
+          "link_count": {
+            "p25": 4,
+            "p50": 10,
+            "p75": 20
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0.13,
+            "p75": 0.25
+          },
+          "n_formats": {
+            "p25": 2,
+            "p50": 2,
+            "p75": 3
+          }
+        },
+        "formats": {
+          "numbers": 0.878,
+          "definition": 0.701,
+          "howto": 0.285,
+          "comparison": 0.249,
+          "qa_format": 0.016
+        }
+      }
+    },
+    {
+      "length_band": "1k-2k",
+      "industry": "local",
+      "n_top": 34,
+      "n_rest": 390,
+      "top": {
+        "n": 34,
+        "metrics": {
+          "word_count": {
+            "p25": 1237.25,
+            "p50": 1444.5,
+            "p75": 1674.25
+          },
+          "headings_per_1k": {
+            "p25": 4.99,
+            "p50": 8.34,
+            "p75": 11.52
+          },
+          "paragraph_count": {
+            "p25": 20.25,
+            "p50": 27,
+            "p75": 38.5
+          },
+          "avg_para_words": {
+            "p25": 27.18,
+            "p50": 38.8,
+            "p75": 48.3
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 1,
+            "p75": 4
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 5.5,
+            "p75": 16.75
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1.75
+          },
+          "link_count": {
+            "p25": 3,
+            "p50": 6.5,
+            "p75": 12.75
+          },
+          "title_question_match": {
+            "p25": 0.08,
+            "p50": 0.13,
+            "p75": 0.28
+          },
+          "n_formats": {
+            "p25": 2,
+            "p50": 2,
+            "p75": 3
+          }
+        },
+        "formats": {
+          "numbers": 0.706,
+          "definition": 0.912,
+          "howto": 0.382,
+          "comparison": 0.353,
+          "qa_format": 0.088
+        }
+      },
+      "rest": {
+        "n": 390,
+        "metrics": {
+          "word_count": {
+            "p25": 1154.5,
+            "p50": 1365.5,
+            "p75": 1561
+          },
+          "headings_per_1k": {
+            "p25": 3.53,
+            "p50": 6.82,
+            "p75": 10.63
+          },
+          "paragraph_count": {
+            "p25": 23,
+            "p50": 31,
+            "p75": 42
+          },
+          "avg_para_words": {
+            "p25": 26.6,
+            "p50": 36.2,
+            "p75": 47.1
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 1,
+            "p75": 4
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 6,
+            "p75": 18
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 2
+          },
+          "link_count": {
+            "p25": 3,
+            "p50": 9,
+            "p75": 16
+          },
+          "title_question_match": {
+            "p25": 0.1,
+            "p50": 0.14,
+            "p75": 0.22
+          },
+          "n_formats": {
+            "p25": 2,
+            "p50": 2,
+            "p75": 3
+          }
+        },
+        "formats": {
+          "numbers": 0.795,
+          "definition": 0.785,
+          "howto": 0.423,
+          "comparison": 0.295,
+          "qa_format": 0.072
+        }
+      }
+    },
+    {
+      "length_band": "1k-2k",
+      "industry": "news",
+      "n_top": 52,
+      "n_rest": 278,
+      "top": {
+        "n": 52,
+        "metrics": {
+          "word_count": {
+            "p25": 1107.75,
+            "p50": 1378,
+            "p75": 1629
+          },
+          "headings_per_1k": {
+            "p25": 0.86,
+            "p50": 4.01,
+            "p75": 6.53
+          },
+          "paragraph_count": {
+            "p25": 26.75,
+            "p50": 37,
+            "p75": 58.25
+          },
+          "avg_para_words": {
+            "p25": 26,
+            "p50": 34.2,
+            "p75": 48
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 3
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 12.25
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 2
+          },
+          "link_count": {
+            "p25": 3,
+            "p50": 15.5,
+            "p75": 30.5
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0.21,
+            "p75": 0.36
+          },
+          "n_formats": {
+            "p25": 1,
+            "p50": 2,
+            "p75": 3
+          }
+        },
+        "formats": {
+          "numbers": 0.712,
+          "definition": 0.558,
+          "howto": 0.442,
+          "comparison": 0.327,
+          "qa_format": 0.058
+        }
+      },
+      "rest": {
+        "n": 278,
+        "metrics": {
+          "word_count": {
+            "p25": 1173,
+            "p50": 1376,
+            "p75": 1680
+          },
+          "headings_per_1k": {
+            "p25": 0.87,
+            "p50": 3.24,
+            "p75": 6.33
+          },
+          "paragraph_count": {
+            "p25": 25,
+            "p50": 33,
+            "p75": 49
+          },
+          "avg_para_words": {
+            "p25": 26.3,
+            "p50": 34.8,
+            "p75": 49.5
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 2
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 10
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 2
+          },
+          "link_count": {
+            "p25": 1,
+            "p50": 8,
+            "p75": 20
+          },
+          "title_question_match": {
+            "p25": 0.09,
+            "p50": 0.13,
+            "p75": 0.25
+          },
+          "n_formats": {
+            "p25": 1,
+            "p50": 2,
+            "p75": 3
+          }
+        },
+        "formats": {
+          "numbers": 0.842,
+          "definition": 0.705,
+          "howto": 0.403,
+          "comparison": 0.18,
+          "qa_format": 0.09
+        }
+      }
+    },
+    {
+      "length_band": "1k-2k",
+      "industry": "technology",
+      "n_top": 39,
+      "n_rest": 371,
+      "top": {
+        "n": 39,
+        "metrics": {
+          "word_count": {
+            "p25": 1178,
+            "p50": 1623,
+            "p75": 1809.5
+          },
+          "headings_per_1k": {
+            "p25": 4.99,
+            "p50": 6.97,
+            "p75": 11.04
+          },
+          "paragraph_count": {
+            "p25": 27,
+            "p50": 39,
+            "p75": 53
+          },
+          "avg_para_words": {
+            "p25": 26.35,
+            "p50": 31.7,
+            "p75": 38.95
+          },
+          "list_count": {
+            "p25": 1,
+            "p50": 3,
+            "p75": 6.5
+          },
+          "list_item_count": {
+            "p25": 4,
+            "p50": 12,
+            "p75": 22.5
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1.5
+          },
+          "link_count": {
+            "p25": 7.5,
+            "p50": 12,
+            "p75": 20.5
+          },
+          "title_question_match": {
+            "p25": 0.19,
+            "p50": 0.25,
+            "p75": 0.33
+          },
+          "n_formats": {
+            "p25": 2,
+            "p50": 3,
+            "p75": 3
+          }
+        },
+        "formats": {
+          "numbers": 0.872,
+          "definition": 0.897,
+          "howto": 0.385,
+          "comparison": 0.538,
+          "qa_format": 0.103
+        }
+      },
+      "rest": {
+        "n": 371,
+        "metrics": {
+          "word_count": {
+            "p25": 1182,
+            "p50": 1428,
+            "p75": 1726.5
+          },
+          "headings_per_1k": {
+            "p25": 3.24,
+            "p50": 6.11,
+            "p75": 9.91
+          },
+          "paragraph_count": {
+            "p25": 26,
+            "p50": 37,
+            "p75": 53
+          },
+          "avg_para_words": {
+            "p25": 22.6,
+            "p50": 34.4,
+            "p75": 44.9
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 2,
+            "p75": 5
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 5,
+            "p75": 20
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 2
+          },
+          "link_count": {
+            "p25": 4,
+            "p50": 10,
+            "p75": 20
+          },
+          "title_question_match": {
+            "p25": 0.13,
+            "p50": 0.22,
+            "p75": 0.33
+          },
+          "n_formats": {
+            "p25": 2,
+            "p50": 3,
+            "p75": 3
+          }
+        },
+        "formats": {
+          "numbers": 0.822,
+          "definition": 0.838,
+          "howto": 0.418,
+          "comparison": 0.426,
+          "qa_format": 0.032
+        }
+      }
+    },
+    {
+      "length_band": "2k-5k",
+      "industry": "all",
+      "n_top": 346,
+      "n_rest": 2096,
+      "top": {
+        "n": 346,
+        "metrics": {
+          "word_count": {
+            "p25": 2405,
+            "p50": 2722,
+            "p75": 3624
+          },
+          "headings_per_1k": {
+            "p25": 3.69,
+            "p50": 6.67,
+            "p75": 9.31
+          },
+          "paragraph_count": {
+            "p25": 46,
+            "p50": 63,
+            "p75": 88.75
+          },
+          "avg_para_words": {
+            "p25": 26.83,
+            "p50": 35.3,
+            "p75": 47.5
+          },
+          "list_count": {
+            "p25": 1,
+            "p50": 3,
+            "p75": 11
+          },
+          "list_item_count": {
+            "p25": 2,
+            "p50": 17,
+            "p75": 40.75
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 1,
+            "p75": 7
+          },
+          "link_count": {
+            "p25": 11,
+            "p50": 20,
+            "p75": 39
+          },
+          "title_question_match": {
+            "p25": 0.01,
+            "p50": 0.17,
+            "p75": 0.29
+          },
+          "n_formats": {
+            "p25": 2,
+            "p50": 3,
+            "p75": 4
+          }
+        },
+        "formats": {
+          "numbers": 0.916,
+          "definition": 0.928,
+          "howto": 0.465,
+          "comparison": 0.517,
+          "qa_format": 0.052
+        }
+      },
+      "rest": {
+        "n": 2096,
+        "metrics": {
+          "word_count": {
+            "p25": 2329.5,
+            "p50": 2789.5,
+            "p75": 3598
+          },
+          "headings_per_1k": {
+            "p25": 2.59,
+            "p50": 5.64,
+            "p75": 8.81
+          },
+          "paragraph_count": {
+            "p25": 42,
+            "p50": 58,
+            "p75": 86
+          },
+          "avg_para_words": {
+            "p25": 27.9,
+            "p50": 37.2,
+            "p75": 54.1
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 2,
+            "p75": 9
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 15,
+            "p75": 40
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 1,
+            "p75": 4.25
+          },
+          "link_count": {
+            "p25": 8,
+            "p50": 20,
+            "p75": 43
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0.14,
+            "p75": 0.25
+          },
+          "n_formats": {
+            "p25": 2,
+            "p50": 3,
+            "p75": 4
+          }
+        },
+        "formats": {
+          "numbers": 0.944,
+          "definition": 0.912,
+          "howto": 0.542,
+          "comparison": 0.501,
+          "qa_format": 0.052
+        }
+      }
+    },
+    {
+      "length_band": "2k-5k",
+      "industry": "commerce",
+      "n_top": 52,
+      "n_rest": 341,
+      "top": {
+        "n": 52,
+        "metrics": {
+          "word_count": {
+            "p25": 2301.25,
+            "p50": 2775,
+            "p75": 3863.25
+          },
+          "headings_per_1k": {
+            "p25": 3.3,
+            "p50": 6.44,
+            "p75": 9.8
+          },
+          "paragraph_count": {
+            "p25": 45.75,
+            "p50": 58,
+            "p75": 86.5
+          },
+          "avg_para_words": {
+            "p25": 28.8,
+            "p50": 40.1,
+            "p75": 53.1
+          },
+          "list_count": {
+            "p25": 1,
+            "p50": 4.5,
+            "p75": 14
+          },
+          "list_item_count": {
+            "p25": 5,
+            "p50": 38.5,
+            "p75": 64
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 1,
+            "p75": 4.25
+          },
+          "link_count": {
+            "p25": 2,
+            "p50": 14,
+            "p75": 72.75
+          },
+          "title_question_match": {
+            "p25": 0.1,
+            "p50": 0.22,
+            "p75": 0.29
+          },
+          "n_formats": {
+            "p25": 2,
+            "p50": 2,
+            "p75": 3
+          }
+        },
+        "formats": {
+          "numbers": 0.885,
+          "definition": 0.923,
+          "howto": 0.385,
+          "comparison": 0.404,
+          "qa_format": 0.038
+        }
+      },
+      "rest": {
+        "n": 341,
+        "metrics": {
+          "word_count": {
+            "p25": 2418,
+            "p50": 2964,
+            "p75": 3699
+          },
+          "headings_per_1k": {
+            "p25": 3.03,
+            "p50": 6.06,
+            "p75": 9.89
+          },
+          "paragraph_count": {
+            "p25": 49,
+            "p50": 62,
+            "p75": 92
+          },
+          "avg_para_words": {
+            "p25": 24.9,
+            "p50": 33.5,
+            "p75": 51.3
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 3,
+            "p75": 13
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 26,
+            "p75": 55
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 2,
+            "p75": 8
+          },
+          "link_count": {
+            "p25": 7,
+            "p50": 18,
+            "p75": 44
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0.17,
+            "p75": 0.25
+          },
+          "n_formats": {
+            "p25": 2,
+            "p50": 3,
+            "p75": 3
+          }
+        },
+        "formats": {
+          "numbers": 0.968,
+          "definition": 0.918,
+          "howto": 0.463,
+          "comparison": 0.396,
+          "qa_format": 0.038
+        }
+      }
+    },
+    {
+      "length_band": "2k-5k",
+      "industry": "finance",
+      "n_top": 30,
+      "n_rest": 147,
+      "top": {
+        "n": 30,
+        "metrics": {
+          "word_count": {
+            "p25": 2341.5,
+            "p50": 2464.5,
+            "p75": 3457.5
+          },
+          "headings_per_1k": {
+            "p25": 4.23,
+            "p50": 7.4,
+            "p75": 8.75
+          },
+          "paragraph_count": {
+            "p25": 34,
+            "p50": 50.5,
+            "p75": 80.25
+          },
+          "avg_para_words": {
+            "p25": 32.6,
+            "p50": 34.3,
+            "p75": 49.23
+          },
+          "list_count": {
+            "p25": 1,
+            "p50": 4,
+            "p75": 10.25
+          },
+          "list_item_count": {
+            "p25": 3,
+            "p50": 12,
+            "p75": 35.75
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0.5,
+            "p75": 3
+          },
+          "link_count": {
+            "p25": 6.25,
+            "p50": 15,
+            "p75": 21.75
+          },
+          "title_question_match": {
+            "p25": 0.03,
+            "p50": 0.13,
+            "p75": 0.32
+          },
+          "n_formats": {
+            "p25": 2,
+            "p50": 2,
+            "p75": 3
+          }
+        },
+        "formats": {
+          "numbers": 0.7,
+          "definition": 0.9,
+          "howto": 0.3,
+          "comparison": 0.6,
+          "qa_format": 0.1
+        }
+      },
+      "rest": {
+        "n": 147,
+        "metrics": {
+          "word_count": {
+            "p25": 2323,
+            "p50": 2638,
+            "p75": 3407
+          },
+          "headings_per_1k": {
+            "p25": 1.5,
+            "p50": 3.35,
+            "p75": 6.83
+          },
+          "paragraph_count": {
+            "p25": 36,
+            "p50": 51,
+            "p75": 73
+          },
+          "avg_para_words": {
+            "p25": 32.3,
+            "p50": 39.1,
+            "p75": 63.9
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 1,
+            "p75": 5
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 6,
+            "p75": 31
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1.5
+          },
+          "link_count": {
+            "p25": 4,
+            "p50": 15,
+            "p75": 36.5
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0.13,
+            "p75": 0.25
+          },
+          "n_formats": {
+            "p25": 2,
+            "p50": 3,
+            "p75": 4
+          }
+        },
+        "formats": {
+          "numbers": 0.925,
+          "definition": 0.884,
+          "howto": 0.442,
+          "comparison": 0.592,
+          "qa_format": 0.054
+        }
+      }
+    },
+    {
+      "length_band": "2k-5k",
+      "industry": "healthcare",
+      "n_top": 50,
+      "n_rest": 320,
+      "top": {
+        "n": 50,
+        "metrics": {
+          "word_count": {
+            "p25": 2539,
+            "p50": 2693.5,
+            "p75": 3624.25
+          },
+          "headings_per_1k": {
+            "p25": 1.91,
+            "p50": 4.64,
+            "p75": 6.13
+          },
+          "paragraph_count": {
+            "p25": 45.25,
+            "p50": 60,
+            "p75": 64
+          },
+          "avg_para_words": {
+            "p25": 35.3,
+            "p50": 47,
+            "p75": 61.45
+          },
+          "list_count": {
+            "p25": 2,
+            "p50": 3,
+            "p75": 5.75
+          },
+          "list_item_count": {
+            "p25": 10,
+            "p50": 11.5,
+            "p75": 36.25
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 1,
+            "p75": 10
+          },
+          "link_count": {
+            "p25": 16,
+            "p50": 37,
+            "p75": 76
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0.11,
+            "p75": 0.18
+          },
+          "n_formats": {
+            "p25": 2,
+            "p50": 3,
+            "p75": 3
+          }
+        },
+        "formats": {
+          "numbers": 0.96,
+          "definition": 0.98,
+          "howto": 0.38,
+          "comparison": 0.5,
+          "qa_format": 0.04
+        }
+      },
+      "rest": {
+        "n": 320,
+        "metrics": {
+          "word_count": {
+            "p25": 2482.5,
+            "p50": 2983,
+            "p75": 3853
+          },
+          "headings_per_1k": {
+            "p25": 2.3,
+            "p50": 4.28,
+            "p75": 7.01
+          },
+          "paragraph_count": {
+            "p25": 33,
+            "p50": 49,
+            "p75": 67
+          },
+          "avg_para_words": {
+            "p25": 35.3,
+            "p50": 52.35,
+            "p75": 72.2
+          },
+          "list_count": {
+            "p25": 1,
+            "p50": 2,
+            "p75": 5
+          },
+          "list_item_count": {
+            "p25": 3,
+            "p50": 14,
+            "p75": 37
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 1,
+            "p75": 3
+          },
+          "link_count": {
+            "p25": 14,
+            "p50": 26.5,
+            "p75": 81
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0.13,
+            "p75": 0.25
+          },
+          "n_formats": {
+            "p25": 2,
+            "p50": 3,
+            "p75": 3
+          }
+        },
+        "formats": {
+          "numbers": 0.944,
+          "definition": 0.894,
+          "howto": 0.416,
+          "comparison": 0.513,
+          "qa_format": 0.05
+        }
+      }
+    },
+    {
+      "length_band": "2k-5k",
+      "industry": "news",
+      "n_top": 32,
+      "n_rest": 168,
+      "top": {
+        "n": 32,
+        "metrics": {
+          "word_count": {
+            "p25": 2314,
+            "p50": 2700,
+            "p75": 3066.25
+          },
+          "headings_per_1k": {
+            "p25": 2.93,
+            "p50": 6.2,
+            "p75": 7.9
+          },
+          "paragraph_count": {
+            "p25": 45.75,
+            "p50": 55,
+            "p75": 77.75
+          },
+          "avg_para_words": {
+            "p25": 25.13,
+            "p50": 35.75,
+            "p75": 42.4
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 2,
+            "p75": 8
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 5.5,
+            "p75": 35.25
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 1,
+            "p75": 3
+          },
+          "link_count": {
+            "p25": 6,
+            "p50": 21,
+            "p75": 35
+          },
+          "title_question_match": {
+            "p25": 0.11,
+            "p50": 0.18,
+            "p75": 0.33
+          },
+          "n_formats": {
+            "p25": 2,
+            "p50": 3,
+            "p75": 3
+          }
+        },
+        "formats": {
+          "numbers": 0.938,
+          "definition": 0.938,
+          "howto": 0.406,
+          "comparison": 0.5,
+          "qa_format": 0.063
+        }
+      },
+      "rest": {
+        "n": 168,
+        "metrics": {
+          "word_count": {
+            "p25": 2278,
+            "p50": 2640.5,
+            "p75": 3050.25
+          },
+          "headings_per_1k": {
+            "p25": 1.64,
+            "p50": 3.42,
+            "p75": 7.02
+          },
+          "paragraph_count": {
+            "p25": 39,
+            "p50": 51,
+            "p75": 71.25
+          },
+          "avg_para_words": {
+            "p25": 29.83,
+            "p50": 38.2,
+            "p75": 57.9
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 2,
+            "p75": 6
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 10,
+            "p75": 28
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 0
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 1,
+            "p75": 3
+          },
+          "link_count": {
+            "p25": 4,
+            "p50": 12.5,
+            "p75": 35
+          },
+          "title_question_match": {
+            "p25": 0.11,
+            "p50": 0.17,
+            "p75": 0.28
+          },
+          "n_formats": {
+            "p25": 2,
+            "p50": 3,
+            "p75": 4
+          }
+        },
+        "formats": {
+          "numbers": 0.935,
+          "definition": 0.887,
+          "howto": 0.667,
+          "comparison": 0.482,
+          "qa_format": 0.03
+        }
+      }
+    },
+    {
+      "length_band": "2k-5k",
+      "industry": "technology",
+      "n_top": 51,
+      "n_rest": 389,
+      "top": {
+        "n": 51,
+        "metrics": {
+          "word_count": {
+            "p25": 2446.5,
+            "p50": 2625,
+            "p75": 3288
+          },
+          "headings_per_1k": {
+            "p25": 6.71,
+            "p50": 8.62,
+            "p75": 11.43
+          },
+          "paragraph_count": {
+            "p25": 48.5,
+            "p50": 67,
+            "p75": 99
+          },
+          "avg_para_words": {
+            "p25": 23.7,
+            "p50": 29.8,
+            "p75": 37.45
+          },
+          "list_count": {
+            "p25": 2,
+            "p50": 8,
+            "p75": 12
+          },
+          "list_item_count": {
+            "p25": 11,
+            "p50": 30,
+            "p75": 37.5
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 5
+          },
+          "link_count": {
+            "p25": 11,
+            "p50": 16,
+            "p75": 26
+          },
+          "title_question_match": {
+            "p25": 0.14,
+            "p50": 0.25,
+            "p75": 0.33
+          },
+          "n_formats": {
+            "p25": 2.5,
+            "p50": 3,
+            "p75": 4
+          }
+        },
+        "formats": {
+          "numbers": 0.902,
+          "definition": 0.882,
+          "howto": 0.627,
+          "comparison": 0.647,
+          "qa_format": 0.078
+        }
+      },
+      "rest": {
+        "n": 389,
+        "metrics": {
+          "word_count": {
+            "p25": 2268,
+            "p50": 2625,
+            "p75": 3251
+          },
+          "headings_per_1k": {
+            "p25": 3.31,
+            "p50": 6.77,
+            "p75": 10.05
+          },
+          "paragraph_count": {
+            "p25": 47,
+            "p50": 61,
+            "p75": 83
+          },
+          "avg_para_words": {
+            "p25": 25.4,
+            "p50": 34.2,
+            "p75": 46.7
+          },
+          "list_count": {
+            "p25": 1,
+            "p50": 4,
+            "p75": 12
+          },
+          "list_item_count": {
+            "p25": 2,
+            "p50": 18,
+            "p75": 43
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 3
+          },
+          "link_count": {
+            "p25": 11,
+            "p50": 17,
+            "p75": 36
+          },
+          "title_question_match": {
+            "p25": 0.11,
+            "p50": 0.22,
+            "p75": 0.29
+          },
+          "n_formats": {
+            "p25": 3,
+            "p50": 3,
+            "p75": 4
+          }
+        },
+        "formats": {
+          "numbers": 0.949,
+          "definition": 0.905,
+          "howto": 0.614,
+          "comparison": 0.555,
+          "qa_format": 0.077
+        }
+      }
+    },
+    {
+      "length_band": "5k+",
+      "industry": "all",
+      "n_top": 186,
+      "n_rest": 778,
+      "top": {
+        "n": 186,
+        "metrics": {
+          "word_count": {
+            "p25": 6466.75,
+            "p50": 8719.5,
+            "p75": 14291.5
+          },
+          "headings_per_1k": {
+            "p25": 2.02,
+            "p50": 4.65,
+            "p75": 8.72
+          },
+          "paragraph_count": {
+            "p25": 113.5,
+            "p50": 178.5,
+            "p75": 376.25
+          },
+          "avg_para_words": {
+            "p25": 32.08,
+            "p50": 43.3,
+            "p75": 61.3
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 2,
+            "p75": 7
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 29.5,
+            "p75": 111.5
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 2,
+            "p75": 10
+          },
+          "link_count": {
+            "p25": 34,
+            "p50": 117,
+            "p75": 246
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0.14,
+            "p75": 0.25
+          },
+          "n_formats": {
+            "p25": 4,
+            "p50": 4,
+            "p75": 4
+          }
+        },
+        "formats": {
+          "numbers": 0.989,
+          "definition": 0.968,
+          "howto": 0.871,
+          "comparison": 0.887,
+          "qa_format": 0.048
+        }
+      },
+      "rest": {
+        "n": 778,
+        "metrics": {
+          "word_count": {
+            "p25": 5933,
+            "p50": 7591,
+            "p75": 11022
+          },
+          "headings_per_1k": {
+            "p25": 1.22,
+            "p50": 2.81,
+            "p75": 6.24
+          },
+          "paragraph_count": {
+            "p25": 75,
+            "p50": 138,
+            "p75": 210
+          },
+          "avg_para_words": {
+            "p25": 31,
+            "p50": 48.9,
+            "p75": 78.5
+          },
+          "list_count": {
+            "p25": 1,
+            "p50": 3,
+            "p75": 8
+          },
+          "list_item_count": {
+            "p25": 3,
+            "p50": 47,
+            "p75": 142.25
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 3,
+            "p75": 10
+          },
+          "link_count": {
+            "p25": 30,
+            "p50": 84,
+            "p75": 451.75
+          },
+          "title_question_match": {
+            "p25": 0,
+            "p50": 0.13,
+            "p75": 0.22
+          },
+          "n_formats": {
+            "p25": 3,
+            "p50": 4,
+            "p75": 4
+          }
+        },
+        "formats": {
+          "numbers": 0.987,
+          "definition": 0.977,
+          "howto": 0.812,
+          "comparison": 0.784,
+          "qa_format": 0.039
+        }
+      }
+    },
+    {
+      "length_band": "5k+",
+      "industry": "technology",
+      "n_top": 53,
+      "n_rest": 143,
+      "top": {
+        "n": 53,
+        "metrics": {
+          "word_count": {
+            "p25": 7510,
+            "p50": 11353,
+            "p75": 22135
+          },
+          "headings_per_1k": {
+            "p25": 3.44,
+            "p50": 9.05,
+            "p75": 10.66
+          },
+          "paragraph_count": {
+            "p25": 140,
+            "p50": 249,
+            "p75": 455
+          },
+          "avg_para_words": {
+            "p25": 38.8,
+            "p50": 43.3,
+            "p75": 43.3
+          },
+          "list_count": {
+            "p25": 0,
+            "p50": 3,
+            "p75": 7
+          },
+          "list_item_count": {
+            "p25": 0,
+            "p50": 24,
+            "p75": 62
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 4
+          },
+          "link_count": {
+            "p25": 59,
+            "p50": 246,
+            "p75": 246
+          },
+          "title_question_match": {
+            "p25": 0.1,
+            "p50": 0.17,
+            "p75": 0.25
+          },
+          "n_formats": {
+            "p25": 4,
+            "p50": 4,
+            "p75": 4
+          }
+        },
+        "formats": {
+          "numbers": 0.981,
+          "definition": 0.962,
+          "howto": 0.943,
+          "comparison": 0.943,
+          "qa_format": 0.019
+        }
+      },
+      "rest": {
+        "n": 143,
+        "metrics": {
+          "word_count": {
+            "p25": 5963.5,
+            "p50": 7591,
+            "p75": 12115
+          },
+          "headings_per_1k": {
+            "p25": 2.35,
+            "p50": 4.41,
+            "p75": 9.28
+          },
+          "paragraph_count": {
+            "p25": 105.5,
+            "p50": 142,
+            "p75": 211.5
+          },
+          "avg_para_words": {
+            "p25": 31.5,
+            "p50": 43.3,
+            "p75": 55.1
+          },
+          "list_count": {
+            "p25": 3,
+            "p50": 7,
+            "p75": 19
+          },
+          "list_item_count": {
+            "p25": 14.5,
+            "p50": 61,
+            "p75": 189
+          },
+          "table_count": {
+            "p25": 0,
+            "p50": 0,
+            "p75": 1
+          },
+          "image_count": {
+            "p25": 0,
+            "p50": 1,
+            "p75": 10
+          },
+          "link_count": {
+            "p25": 31,
+            "p50": 76,
+            "p75": 348.5
+          },
+          "title_question_match": {
+            "p25": 0.08,
+            "p50": 0.13,
+            "p75": 0.2
+          },
+          "n_formats": {
+            "p25": 4,
+            "p50": 4,
+            "p75": 4
+          }
+        },
+        "formats": {
+          "numbers": 0.979,
+          "definition": 0.993,
+          "howto": 0.839,
+          "comparison": 0.895,
+          "qa_format": 0.042
+        }
+      }
+    }
+  ],
+  "fallbacks": [
+    {
+      "length_band": "<100",
+      "industry": "commerce",
+      "n_top": 15,
+      "n_rest": 290,
+      "uses": "all"
+    },
+    {
+      "length_band": "<100",
+      "industry": "finance",
+      "n_top": 11,
+      "n_rest": 302,
+      "uses": "all"
+    },
+    {
+      "length_band": "<100",
+      "industry": "healthcare",
+      "n_top": 16,
+      "n_rest": 449,
+      "uses": "all"
+    },
+    {
+      "length_band": "<100",
+      "industry": "technology",
+      "n_top": 8,
+      "n_rest": 290,
+      "uses": "all"
+    },
+    {
+      "length_band": "100-500",
+      "industry": "commerce",
+      "n_top": 15,
+      "n_rest": 310,
+      "uses": "all"
+    },
+    {
+      "length_band": "100-500",
+      "industry": "finance",
+      "n_top": 28,
+      "n_rest": 330,
+      "uses": "all"
+    },
+    {
+      "length_band": "100-500",
+      "industry": "healthcare",
+      "n_top": 27,
+      "n_rest": 353,
+      "uses": "all"
+    },
+    {
+      "length_band": "100-500",
+      "industry": "news",
+      "n_top": 14,
+      "n_rest": 275,
+      "uses": "all"
+    },
+    {
+      "length_band": "100-500",
+      "industry": "technology",
+      "n_top": 18,
+      "n_rest": 349,
+      "uses": "all"
+    },
+    {
+      "length_band": "500-1k",
+      "industry": "news",
+      "n_top": 27,
+      "n_rest": 336,
+      "uses": "all"
+    },
+    {
+      "length_band": "500-1k",
+      "industry": "technology",
+      "n_top": 21,
+      "n_rest": 302,
+      "uses": "all"
+    },
+    {
+      "length_band": "2k-5k",
+      "industry": "local",
+      "n_top": 22,
+      "n_rest": 182,
+      "uses": "all"
+    },
+    {
+      "length_band": "5k+",
+      "industry": "commerce",
+      "n_top": 18,
+      "n_rest": 92,
+      "uses": "all"
+    },
+    {
+      "length_band": "5k+",
+      "industry": "finance",
+      "n_top": 13,
+      "n_rest": 46,
+      "uses": "all"
+    },
+    {
+      "length_band": "5k+",
+      "industry": "healthcare",
+      "n_top": 18,
+      "n_rest": 155,
+      "uses": "all"
+    },
+    {
+      "length_band": "5k+",
+      "industry": "local",
+      "n_top": 8,
+      "n_rest": 44,
+      "uses": "all"
+    },
+    {
+      "length_band": "5k+",
+      "industry": "news",
+      "n_top": 26,
+      "n_rest": 108,
+      "uses": "all"
+    }
+  ]
+}
