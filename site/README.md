@@ -7,20 +7,27 @@ The public web app: a URL-first GEO page checker and one page per finding. Next.
 ```text
 content/posts/*.mdx     the posts; every number is a <Val>/<CI>/<Pct> lookup into public/data (ADR 0020)
 app/
-  page.tsx              home: headline, composer, chips, post cards, how it works, FAQ
-  posts/                index with tag and platform filters; posts/[slug] renders the MDX
-  check/                results page (client side, calls /api/check)
+  layout.tsx            fonts (self-hosted, display swap), default metadata, header and footer
+  page.tsx              home: headline, composer, data counts and platforms from the JSON, post cards, how it works, developers and data cards, FAQ
+  posts/                index with tag and platform filters; posts/[slug] renders the MDX with Article and breadcrumb JSON-LD
+  posts/[slug]/opengraph-image.tsx   one Open Graph image per post with its first key number
+  check/                results page (client side, calls /api/check), noindex
   check/report/         printable report, data handed over through sessionStorage, "Download PDF" = print dialog
   site/                 site mode: sitemap plus followed links, checked in the browser, run saved there, overview and per-page rows
   api/check/route.ts    one page: fetch, blockers, measure, compare, checklist, return JSON
   api/site/route.ts     site discovery: sitemap or home links, robots.txt, llms.txt; 25 s cap, same SSRF rules
-  platforms/ seo/ length/ formats/ page-types/   one static page per finding
-  methodology/ about/
+  methodology/          method, the published files, Dataset JSON-LD
+  about/                author page, attribution, privacy
+  sitemap.ts robots.ts  generated from lib/routes.ts, lib/posts.ts and lib/crawlers.ts
+  not-found.tsx         the 404 page
+  opengraph-image.tsx   the site's Open Graph image
 components/
+  JsonLd.tsx            <script type="application/ld+json"> per document
   layout/Container.tsx  Container (content 68ch, wide 1280px, full), 12-column Grid, Section, PageTitle
   cards/                one card anatomy: Card, StatCard, PostCard, ActionCard, IssueCard, InfoCard, Callout, ChartCard (ADR 0019)
   PostLayout.tsx        post page: sticky table of contents, article, right rail with key numbers
-  charts/               Recharts and SVG charts
+  charts/               server-rendered SVG and HTML charts (no chart library)
+  site/SiteOverview.tsx the whole-site panel: status bar, counts, issues by pages affected, pages by length band
   results/, site/       results page, site mode
 app/design/             every token, type style and card in both themes (noindex)
 lib/
@@ -34,7 +41,8 @@ lib/
   robots.ts             robots.txt parser and matcher (RFC 9309)
   crawlers.ts           AI crawler tokens with vendor source and date checked
   checklist.ts          "Blockers: n of 7 found · Data-backed checks: n of 6 passing"
-  site.ts               site mode helpers: sitemap, links, discovery limit, worker pool (ADR 0015)
+  site.ts               site mode, server side: link extraction with linkedom, re-exports the pure helpers (ADR 0015)
+  siteUrls.ts           site mode helpers safe for the browser: sitemap parsing, URL filters, limits, worker pool
   siteRunner.ts         browser side of site mode: discovery call, then a crawl through /api/check, 3 at a time, following links
   siteStore.ts          the saved site run per host in localStorage, and the site line (counts, no score)
   effects.ts            the measured effects the checker may cite (ADR 0012)
@@ -44,12 +52,24 @@ lib/
   history.ts            check history in localStorage (ADR 0013)
   draft.ts              pasted text or HTML to a document for "Check a draft"
   benchmarks.ts         typed loaders for public/data/*.json
-  findings.ts           the five findings' copy
-public/data/            copies of data/public/*.json (refreshed by the prebuild step)
-tests/                  vitest, with HTML fixtures
+  data.ts               path accessor over every public JSON, used by the posts
+  dataFiles.ts          one line per public file, for the Dataset markup, the methodology page and the home page
+  findings.ts           platform labels and colours, the source line
+  mdx.tsx               compiles a post body with @mdx-js/mdx (ADR 0020)
+  posts.ts              reads content/posts: frontmatter (published, updated, sources), body, table of contents
+  siteMeta.ts           site identity and pageMetadata(): title, description, canonical, Open Graph, noindex
+  jsonld.ts             JSON-LD builders (WebSite, Article, BreadcrumbList, Dataset, Person) and a validator (ADR 0022)
+  lastmod.ts            real last-modified dates from git for the sitemap, or none
+  routes.ts             the static routes, shared by the sitemap, the no-JS check and the orphan test
+public/data/            copies of data/public/*.json (refreshed by the prebuild step), served at /data/<file>.json
+tests/                  vitest, with HTML fixtures; jsonld.test.ts and routes.test.ts guard the SEO foundation
 scripts/copy-data.mjs   prebuild: copies ../data/public/*.json here
+scripts/nojs-check.mjs  fetches every indexable route like a plain crawler and checks the HTML (npm run check:nojs)
 scripts/research/       the research aggregates: stats.ts (bootstrap, OLS, IRLS), aggregates.ts, build.ts (ADR 0021)
+lighthouserc.json       Lighthouse CI budgets: performance 0.9, SEO 1.0, accessibility 0.95, best practices 0.95 (npm run lhci)
 ```
+
+What the site does for search engines and AI answers, with the evidence behind each change, is in `../docs/seo-geo.md`.
 
 ## Run locally
 
@@ -81,6 +101,13 @@ npx playwright install chromium \
 
 They land in `site/screenshots/`, which is gitignored. The script prints a warning next to any page that scrolls horizontally.
 
+Two checks that need a built site running in another terminal (`npm run build && npm start`): the no-JS check reads every indexable route as a plain crawler and fails on missing text, more than one h1, no canonical, no JSON-LD, or a post without its tables; Lighthouse CI asserts the budgets in `lighthouserc.json` on four pages with mobile emulation.
+
+```bash
+npm run check:nojs \
+  && npm run lhci
+```
+
 Rebuild the benchmarks after the R analysis changes (reads `data/processed/geo_features.csv`, writes `data/public/benchmarks.json`):
 
 ```bash
@@ -105,7 +132,8 @@ pip install beautifulsoup4 lxml \
 1. Import the GitHub repo in Vercel.
 2. Set the Root Directory to `site`. Keep "Include source files outside of the Root Directory" on, so the prebuild step can read `../data/public`. If it is off, the committed copies in `public/data` are used.
 3. Framework preset: Next.js. Build command: `npm run build`. Node 22.
-4. Optional environment variable `NEXT_PUBLIC_SITE_URL` for canonical links.
+4. Set `NEXT_PUBLIC_SITE_URL` to the public origin (for example `https://geo-observatory.vercel.app`, no trailing slash). Canonical links, Open Graph URLs, the sitemap, robots.txt and the JSON-LD all use it; without it they fall back to the Vercel default.
+5. Vercel clones are shallow, so static pages go into the sitemap without a `lastmod`; posts keep their `updated` date. A full clone gets dates for every page.
 
 No database, no secrets. The checker route runs on the Node runtime with a 10 second fetch budget, so the default function timeout is enough.
 

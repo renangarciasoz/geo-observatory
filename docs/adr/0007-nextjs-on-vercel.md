@@ -16,5 +16,5 @@ Next.js App Router with TypeScript and Tailwind, deployed on Vercel. Findings pa
 
 - Zero-cost hosting for a static site plus one serverless function, with previews per branch.
 - The route's in-memory rate limit is per instance; a shared store is a backlog item if traffic grows.
-- Recharts adds client JavaScript to the four pages that use it. The format effects chart, the heatmap and the results bars are plain SVG or HTML, so they cost nothing.
+- Recharts added client JavaScript to the pages that used it; it was removed on 2026-11-28 after Lighthouse showed the chart chunk and the late paint (docs/seo-geo.md). Every chart is now plain SVG or HTML rendered on the server.
 - Switching hosts later means moving one function; the rest is static output.

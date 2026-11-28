@@ -1,0 +1,6 @@
+{
+  "http://localhost:3000/": "https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1795865243477-9286.report.html",
+  "http://localhost:3000/posts/length": "https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1795865244343-82016.report.html",
+  "http://localhost:3000/methodology": "https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1795865245039-75108.report.html",
+  "http://localhost:3000/site": "https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1795865245414-99383.report.html"
+}

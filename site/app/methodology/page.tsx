@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { JsonLdScript } from "@/components/JsonLd";
 import { Container, PageTitle } from "@/components/layout/Container";
 import { benchmarks } from "@/lib/benchmarks";
-import { DATA_URL, REPO_URL } from "@/components/SiteFooter";
+import { DATA_FILES, dataFileUrl } from "@/lib/dataFiles";
+import { breadcrumbs, dataset } from "@/lib/jsonld";
+import { DATA_LICENSE_URL, DATA_URL, pageMetadata, REPO_URL } from "@/lib/siteMeta";
 
-export const metadata: Metadata = {
-  title: "Methodology",
-  description: "Where the data comes from, how influence is measured, and how the checker measures your page.",
-};
+export const metadata: Metadata = pageMetadata({
+  title: "How is influence measured, and how does the checker measure a page?",
+  description: "Where the data comes from, how the influence score and percentiles work, how the checker measures a page the same way, the seven blocker rules, and the limits of a dataset of cited pages only.",
+  path: "/methodology",
+});
 
 const TOC = [
   ["data", "Data"],
@@ -31,7 +35,16 @@ function H2({ id, children }: { id: string; children: ReactNode }) {
 export default function MethodologyPage() {
   return (
     <Container width="content" className="py-8 sm:py-12">
-      <PageTitle title="Methodology" lede="Short version of how the numbers on this site were made, and what they can and can't say." />
+      <JsonLdScript docs={[dataset(), breadcrumbs([{ name: "Home", path: "/" }, { name: "Methodology" }])]} />
+      <PageTitle
+        eyebrow={
+          <Link href="/" className="hover:text-text">
+            Home
+          </Link>
+        }
+        title="Methodology"
+        lede="Short version of how the numbers on this site were made, and what they can and can't say."
+      />
 
       <nav aria-label="On this page" className="mb-10 text-sm text-muted">
         <ul className="flex flex-wrap gap-x-4 gap-y-1">
@@ -65,6 +78,28 @@ export default function MethodologyPage() {
             </a>
             . This site only publishes aggregates from it.
           </p>
+          <h3 className="text-lg font-semibold">The published files</h3>
+          <p>
+            Every number on this site is read from one of these JSON files. They are aggregates only, licensed{" "}
+            <a href={DATA_LICENSE_URL} className="underline underline-offset-2">
+              CC BY 4.0
+            </a>{" "}
+            with attribution to GEO Citation Lab, and the method for each is in the repository&apos;s{" "}
+            <a href={`${REPO_URL}/blob/main/data/public/README.md`} className="underline underline-offset-2">
+              data/public/README.md
+            </a>
+            . Last built {benchmarks.generated_at}.
+          </p>
+          <ul className="list-disc space-y-1 pl-5 text-sm">
+            {DATA_FILES.map((f) => (
+              <li key={f.name}>
+                <a href={dataFileUrl(f.name)} className="font-mono underline underline-offset-2">
+                  {f.name}.json
+                </a>
+                <span className="text-muted">: {f.what}</span>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="space-y-3">

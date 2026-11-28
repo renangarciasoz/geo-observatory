@@ -1,8 +1,8 @@
 # geo-observatory
 
-A project about how AI search engines cite web pages. It asks which pages ChatGPT, Google AI Overviews and Perplexity rely on when they answer a question, and what those pages have in common.
+A project about how AI search engines cite web pages. It asks which pages ChatGPT, Google AI Overviews and Perplexity rely on when they answer a question, and what those pages have in common. Then it turns the answer into a checker: paste a URL and see where that page, and every page of its site, stands against the pages the engines actually relied on.
 
-Phase 0 is a class project for UCLA Data Visualization: exploratory data analysis in R on a public dataset from GEO Citation Lab (23,745 citations across three platforms, 703 questions). Later phases turn this into a public project with its own weekly data collection and a site.
+It started as a UCLA Data Visualization class project: exploratory data analysis in R on a public dataset from GEO Citation Lab (23,745 citations across three platforms, 703 questions). The public site, the checker and the research aggregates came after. Nothing a visitor checks is stored.
 
 ## Research questions
 
@@ -12,32 +12,36 @@ Phase 0 is a class project for UCLA Data Visualization: exploratory data analysi
 4. Which content formats are linked to higher influence, once page length and platform are taken into account?
 5. Do these patterns change across industries?
 
+The twelve posts on the site answer these and seven more questions, every number read from `data/public`.
+
 ## Folder structure
 
 ```text
 geo-observatory/
   analysis/
-    class_project.R      R analysis for the class project, nine steps
+    class_project.R      R analysis for the class project, nine steps (the student's own code)
     packages.R           installs the R packages used
     reports/report.qmd   Quarto report, renders to PDF
-  collector/             phase 2, weekly collector (empty)
+  collector/             weekly collector, planned (empty)
   data/
     get_data.sh          downloads the raw CSVs
     raw/                 raw CSVs, not in git
     processed/           cleaned tables, not in git
-    public/              aggregated outputs for the site (JSON only)
+    public/              aggregated outputs for the site, JSON only, CC BY 4.0; README.md has the method per file
   docs/
     DATA_SOURCES.md      where the data comes from, license, attribution
     DATA_NOTES.md        data audit results and known issues
+    seo-geo.md           every SEO and GEO change, tagged PROVEN, STANDARD or EXPERIMENT, with sources and dates
     ux/PLAN.md           user flow, wireframes and visual direction for the site
-    adr/                 architecture decision records
-    BACKLOG.md           what comes next, by area
+    brand/README.md      logo and palette
+    adr/                 architecture decision records (0001 to 0022)
+    BACKLOG.md           done list and what comes next, by area
   reference/pipeline/    read-only copy of the source pipeline, with its licenses
   scripts/
     build_benchmarks.ts  builds data/public/benchmarks.json from the processed CSV
     crosscheck_features.py  runs the original feature code on the site's test fixtures
-  site/                  Next.js app: findings pages and the page checker (see site/README.md)
-  .github/workflows/     CI, empty for now
+  site/                  Next.js app: the checker, site mode, the posts, the data pages (see site/README.md)
+  .github/workflows/     CI, planned
 ```
 
 ## Getting the data
@@ -57,16 +61,23 @@ This downloads four CSVs from the GEO Citation Lab repository into `data/raw`. T
 3. Work through `analysis/class_project.R`.
 4. Render the report with `quarto render analysis/reports/report.qmd`.
 
+The research aggregates that go beyond the class project (bootstrap confidence intervals, question and domain types, the refit models) are built by `site/scripts/research` from the same processed CSV; see `site/README.md`.
+
+## The site
+
+`site/` is the public app: a URL-first checker that runs on a page and then on the whole site, twelve data-driven posts, the methodology and the published JSON files. How to run, test and deploy it is in `site/README.md`. The rules it follows for search engines and AI answers, with the evidence behind each one, are in `docs/seo-geo.md`.
+
 ## Phases
 
 | Phase | What | Status |
 | --- | --- | --- |
-| 0 | Class project: EDA in R on the GEO Citation Lab dataset | In progress |
-| 1 | Public repo and written report | Planned |
-| 2 | Weekly collector that queries AI search engines, plus a site showing the snapshots | Planned |
-| 3 | Page checker: given a URL, report the features linked to citation influence | Planned |
-| 4 | Open snapshots for download and a self-hosted collector others can run | Planned |
+| 0 | Class project: EDA in R on the GEO Citation Lab dataset | Done (R code by the student) |
+| 1 | Public repo, research aggregates with confidence intervals, written posts | Done |
+| 2 | Page checker and site mode: blockers, measured features, data-backed checks | Done, iterating |
+| 3 | SEO and GEO for the site itself, tagged and sourced (`docs/seo-geo.md`) | Phase 1 of 4 done |
+| 4 | Core package, CLI, MCP servers, GitHub Action | Planned (ADRs 0016 to 0018 reserved) |
+| 5 | Weekly collector that queries AI search engines, open snapshots | Planned |
 
 ## License and attribution
 
-The dataset is from GEO Citation Lab and is used under CC BY 4.0. See `docs/DATA_SOURCES.md` for the required attribution. A license for this project's own code and report is still to be chosen.
+The dataset is from GEO Citation Lab and is used under CC BY 4.0; the aggregates in `data/public` carry the same license with attribution. See `docs/DATA_SOURCES.md` for the required attribution. A license for this project's own code is still to be chosen.

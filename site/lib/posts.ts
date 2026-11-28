@@ -21,6 +21,8 @@ export interface PostMeta {
   tags: string[];
   /** Platforms the post is mostly about; "all" when it covers the three. */
   platforms: string[];
+  /** First publication, YYYY-MM-DD. Falls back to `updated` for older frontmatter. */
+  published: string;
   updated: string;
   /** data/public files the post reads. */
   data: string[];
@@ -83,6 +85,7 @@ function parse(file: string): Post {
     takeaway: String(data.takeaway ?? ""),
     tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
     platforms: Array.isArray(data.platforms) ? data.platforms.map(String) : ["all"],
+    published: dateString(data.published) || dateString(data.updated),
     updated: dateString(data.updated),
     data: Array.isArray(data.data) ? data.data.map(String) : [],
     sources,
@@ -110,8 +113,8 @@ export function getPost(slug: string): Post | null {
 
 /** Metadata only, for lists and client components. */
 export function toMeta(post: Post): PostMeta {
-  const { slug, title, question, takeaway, tags, platforms, updated, data, sources, order, readingTime, words } = post;
-  return { slug, title, question, takeaway, tags, platforms, updated, data, sources, order, readingTime, words };
+  const { slug, title, question, takeaway, tags, platforms, published, updated, data, sources, order, readingTime, words } = post;
+  return { slug, title, question, takeaway, tags, platforms, published, updated, data, sources, order, readingTime, words };
 }
 
 export function allTags(posts: PostMeta[]): string[] {

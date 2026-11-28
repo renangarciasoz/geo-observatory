@@ -2,16 +2,17 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
-import { Callout, Card, CardBody, CardTitle, IssueCard, StatCard, Tag } from "@/components/cards";
+import { Callout, Card, CardBody, CardTitle, IssueCard, Tag } from "@/components/cards";
+import { SiteOverview } from "@/components/site/SiteOverview";
 import { INDUSTRY_LABELS } from "@/components/Composer";
 import { Input, Label, PrimaryButton, Select } from "@/components/form/Field";
 import { BLOCKER_RULES, type BlockerId } from "@/lib/blockers";
 import type { CheckFailure, SitePageResult, SiteRun } from "@/lib/checkTypes";
 import { FORMAT_LABELS } from "@/lib/effects";
 import { INDUSTRIES } from "@/lib/industries";
-import { MAX_SITE_PAGES } from "@/lib/site";
+import { MAX_SITE_PAGES } from "@/lib/siteUrls";
 import { crawlSite, discoverSite } from "@/lib/siteRunner";
-import { clearSiteRun, loadSiteRun, saveSiteRun, siteKey, siteLine, summarize } from "@/lib/siteStore";
+import { clearSiteRun, loadSiteRun, saveSiteRun, siteKey, summarize } from "@/lib/siteStore";
 
 const CHECK_LABELS: Record<string, string> = { length: "Page length", ...FORMAT_LABELS };
 const RULE_BY_ID = Object.fromEntries(BLOCKER_RULES.map((r) => [r.id, r])) as Record<BlockerId, (typeof BLOCKER_RULES)[number]>;
@@ -244,7 +245,6 @@ function RunView({ run, wanted, phase, onStop, onResume, onAgain }: { run: SiteR
   const s = summarize(run);
   const total = run.pages.length + run.queue.length;
   const running = phase === "running";
-  const line = siteLine(run);
 
   // Group by blocker rule and by failing check, most pages first.
   const { issueGroups, checkGroups } = useMemo(() => {
@@ -268,7 +268,6 @@ function RunView({ run, wanted, phase, onStop, onResume, onAgain }: { run: SiteR
   const first = wantedUrl ? run.pages.find((p) => p.url === wantedUrl) ?? null : null;
   const wantedMissing = Boolean(wantedUrl && !first && !running && !run.queue.includes(wantedUrl));
   const unfetched = run.pages.filter((p) => !p.ok);
-  const topIssue = issueGroups[0];
   const final = phase === "saved";
 
   return (
@@ -281,10 +280,6 @@ function RunView({ run, wanted, phase, onStop, onResume, onAgain }: { run: SiteR
             {run.industry !== "all" ? ` · compared with ${INDUSTRY_LABELS[run.industry] ?? run.industry}` : ""}
           </p>
         </div>
-
-        <p className="mt-3 inline-flex flex-wrap items-center gap-2 rounded-full border border-border bg-surface px-4 py-1.5 font-mono text-sm tabular" aria-live="polite">
-          {line}
-        </p>
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <div className="h-2 min-w-[200px] flex-1 overflow-hidden rounded-full bg-border" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={run.pages.length} aria-label="Pages checked">
@@ -345,17 +340,9 @@ function RunView({ run, wanted, phase, onStop, onResume, onAgain }: { run: SiteR
         </section>
       )}
 
-      <section className="rise rise-1" aria-labelledby="overview">
-        <h3 id="overview" className="text-lg">
-          Site overview
-        </h3>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard label="Pages checked" value={s.checked.toLocaleString("en-US")} unit={running ? "so far" : undefined} />
-          <StatCard label="Pages with a blocker" value={s.withBlockers.toLocaleString("en-US")} unit={s.checked ? `${Math.round((s.withBlockers / s.checked) * 100)}%` : undefined} source="status, noindex, robots.txt, thin HTML, paywall, title, or not fetched" />
-          <StatCard label="Pages passing every data-backed check" value={s.passingAll.toLocaleString("en-US")} unit={s.fetched ? `of ${s.fetched.toLocaleString("en-US")}` : undefined} source="length_curve.json, format_effects.json" />
-          <StatCard label="Most common issue" value={topIssue ? topIssue.pages.length.toLocaleString("en-US") : "0"} unit={topIssue ? `pages: ${topIssue.rule.title}` : "pages with a blocker"} />
-        </div>
-      </section>
+      <div className="rise rise-1">
+        <SiteOverview run={run} running={running} />
+      </div>
 
       {run.robots && (
         <section className="rise rise-2">

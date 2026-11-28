@@ -154,7 +154,7 @@
   --color-perplexity: var(--perplexity);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-display), Georgia, "Times New Roman", serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --radius-card: 18px;
   --radius-composer: 24px;
 }
@@ -187,7 +187,6 @@ h3,
   font-family: var(--font-display);
   font-weight: 600;
   letter-spacing: -0.01em;
-  font-variation-settings: "opsz" 48, "SOFT" 30;
 }
 
 .tabular {
@@ -320,22 +319,4 @@ h3,
   to {
     background-position: -200% 0;
   }
-}
-
-/* Recharts text should follow the theme. */
-.recharts-text,
-.recharts-legend-item-text {
-  fill: var(--muted);
-  color: var(--muted);
-}
-
-.recharts-cartesian-grid line {
-  stroke: var(--border);
-}
-
-.recharts-default-tooltip {
-  background: var(--surface) !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 10px;
-  color: var(--text) !important;
 }

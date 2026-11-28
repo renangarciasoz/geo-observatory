@@ -142,7 +142,7 @@ function Specimen() {
 
       <section>
         <h3 className="mb-3 text-xs uppercase tracking-wide text-muted">ChartCard and range bars</h3>
-        <ChartCard title="A chart title that states the finding" subtitle="Subtitle with the measure and the unit" ariaLabel="Example chart" table={{ columns: ["a", "b"], rows: [[1, 2]] }}>
+        <ChartCard title="A chart title that states the finding" subtitle="Subtitle with the measure and the unit" takeaway="One sentence a reader takes away, in the figcaption." ariaLabel="Example chart" table={{ columns: ["a", "b"], rows: [[1, 2]] }}>
           <div className="space-y-3">
             <RangeLegend />
             <RangeBar label="Words" value={1340} top={{ p25: 1187, p50: 1439, p75: 1722 }} format="int" previous={900} />

@@ -1,8 +1,17 @@
 import Link from "next/link";
+import { DATA_URL, REPO_URL } from "@/lib/siteMeta";
 import { ThemeToggle } from "./ThemeToggle";
 
-export const REPO_URL = "https://github.com/renangarciasoz/geo-observatory";
-export const DATA_URL = "https://github.com/yaojingang/GEOLab";
+// Kept for older imports; the values live in lib/siteMeta.ts.
+export { DATA_URL, REPO_URL };
+
+const LINKS = [
+  { href: "/posts", label: "Posts" },
+  { href: "/site", label: "Site check" },
+  { href: "/methodology", label: "Methodology" },
+  { href: "/methodology#data", label: "Data" },
+  { href: "/about", label: "About" },
+];
 
 export function SiteFooter() {
   return (
@@ -15,15 +24,25 @@ export function SiteFooter() {
           </a>{" "}
           (CC BY 4.0), cleaned and aggregated for this site. We don&apos;t store the pages you check.
         </p>
-        <div className="flex items-center gap-5">
-          <Link href="/methodology" className="hover:text-text">
-            Methodology
-          </Link>
-          <a href={REPO_URL} className="hover:text-text">
-            GitHub
-          </a>
-          <ThemeToggle />
-        </div>
+        <nav aria-label="Footer">
+          <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            {LINKS.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="hover:text-text">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <a href={REPO_URL} className="hover:text-text">
+                GitHub
+              </a>
+            </li>
+            <li>
+              <ThemeToggle />
+            </li>
+          </ul>
+        </nav>
       </div>
     </footer>
   );

@@ -14,6 +14,8 @@ Grouped by area. Each item: why (the finding behind it), acceptance criteria, la
 - Layout and cards (2026-11-28): Container widths and 12-column grid, post layout with table of contents and key-numbers rail, two-column results page, one card system, `/design` page (ADR 0019).
 - Posts (2026-11-28): twelve MDX posts in `site/content/posts` with every number imported from `data/public` through `<Val>`, `<CI>` and `<Chart>`, an "Outside this dataset" box with dated sources, a `/posts` index with tag and platform filters, redirects from the old finding URLs (ADR 0020).
 - Research aggregates (2026-11-28): `site/scripts/research/` with bootstrap CIs, eight new JSON files in `data/public` (question types, domain types, industries, structure, unreadable, top vs rest, model summary, overview), tests on a fixture (ADR 0021). The "export the full model coefficients" item below is covered by `model_summary.json`.
+- Site mode v2 (2026-11-28): browser-driven crawl of the whole site with the run saved per host, overview, issues by pages affected, per-page rows (ADR 0015 revised). `next-mdx-remote` replaced by `@mdx-js/mdx` (ADR 0020).
+- SEO and GEO phase 1 (2026-11-28): `docs/seo-geo.md` with every change tagged PROVEN, STANDARD or EXPERIMENT and its source; per-page metadata and canonicals, per-post Open Graph images, sitemap with real dates, robots.txt from the crawler list, JSON-LD (WebSite, Article, BreadcrumbList, Dataset, Person) with a validator, visible chart tables with takeaways, author and dates on posts, a real 404, Lighthouse CI budgets, the no-JS check script, a richer home page (ADR 0022). Open: training crawlers in robots.txt.
 
 ## Analysis
 
@@ -178,6 +180,22 @@ Label: site. Size: M.
 Why: the robots.txt rule depends on `site/lib/crawlers.ts` being current (ADR 0014). A stale list gives false "allowed" verdicts.
 
 Acceptance: a release checklist item that opens every source URL in the list and updates the `checked` dates; a test that fails when any entry is older than 120 days.
+
+Label: site. Size: S.
+
+### SEO and GEO phases 2 to 4
+
+Why: phase 1 (the technical foundation) is done; `docs/seo-geo.md` lists what the next phases are: content fixes with the checker run on every post, the experiments (llms.txt, markdown copies, IndexNow, stable JSON URLs with CORS), and measurement (CI, analytics with AI referrers, the citation tracking routine, the launch checklist). Each experiment has a review date in that file.
+
+Acceptance: as written per phase in `docs/seo-geo.md`; the checker reports zero blockers on every post; Lighthouse CI budgets pass in CI.
+
+Label: site. Size: L.
+
+### Training crawlers in robots.txt
+
+Why: `GPTBot`, `ClaudeBot` and `Google-Extended` are not named in robots.txt, so the `*` rule allows them. The vendors say a disallow does not change citations. The owner has not decided (`docs/seo-geo.md`, open question).
+
+Acceptance: a decision recorded in `docs/seo-geo.md`; `site/app/robots.ts` updated if blocking; a test for the file's rules.
 
 Label: site. Size: S.
 

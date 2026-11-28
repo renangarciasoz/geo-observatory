@@ -24,10 +24,13 @@ const RESEARCH_SOURCE = "Source: GEO Citation Lab (CC BY 4.0). Bootstrap 95% CIs
 export const CHARTS: Record<string, () => ReactNode> = {
   platforms: () => {
     const rows = platformSummary.map((p) => [pl(p.platform), p.answers, p.citations, f1(p.sources_per_answer), p.median_influence.toFixed(3)]);
+    const c = platformSummary.find((p) => p.platform === "chatgpt");
+    const x = platformSummary.find((p) => p.platform === "perplexity");
     return (
       <ChartCard
         title="ChatGPT cites fewer sources and leans harder on each"
         subtitle="Sources per answer and median influence score, by platform"
+        takeaway={c && x ? `ChatGPT cites about ${f1(c.sources_per_answer)} sources per answer against ${f1(x.sources_per_answer)} on Perplexity, so each ChatGPT source carries more of the answer.` : "Fewer sources per answer means each one carries more of the answer."}
         ariaLabel={platformSummary.map((p) => `${pl(p.platform)}: ${f1(p.sources_per_answer)} sources per answer, median influence ${p.median_influence.toFixed(2)}`).join("; ")}
         table={{ columns: ["Platform", "Answers", "Citations", "Sources per answer", "Median influence"], rows }}
       >
@@ -39,6 +42,7 @@ export const CHARTS: Record<string, () => ReactNode> = {
     <ChartCard
       title="Domain Rating is slightly negatively related to influence on every platform"
       subtitle="Correlation between Domain Rating and influence percentile, within platform, pages with text"
+      takeaway="On all three platforms the correlation is below zero: a higher Domain Rating does not come with more influence once a page is cited."
       ariaLabel={drCorrelation.map((d) => `${pl(d.platform)} ${d.cor_dr_influence.toFixed(2)}`).join(", ")}
       table={{ columns: ["Platform", "Correlation"], rows: drCorrelation.map((d) => [pl(d.platform), d.cor_dr_influence.toFixed(2)]) }}
       source="Source: GEO Citation Lab (CC BY 4.0). Domain Rating from DataForSEO, rescaled to 0 to 100."
@@ -50,6 +54,7 @@ export const CHARTS: Record<string, () => ReactNode> = {
     <ChartCard
       title="Longer pages carry more weight, and the curve flattens after 2,000 words"
       subtitle="Median influence percentile by page length, per platform"
+      takeaway="Each step up in length band raises the median influence percentile on all three platforms, with smaller steps past 2,000 words."
       ariaLabel="Line chart rising with page length on all three platforms, flattening after 2,000 words."
       table={{ columns: ["Platform", "Length band", "Median influence percentile", "Pages"], rows: lengthCurve.map((d) => [pl(d.platform), d.length_band, Math.round(d.median_pct * 100), d.pages]) }}
     >
@@ -60,6 +65,7 @@ export const CHARTS: Record<string, () => ReactNode> = {
     <ChartCard
       title="At a fixed length, only definitions and comparisons help"
       subtitle="Effect of each content format on influence percentile, 95% confidence intervals"
+      takeaway="A definition or a comparison adds a few points at a fixed length; numbers and how-to steps take a few away; Q&A formatting makes no measurable difference."
       ariaLabel={formatEffects.map((e) => `${e.term} ${e.estimate > 0 ? "+" : ""}${e.estimate.toFixed(1)}`).join(", ")}
       table={{ columns: ["Format", "Effect (points)", "95% low", "95% high", "p-value"], rows: formatEffects.map((e) => [e.term, f1(e.estimate), f1(e["conf.low"]), f1(e["conf.high"]), e["p.value"] < 0.001 ? "<0.001" : e["p.value"].toFixed(3)]) }}
       source="Source: GEO Citation Lab (CC BY 4.0). Linear model on influence percentile with length, Domain Rating, structure, platform, industry and domain type as controls."
@@ -71,6 +77,7 @@ export const CHARTS: Record<string, () => ReactNode> = {
     <ChartCard
       title="What works depends on the industry"
       subtitle="Raw lift in median influence from having each format, by industry"
+      takeaway="The same format lifts influence in one industry and does nothing in another, so industry comes before format."
       ariaLabel="Heatmap of six industries by five formats; news has the largest lifts."
       table={{ columns: ["Industry", "Format", "Lift"], rows: industryLift.map((d) => [d.category, d.format, d.lift.toFixed(2)]) }}
       source="Source: GEO Citation Lab (CC BY 4.0). Raw lift on the influence score, platforms pooled, not adjusted for page length."
@@ -82,6 +89,7 @@ export const CHARTS: Record<string, () => ReactNode> = {
     <ChartCard
       title="A focused page from a small site holds its own"
       subtitle="Average influence percentile by page type, k-means with k = 3"
+      takeaway="The focused page type sits highest on average despite having the lowest Domain Rating of the three."
       ariaLabel={[...pageTypes].sort((a, b) => b.influence - a.influence).map((p) => `${p.cluster} ${Math.round(p.influence * 100)}th`).join(", ")}
       table={{ columns: ["Page type", "Average influence percentile", "Median words", "Headings per 1k", "Median DR"], rows: pageTypes.map((p) => [p.cluster, Math.round(p.influence * 100), Math.round(p.words), p.headings.toFixed(1), Math.round(p.dr)]) }}
     >
@@ -99,6 +107,7 @@ export const CHARTS: Record<string, () => ReactNode> = {
       <ChartCard
         title="Pages cited for 'why' and 'how to' questions sit higher than pages cited for 'what is'"
         subtitle="Median influence percentile by question type, platforms pooled, with 95% CIs"
+        takeaway="Pages cited for 'why' and 'how to' questions carry more of the answer than pages cited for 'what is' questions; the middle types overlap."
         ariaLabel={rows.map((r) => `${r.label} ${f1(r.value)}`).join(", ")}
         table={{ columns: ["Question type", "Median influence percentile", "95% low", "95% high", "Citations"], rows: rows.map((r) => [r.label, f1(r.value), f1(r.lo ?? NaN), f1(r.hi ?? NaN), r.note ?? ""]) }}
         source={RESEARCH_SOURCE}
@@ -116,6 +125,7 @@ export const CHARTS: Record<string, () => ReactNode> = {
       <ChartCard
         title="Sources per answer depend on the platform far more than on the question"
         subtitle="Sources per answer by question type and platform"
+        takeaway="Within every question type the platform order is the same: ChatGPT cites the fewest sources and Perplexity the most."
         ariaLabel="Bars grouped by question type; within each, ChatGPT is lowest and Perplexity highest."
         table={{ columns: ["Question type and platform", "Sources per answer"], rows: rows.map((r) => [r.label, f1(r.value)]) }}
         source={RESEARCH_SOURCE}
@@ -133,6 +143,7 @@ export const CHARTS: Record<string, () => ReactNode> = {
       <ChartCard
         title="Commercial sites are most of what gets cited"
         subtitle="Share of all citations by domain type"
+        takeaway="Commercial sites account for the largest share of all citations; every other domain type is a small slice on its own."
         ariaLabel={rows.map((r) => `${r.label} ${f1(r.value)}%`).join(", ")}
         table={{ columns: ["Domain type", "Share of citations (%)", "Citations"], rows: rows.map((r) => [r.label, f1(r.value), r.note ?? ""]) }}
         source={RESEARCH_SOURCE}
@@ -151,6 +162,7 @@ export const CHARTS: Record<string, () => ReactNode> = {
       <ChartCard
         title="Encyclopedia pages are the number one source most often; news pages least"
         subtitle="Share of cited pages with text that were the number one source of their answer, by domain type, with 95% CIs"
+        takeaway="Encyclopedia pages are the top source of their answer more often than any other domain type, and news pages least often."
         ariaLabel={rows.map((r) => `${r.label} ${f1(r.value)}%`).join(", ")}
         table={{ columns: ["Domain type", "Top-source rate (%)", "95% low", "95% high", "Pages with text"], rows: rows.map((r) => [r.label, f1(r.value), f1(r.lo ?? NaN), f1(r.hi ?? NaN), r.note ?? ""]) }}
         source={RESEARCH_SOURCE}
@@ -169,6 +181,7 @@ export const CHARTS: Record<string, () => ReactNode> = {
       <ChartCard
         title="A definition lifts influence in every industry, most in news"
         subtitle="Median influence percentile with a definition divided by the median without one, by industry, 95% CIs"
+        takeaway="Having a definition goes with a higher median influence in every industry, with the largest lift in news."
         ariaLabel={rows.map((r) => `${r.label} ${r.value.toFixed(2)}x`).join(", ")}
         table={{ columns: ["Industry", "Lift", "95% low", "95% high"], rows: rows.map((r) => [r.label, r.value.toFixed(2), (r.lo ?? NaN).toFixed(2), (r.hi ?? NaN).toFixed(2)]) }}
         source={RESEARCH_SOURCE}
@@ -184,6 +197,7 @@ export const CHARTS: Record<string, () => ReactNode> = {
       <ChartCard
         title="Inside a length band, structure barely moves influence"
         subtitle="Spearman correlation with the influence percentile, averaged over length bands"
+        takeaway="Inside a length band, no structure metric moves the influence percentile by much; every correlation is small."
         ariaLabel={rows.map((r) => `${r.label} ${r.value.toFixed(2)}`).join(", ")}
         table={{ columns: ["Metric", "Within-band Spearman rho"], rows: rows.map((r) => [r.label, r.value.toFixed(3)]) }}
         source={RESEARCH_SOURCE}
@@ -200,6 +214,7 @@ export const CHARTS: Record<string, () => ReactNode> = {
       <ChartCard
         title="Headings per 1,000 words: a small positive link in every band"
         subtitle="Spearman correlation between headings per 1,000 words and influence percentile, per length band, 95% CIs"
+        takeaway="Headings per 1,000 words has a small positive link with influence in every length band, never a large one."
         ariaLabel={rows.map((r) => `${r.label} ${r.value.toFixed(2)}`).join(", ")}
         table={{ columns: ["Length band", "Spearman rho", "95% low", "95% high", "Pages"], rows: rows.map((r) => [r.label, r.value.toFixed(3), (r.lo ?? NaN).toFixed(3), (r.hi ?? NaN).toFixed(3), r.note ?? ""]) }}
         source={RESEARCH_SOURCE}
@@ -215,6 +230,7 @@ export const CHARTS: Record<string, () => ReactNode> = {
       <ChartCard
         title="About three in ten cited pages could not be read as text"
         subtitle="Share of citations with no usable text, by platform, 95% CIs"
+        takeaway="Roughly three in ten cited pages had no usable text, and the share is similar on every platform."
         ariaLabel={rows.map((r) => `${r.label} ${f1(r.value)}%`).join(", ")}
         table={{ columns: ["Platform", "Unreadable (%)", "95% low", "95% high", "Citations"], rows: rows.map((r) => [r.label, f1(r.value), f1(r.lo ?? NaN), f1(r.hi ?? NaN), r.note ?? ""]) }}
         source={RESEARCH_SOURCE}
@@ -230,6 +246,7 @@ export const CHARTS: Record<string, () => ReactNode> = {
       <ChartCard
         title="Most unreadable pages blocked the fetch; video is second"
         subtitle="Why a cited page had no text, share of all citations, 95% CIs"
+        takeaway="Most unreadable pages blocked the fetch, video pages are the second reason, and empty pages are rare."
         ariaLabel={rows.map((r) => `${r.label} ${f1(r.value)}%`).join(", ")}
         table={{ columns: ["Reason", "Share of citations (%)", "95% low", "95% high"], rows: rows.map((r) => [r.label, f1(r.value), f1(r.lo ?? NaN), f1(r.hi ?? NaN)]) }}
         source={RESEARCH_SOURCE}
@@ -245,6 +262,7 @@ export const CHARTS: Record<string, () => ReactNode> = {
       <ChartCard
         title="User-content platforms are almost never readable; encyclopedias almost always are"
         subtitle="Share of citations with no usable text, by domain type, 95% CIs"
+        takeaway="User-content platforms are almost never readable by a plain crawler, while encyclopedias almost always are."
         ariaLabel={rows.map((r) => `${r.label} ${f1(r.value)}%`).join(", ")}
         table={{ columns: ["Domain type", "Unreadable (%)", "95% low", "95% high", "Citations"], rows: rows.map((r) => [r.label, f1(r.value), f1(r.lo ?? NaN), f1(r.hi ?? NaN), r.note ?? ""]) }}
         source={RESEARCH_SOURCE}
@@ -266,6 +284,7 @@ export const CHARTS: Record<string, () => ReactNode> = {
       <ChartCard
         title="The number one source is usually the longer page in its answer, not the one with more formats"
         subtitle="Share of answers where the top source beats the median of the other cited pages, 95% CIs; 50% means no difference"
+        takeaway="The number one source is the longer page in its answer far more often than chance; having more formats does not set it apart."
         ariaLabel={rows.map((r) => `${r.label} ${f1(r.value)}%`).join(", ")}
         table={{ columns: ["Comparison", "Share of answers (%)", "95% low", "95% high"], rows: rows.map((r) => [r.label, f1(r.value), f1(r.lo ?? NaN), f1(r.hi ?? NaN)]) }}
         source={RESEARCH_SOURCE}
@@ -283,6 +302,7 @@ export const CHARTS: Record<string, () => ReactNode> = {
       <ChartCard
         title="Top sources are longer; on everything else they look like the other cited pages"
         subtitle="Median for the number one source vs the other cited pages, pages with text, 95% CI of the difference"
+        takeaway="Top sources are longer than the other cited pages; on headings, links, lists, title match, Domain Rating and path depth the medians are nearly the same."
         ariaLabel="Table of medians: top sources have about 640 more words; the other differences are near zero."
         source={RESEARCH_SOURCE}
       >
@@ -321,6 +341,7 @@ export const CHARTS: Record<string, () => ReactNode> = {
       <ChartCard
         title="Length dominates the model; every other effect is a few points"
         subtitle="Linear model coefficients on influence percentile (points), 95% CIs"
+        takeaway="Length carries the model; every other coefficient is a few points, and the whole model explains about a fifth of the variation."
         ariaLabel={rows.map((r) => `${r.label} ${r.value > 0 ? "+" : ""}${f1(r.value)}`).join(", ")}
         table={{ columns: ["Term", "Points", "95% low", "95% high", "p"], rows: shown.map((c) => [c.term, f1(c.estimate), f1(c.lo), f1(c.hi), c.p < 0.001 ? "<0.001" : c.p.toFixed(3)]) }}
         source="Source: GEO Citation Lab (CC BY 4.0). Refit of the report's linear model, site/scripts/research; platform, industry and domain type controls not shown."

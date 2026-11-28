@@ -2,11 +2,15 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CheckClient } from "@/components/results/CheckClient";
 import { Container } from "@/components/layout/Container";
+import { pageMetadata } from "@/lib/siteMeta";
 
-export const metadata: Metadata = {
+/** Results for one page. Always noindex: the content belongs to the page being checked, not to this site. */
+export const metadata: Metadata = pageMetadata({
   title: "Check a page",
-  robots: { index: false },
-};
+  description: "Blockers, measured features and data-backed checks for one page.",
+  path: "/check",
+  noindex: true,
+});
 
 export default function CheckPage() {
   return (

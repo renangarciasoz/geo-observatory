@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { SitePageResult, SiteRun } from "@/lib/checkTypes";
-import { clearSiteRun, loadSiteRun, MAX_SITES, saveSiteRun, siteKey, siteLine, summarize, useSiteStorage } from "@/lib/siteStore";
+import { clearSiteRun, loadSiteRun, MAX_SITES, pagesByBand, saveSiteRun, siteKey, siteLine, statusBuckets, summarize, useSiteStorage } from "@/lib/siteStore";
 
 class FakeStorage {
   map = new Map<string, string>();
@@ -76,5 +76,30 @@ describe("site store", () => {
     expect(summarize(r)).toEqual({ checked: 4, fetched: 3, withBlockers: 2, withWarnings: 1, passingAll: 2 });
     expect(siteLine(r)).toBe("Blockers: 2 of 4 pages affected · Data-backed checks: 2 of 3 pages pass all");
     expect(siteLine(run("b.com"))).toBe("No pages checked yet");
+  });
+
+  it("buckets every page into one status, worst first, for the overview bar", () => {
+    const r = run("a.com", [
+      page("https://a.com/"),
+      page("https://a.com/b", { issues: [{ id: "noindex", severity: "blocker", evidence: "meta robots" }], failing: [{ id: "length", note: "short" }] }),
+      page("https://a.com/c", { issues: [{ id: "canonical", severity: "warning", evidence: "other url" }], failing: [{ id: "length", note: "short" }] }),
+      page("https://a.com/d", { failing: [{ id: "definition", note: "missing" }] }),
+      page("https://a.com/e", { ok: false, status: 500, error: "http_error", wordCount: null }),
+    ]);
+    expect(statusBuckets(r)).toEqual({ clean: 1, checks: 1, warnings: 1, blockers: 1, unfetched: 1 });
+  });
+
+  it("counts fetched pages per length band with the length-check failures", () => {
+    const r = run("a.com", [
+      page("https://a.com/", { wordCount: 50, failing: [{ id: "length", note: "short" }] }),
+      page("https://a.com/b", { wordCount: 80 }),
+      page("https://a.com/c", { wordCount: 1500 }),
+      page("https://a.com/d", { ok: false, status: 500, error: "x", wordCount: null }),
+    ]);
+    const bands = pagesByBand(r);
+    expect(bands.map((b) => b.band)).toEqual(["<100", "100-500", "500-1k", "1k-2k", "2k-5k", "5k+"]);
+    expect(bands[0]).toEqual({ band: "<100", pages: 2, failingLength: 1 });
+    expect(bands[3]).toEqual({ band: "1k-2k", pages: 1, failingLength: 0 });
+    expect(bands.reduce((a, b) => a + b.pages, 0)).toBe(3);
   });
 });

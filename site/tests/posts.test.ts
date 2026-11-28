@@ -40,6 +40,8 @@ describe("posts", () => {
     expect(posts.length).toBeGreaterThanOrEqual(12);
     for (const p of posts) {
       expect(p.updated, `${p.slug} updated`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(p.published, `${p.slug} published`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(p.published <= p.updated, `${p.slug} published after updated`).toBe(true);
       for (const s of p.sources) {
         expect(typeof s.accessed, `${p.slug} source accessed`).toBe("string");
         expect(s.accessed, `${p.slug} source accessed`).toMatch(/^\d{4}-\d{2}-\d{2}$/);

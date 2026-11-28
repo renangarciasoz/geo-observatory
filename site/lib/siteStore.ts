@@ -4,7 +4,8 @@
  * try/catch, summaries only. Coming back to /site shows the saved run instead
  * of checking everything again; an unfinished run can be resumed.
  */
-import type { SiteRun } from "./checkTypes";
+import type { SitePageResult, SiteRun } from "./checkTypes";
+import { LENGTH_BANDS, lengthBand, type LengthBand } from "./features";
 
 export const SITE_STORE_PREFIX = "geo-observatory:site:v1:";
 /** How many hosts to keep. The oldest run is dropped when a new host arrives past this. */
@@ -115,6 +116,46 @@ export function summarize(run: Pick<SiteRun, "pages">) {
   const withWarnings = run.pages.filter((p) => p.ok && p.issues.length > 0 && p.issues.every((i) => i.severity === "warning")).length;
   const passingAll = fetched.filter((p) => p.failing.length === 0).length;
   return { checked, fetched: fetched.length, withBlockers, withWarnings, passingAll };
+}
+
+export type PageStatus = "clean" | "checks" | "warnings" | "blockers" | "unfetched";
+
+export const STATUS_ORDER: PageStatus[] = ["clean", "checks", "warnings", "blockers", "unfetched"];
+
+export const STATUS_LABELS: Record<PageStatus, string> = {
+  clean: "No blockers, every check passes",
+  checks: "Data-backed checks failing",
+  warnings: "Warnings only",
+  blockers: "Blocked",
+  unfetched: "Not fetched",
+};
+
+/** One status per page, worst first: not fetched, a blocker, a warning, a failing check, clean. */
+export function pageStatus(p: SitePageResult): PageStatus {
+  if (!p.ok) return "unfetched";
+  if (p.issues.some((i) => i.severity === "blocker")) return "blockers";
+  if (p.issues.length > 0) return "warnings";
+  if (p.failing.length > 0) return "checks";
+  return "clean";
+}
+
+/** Pages per status, for the stacked bar on the site overview. */
+export function statusBuckets(run: Pick<SiteRun, "pages">): Record<PageStatus, number> {
+  const out: Record<PageStatus, number> = { clean: 0, checks: 0, warnings: 0, blockers: 0, unfetched: 0 };
+  for (const p of run.pages) out[pageStatus(p)] += 1;
+  return out;
+}
+
+/** Fetched pages per length band, and how many of them fail the length check (ADR 0012). */
+export function pagesByBand(run: Pick<SiteRun, "pages">): { band: LengthBand; pages: number; failingLength: number }[] {
+  const out = LENGTH_BANDS.map((band) => ({ band, pages: 0, failingLength: 0 }));
+  for (const p of run.pages) {
+    if (!p.ok || p.wordCount === null) continue;
+    const row = out[LENGTH_BANDS.indexOf(lengthBand(p.wordCount))];
+    row.pages += 1;
+    if (p.failing.some((c) => c.id === "length")) row.failingLength += 1;
+  }
+  return out;
 }
 
 /** The site's one line, same shape as a page's checklist line (ADR 0012): counts, never a score. */

@@ -8,7 +8,7 @@
  * the caller saves it (siteStore) and can stop at any time.
  */
 import type { CheckFailure, CheckResult, SiteDiscovery, SitePageResult } from "./checkTypes";
-import { CONCURRENCY, crawlCandidates, MAX_SITE_PAGES } from "./site";
+import { CONCURRENCY, crawlCandidates, MAX_SITE_PAGES } from "./siteUrls";
 
 export async function discoverSite(domain: string, signal: AbortSignal): Promise<SiteDiscovery> {
   const res = await fetch("/api/site", {

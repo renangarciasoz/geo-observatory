@@ -2,35 +2,43 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Fraunces } from "next/font/google";
 import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/siteMeta";
 
+// Fonts are self-hosted by next/font (Fraunces downloaded at build time, Geist
+// from the geist package) with display: swap, so text never waits on a font.
+// Two files are preloaded, not three: Fraunces as a static 600 weight (the
+// variable file with two axes was 121 KB and pushed LCP to 4 s on mobile in
+// Lighthouse, docs/seo-geo.md), and no mono font (the system one is fine for
+// numbers and code).
 const fraunces = Fraunces({
   subsets: ["latin"],
   variable: "--font-display",
   display: "swap",
-  axes: ["opsz", "SOFT"],
+  weight: "600",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "geo-observatory",
-    template: "%s | geo-observatory",
+    default: `${SITE_NAME}: ${SITE_TAGLINE}`,
+    template: `%s | ${SITE_NAME}`,
   },
-  description:
-    "Will AI answers lean on your page? Check a URL against what the most cited pages in ChatGPT, Google AI Overviews and Perplexity have in common.",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://geo-observatory.vercel.app"),
+  description: SITE_DESCRIPTION,
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   openGraph: {
-    title: "geo-observatory",
-    description: "Check a page against what AI search engines actually rely on.",
+    title: SITE_TAGLINE,
+    description: SITE_DESCRIPTION,
     type: "website",
-    siteName: "geo-observatory",
+    siteName: SITE_NAME,
+    locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
   },
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
@@ -48,7 +56,7 @@ const themeScript = `try{var t=localStorage.getItem("theme");if(t==="light"||t==
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} ${fraunces.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${GeistSans.variable} ${fraunces.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

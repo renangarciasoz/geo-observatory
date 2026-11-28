@@ -5,6 +5,7 @@ import { FindingSpot } from "@/components/illustrations";
 import { Container, Grid } from "@/components/layout/Container";
 import { keyNumbers } from "@/lib/keyNumbers";
 import type { Post, PostMeta } from "@/lib/posts";
+import { AUTHOR, DATA_LICENSE_URL, DATA_URL } from "@/lib/siteMeta";
 
 /**
  * Post layout (ADR 0019). From 1024 px: sticky table of contents on the
@@ -35,19 +36,25 @@ export function PostLayout({ post, all, children }: { post: Post; all: PostMeta[
 
   return (
     <Container className="py-8 sm:py-12">
-      <p className="text-sm text-muted">
-        <Link href="/posts" className="hover:text-text">
-          &larr; All posts
-        </Link>
-        <span className="mx-2">&middot;</span>
-        {post.readingTime}
-        {post.updated && (
-          <>
-            <span className="mx-2">&middot;</span>
-            Updated {post.updated}
-          </>
-        )}
-      </p>
+      <nav aria-label="Breadcrumb" className="text-sm text-muted">
+        <ol className="flex flex-wrap items-center gap-x-2">
+          <li>
+            <Link href="/" className="hover:text-text">
+              Home
+            </Link>
+          </li>
+          <li aria-hidden="true">&rsaquo;</li>
+          <li>
+            <Link href="/posts" className="hover:text-text">
+              Posts
+            </Link>
+          </li>
+          <li aria-hidden="true">&rsaquo;</li>
+          <li aria-current="page" className="truncate">
+            {post.question || post.title}
+          </li>
+        </ol>
+      </nav>
 
       <Grid className="mt-6">
         <aside className="lg:col-span-2">
@@ -70,6 +77,26 @@ export function PostLayout({ post, all, children }: { post: Post; all: PostMeta[
               <p className="text-sm text-muted">{post.question}</p>
               <h1 className="mt-1 text-3xl leading-tight sm:text-4xl">{post.title}</h1>
               <p className="mt-3 text-lg text-muted">{post.takeaway}</p>
+              <p className="mt-3 text-sm text-muted">
+                By{" "}
+                <Link href={AUTHOR.path} rel="author" className="text-text underline underline-offset-2">
+                  {AUTHOR.name}
+                </Link>
+                {post.published && (
+                  <>
+                    <span className="mx-2">&middot;</span>
+                    Published <time dateTime={post.published}>{post.published}</time>
+                  </>
+                )}
+                {post.updated && post.updated !== post.published && (
+                  <>
+                    <span className="mx-2">&middot;</span>
+                    Updated <time dateTime={post.updated}>{post.updated}</time>
+                  </>
+                )}
+                <span className="mx-2">&middot;</span>
+                {post.readingTime}
+              </p>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {post.tags.map((t) => (
                   <Link key={t} href={`/posts?tag=${encodeURIComponent(t)}`} className="rounded-full border border-border bg-surface-2 px-2.5 py-0.5 text-xs text-muted hover:text-text">
@@ -106,7 +133,21 @@ export function PostLayout({ post, all, children }: { post: Post; all: PostMeta[
                   </li>
                 ))}
               </ol>
-              <p className="mt-2 text-xs text-muted">Data files: {post.data.map((d) => `${d}.json`).join(", ")}.</p>
+              <p className="mt-2 text-xs text-muted">
+                Data files: {post.data.map((d) => `${d}.json`).join(", ")}. Source data:{" "}
+                <a href={DATA_URL} className="underline underline-offset-2">
+                  GEO Citation Lab
+                </a>
+                ,{" "}
+                <a href={DATA_LICENSE_URL} className="underline underline-offset-2">
+                  CC BY 4.0
+                </a>
+                . Method:{" "}
+                <Link href="/methodology" className="underline underline-offset-2">
+                  methodology
+                </Link>
+                .
+              </p>
             </section>
           )}
 
