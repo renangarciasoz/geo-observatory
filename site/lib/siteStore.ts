@@ -5,7 +5,7 @@
  * of checking everything again; an unfinished run can be resumed.
  */
 import { benchmarks, type Quartiles } from "./benchmarks";
-import type { SitePageMetrics, SitePageResult, SiteRun } from "./checkTypes";
+import type { SitePageResult, SiteRun } from "./checkTypes";
 import { get } from "./data";
 import { LENGTH_BANDS, lengthBand, type LengthBand } from "./features";
 import { classifyQuestion, QUESTION_TYPE_LABELS, type QuestionType } from "./questionTypes";
@@ -220,16 +220,24 @@ export function questionSummary(run: Pick<SiteRun, "pages" | "question">): Quest
   return { question, type, label: QUESTION_TYPE_LABELS[type], medianInfluence, sourcesPerAnswer, matches, unmatched: pages.length - pages.filter((p) => (p.titleMatch ?? 0) > 0).length };
 }
 
-export type SiteMetricKey = keyof SitePageMetrics;
+export type SiteMetricKey = "word_count" | "headings_per_1k" | "paragraph_count" | "list_count" | "link_count" | "image_count";
 
-export const SITE_METRICS: { key: SiteMetricKey; label: string; format: "int" | "one" }[] = [
-  { key: "word_count", label: "Words", format: "int" },
-  { key: "headings_per_1k", label: "Headings per 1,000 words", format: "one" },
-  { key: "paragraph_count", label: "Paragraphs", format: "int" },
-  { key: "list_count", label: "Lists", format: "int" },
-  { key: "link_count", label: "Links", format: "int" },
-  { key: "image_count", label: "Images", format: "int" },
+/** `measured`: the metric has an exported effect and is in the score (ADR 0012, ADR 0023). The rest is context. */
+export const SITE_METRICS: { key: SiteMetricKey; label: string; format: "int" | "one"; measured: boolean }[] = [
+  { key: "word_count", label: "Words", format: "int", measured: true },
+  { key: "headings_per_1k", label: "Headings per 1,000 words", format: "one", measured: false },
+  { key: "paragraph_count", label: "Paragraphs", format: "int", measured: false },
+  { key: "list_count", label: "Lists", format: "int", measured: false },
+  { key: "link_count", label: "Links", format: "int", measured: false },
+  { key: "image_count", label: "Images", format: "int", measured: false },
 ];
+
+/** How many fetched content pages have each of the two formats in the score; null when the run predates the field. */
+export function formatCounts(run: Pick<SiteRun, "pages">): { pages: number; definition: number; comparison: number } | null {
+  const pages = contentPages(run).filter((p) => p.ok && p.metrics && typeof p.metrics.definition === "boolean");
+  if (pages.length === 0) return null;
+  return { pages: pages.length, definition: pages.filter((p) => p.metrics?.definition).length, comparison: pages.filter((p) => p.metrics?.comparison).length };
+}
 
 function median(values: number[]): number | null {
   if (values.length === 0) return null;
@@ -248,17 +256,17 @@ export function dominantBand(run: Pick<SiteRun, "pages">): LengthBand | null {
 }
 
 /** The site's median per metric next to the top-source quartiles of its dominant band and industry (falls back to all industries). */
-export function siteRanges(run: Pick<SiteRun, "pages" | "industry">): { key: SiteMetricKey; label: string; format: "int" | "one"; value: number; top: Quartiles }[] {
+export function siteRanges(run: Pick<SiteRun, "pages" | "industry">): { key: SiteMetricKey; label: string; format: "int" | "one"; measured: boolean; value: number; top: Quartiles }[] {
   const band = dominantBand(run);
   if (!band) return [];
   const group = benchmarks.groups.find((g) => g.length_band === band && g.industry === run.industry) ?? benchmarks.groups.find((g) => g.length_band === band && g.industry === "all");
   if (!group) return [];
-  const out: { key: SiteMetricKey; label: string; format: "int" | "one"; value: number; top: Quartiles }[] = [];
+  const out: { key: SiteMetricKey; label: string; format: "int" | "one"; measured: boolean; value: number; top: Quartiles }[] = [];
   for (const m of SITE_METRICS) {
     const top = group.top.metrics[m.key];
     const value = median(contentPages(run).map((p) => p.metrics?.[m.key]).filter((v): v is number => typeof v === "number"));
     if (!top || value === null) continue;
-    out.push({ key: m.key, label: m.label, format: m.format, value, top });
+    out.push({ key: m.key, label: m.label, format: m.format, measured: m.measured, value, top });
   }
   return out;
 }

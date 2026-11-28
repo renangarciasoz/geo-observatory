@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { SitePageResult, SiteRun } from "@/lib/checkTypes";
-import { clearSiteRun, dominantBand, loadSiteRun, MAX_SITES, pagesByBand, questionSummary, saveSiteRun, scoreBuckets, siteKey, siteLine, siteRanges, siteScore, statusBuckets, summarize, useSiteStorage } from "@/lib/siteStore";
+import { clearSiteRun, dominantBand, formatCounts, loadSiteRun, MAX_SITES, pagesByBand, questionSummary, saveSiteRun, scoreBuckets, siteKey, siteLine, siteRanges, siteScore, statusBuckets, summarize, useSiteStorage } from "@/lib/siteStore";
 
 class FakeStorage {
   map = new Map<string, string>();
@@ -23,7 +23,7 @@ class FakeStorage {
 
 function page(url: string, extra: Partial<SitePageResult> = {}): SitePageResult {
   const wordCount = extra.wordCount === undefined ? 500 : extra.wordCount;
-  const metrics = wordCount === null ? null : { word_count: wordCount, headings_per_1k: 8, paragraph_count: 10, list_count: 1, link_count: 12, image_count: 2 };
+  const metrics = wordCount === null ? null : { word_count: wordCount, headings_per_1k: 8, paragraph_count: 10, list_count: 1, link_count: 12, image_count: 2, definition: true, comparison: false };
   return { url, finalUrl: url, checkedAt: "2026-11-28T00:00:00Z", ok: true, status: 200, title: "t", error: null, wordCount: 500, score: 50, kind: "content", titleMatch: null, metrics, issues: [], failing: [], checklistLine: "", ...extra };
 }
 
@@ -133,8 +133,12 @@ describe("site store", () => {
     expect(ranges.length).toBeGreaterThan(3);
     const words = ranges.find((x) => x.key === "word_count")!;
     expect(words.value).toBe(1200);
+    expect(words.measured).toBe(true);
+    expect(ranges.find((x) => x.key === "headings_per_1k")!.measured).toBe(false);
     expect(words.top.p25).toBeLessThanOrEqual(words.top.p50);
     expect(siteRanges({ pages: [], industry: "all" })).toEqual([]);
+    expect(formatCounts(r)).toEqual({ pages: 3, definition: 3, comparison: 0 });
+    expect(formatCounts(run("b.com", [page("https://b.com/", { metrics: { word_count: 500, headings_per_1k: 1, paragraph_count: 1, list_count: 0, link_count: 0, image_count: 0 } })]))).toBeNull();
   });
 
   it("counts fetched pages per length band with the length-check failures", () => {

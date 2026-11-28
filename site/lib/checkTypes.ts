@@ -55,6 +55,9 @@ export interface SitePageMetrics {
   list_count: number;
   link_count: number;
   image_count: number;
+  /** The two formats with a measured effect, present or not. Older runs may lack them. */
+  definition?: boolean;
+  comparison?: boolean;
 }
 
 /** One page inside a site run. Summary only, small enough to keep hundreds in localStorage: never page text. */

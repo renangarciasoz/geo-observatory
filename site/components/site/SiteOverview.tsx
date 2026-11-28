@@ -9,7 +9,8 @@ import type { SiteRun } from "@/lib/checkTypes";
 import { FORMAT_LABELS } from "@/lib/effects";
 import { INDUSTRY_LABELS } from "@/components/Composer";
 import { PLATFORMS, type PlatformKey } from "@/lib/findings";
-import { contentPages, dominantBand, questionSummary, scoreBuckets, siteLine, siteRanges, siteScore, STATUS_LABELS, STATUS_ORDER, statusBuckets, summarize, type PageStatus } from "@/lib/siteStore";
+import { plateauBand } from "@/lib/score";
+import { contentPages, dominantBand, formatCounts, questionSummary, scoreBuckets, siteLine, siteRanges, siteScore, STATUS_LABELS, STATUS_ORDER, statusBuckets, summarize, type PageStatus } from "@/lib/siteStore";
 
 const CHECK_LABELS: Record<string, string> = { length: "Page length", ...FORMAT_LABELS };
 
@@ -34,6 +35,8 @@ export function SiteOverview({ run, running }: { run: SiteRun; running: boolean 
   const dist = scoreBuckets(run);
   const ranges = siteRanges(run);
   const band = dominantBand(run);
+  const formats = formatCounts(run);
+  const plateau = plateauBand();
   const total = run.pages.length;
   const n = (v: number) => v.toLocaleString("en-US");
   const pct = (v: number) => (total ? `${Math.round((v / total) * 100)}%` : "0%");
@@ -153,23 +156,62 @@ export function SiteOverview({ run, running }: { run: SiteRun; running: boolean 
           <figcaption className="mb-1 text-sm font-medium">Your pages against the top sources</figcaption>
           <p className="mb-3 text-xs text-muted">
             The median of your content pages, next to the middle half of the number one sources at {band} words{run.industry !== "all" ? `, ${(INDUSTRY_LABELS[run.industry] ?? run.industry).toLowerCase()}` : ""} (your most
-            common length band). Only words and the formats have a measured effect; the rest is context.
+            common length band). The numbers under each bar are the top sources&apos; first and third quartiles; the dot is your median; hover or focus a bar for all three.
           </p>
           <RangeLegend />
-          <ul className="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-2">
-            {ranges.map((r) => (
-              <li key={r.key} className="grid grid-cols-[150px_1fr] items-center gap-3 text-sm">
-                <span>
-                  {r.label}
-                  <span className="block font-mono text-xs tabular">
-                    yours {fmtValue(r.value, r.format)} <span className="text-muted">· top {fmtValue(r.top.p50, r.format)}</span>
+
+          <h4 className="mt-4 text-sm font-medium">In the score: words and the two formats</h4>
+          <ul className="mt-2 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+            {ranges
+              .filter((r) => r.measured)
+              .map((r) => (
+                <li key={r.key} className="grid grid-cols-[150px_1fr] items-center gap-3 text-sm">
+                  <span>
+                    {r.label}
+                    <span className="block font-mono text-xs tabular">
+                      yours {fmtValue(r.value, r.format)} <span className="text-muted">· top {fmtValue(r.top.p50, r.format)}</span>
+                    </span>
                   </span>
+                  <RangeBar value={r.value} top={r.top} format={r.format} label={r.label} />
+                </li>
+              ))}
+            {formats && (
+              <li className="text-sm">
+                <span className="block">Definition and comparison</span>
+                <span className="block font-mono text-xs tabular">
+                  definition on {n(formats.definition)} of {n(formats.pages)} pages <span className="text-muted">·</span> comparison on {n(formats.comparison)} of {n(formats.pages)}
                 </span>
-                <RangeBar value={r.value} top={r.top} format={r.format} label={r.label} />
               </li>
-            ))}
+            )}
           </ul>
-          <p className="mt-2 text-xs text-muted">The numbers under each bar are the top sources&apos; first and third quartiles; the dot is your median; hover or focus a bar for all three.</p>
+          <p className="mt-2 text-xs text-muted">
+            Length credit is full from {plateau} words, where the influence curve flattens, so a median below the top sources&apos; middle half here can still score 100: the data stops rewarding
+            words before the top sources stop having them. A definition and a comparison each count once per page.
+          </p>
+
+          <h4 className="mt-5 text-sm font-medium">Context: no measured effect, not in the score</h4>
+          <ul className="mt-2 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+            {ranges
+              .filter((r) => !r.measured)
+              .map((r) => (
+                <li key={r.key} className="grid grid-cols-[150px_1fr] items-center gap-3 text-sm">
+                  <span>
+                    {r.label}
+                    <span className="block font-mono text-xs tabular">
+                      yours {fmtValue(r.value, r.format)} <span className="text-muted">· top {fmtValue(r.top.p50, r.format)}</span>
+                    </span>
+                  </span>
+                  <RangeBar value={r.value} top={r.top} format={r.format} label={r.label} />
+                </li>
+              ))}
+          </ul>
+          <p className="mt-2 text-xs text-muted">
+            Sitting below or above the top sources here changes nothing in the score. The dataset exported no effect for headings, paragraphs, lists, links or images, and inside a length band
+            structure barely moves influence, so these bars show where you stand without saying it is good or bad.{" "}
+            <Link href="/posts/structure" className="underline underline-offset-2 hover:text-text">
+              The structure post
+            </Link>
+          </p>
         </figure>
       )}
 
