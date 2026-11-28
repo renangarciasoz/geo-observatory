@@ -1,0 +1,17 @@
+# Architecture decision records
+
+One file per decision. Format: Title, Status, Context, Decision, Consequences. New records get the next number and a one-line entry here.
+
+| ADR | Title | Status |
+| --- | --- | --- |
+| [0001](0001-compare-influence-within-platform.md) | Compare influence within platform, not raw | Accepted |
+| [0002](0002-exclude-influence-components.md) | Exclude influence score components from predictors | Accepted |
+| [0003](0003-page-metrics-missing-not-zero.md) | Page metrics are missing, not zero, when the page wasn't read | Accepted |
+| [0004](0004-domain-rating-join-and-scale.md) | Domain Rating joined by domain and rescaled to 0 to 100 | Accepted |
+| [0005](0005-aggregates-only-no-stored-pages.md) | Publish only aggregated data; the checker never stores submitted pages | Accepted |
+| [0006](0006-monorepo.md) | Monorepo: R for analysis, Next.js for the site, Python collector later | Accepted |
+| [0007](0007-nextjs-on-vercel.md) | Next.js on Vercel: static findings pages plus one server route | Accepted |
+| [0008](0008-quarto-for-reports.md) | Quarto for reports | Accepted |
+| [0009](0009-checker-same-feature-logic.md) | Checker computes features with the same logic as the dataset | Accepted |
+| [0010](0010-checker-security.md) | Checker security: SSRF protection, timeouts, size limits, rate limiting | Accepted |
+| [0011](0011-no-domain-rating-in-checker.md) | Domain Rating is not measured in the checker | Accepted |
