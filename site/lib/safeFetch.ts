@@ -83,7 +83,6 @@ const agent = new Agent({
   },
   headersTimeout: TIMEOUT_MS,
   bodyTimeout: TIMEOUT_MS,
-  maxRedirections: 0,
 });
 
 /** Normalises user input into a URL the checker is willing to fetch. */
