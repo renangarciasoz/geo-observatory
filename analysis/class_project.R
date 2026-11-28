@@ -439,12 +439,113 @@ write_csv(geo, "data/processed/geo_features.csv")
 # -----------------------------------------------------------------------------
 # 7. Descriptive modeling
 # -----------------------------------------------------------------------------
-# TODO: RQ4 model influence on content format, controlling for page length
-#       and platform (and category where available).
-# TODO: keep the model descriptive: report coefficients and effect sizes with
-#       broom, not predictions.
-# TODO: check the main result holds within each platform.
+model_df <- geo %>%
+  filter(has_content) %>%
+  drop_na(influence_pct, log_words, domain_rating, headings_per_1k)
+nrow(model_df)
 
+lm_geo <- lm(influence_pct ~ log_words + domain_rating + headings_per_1k +
+               cit_has_numbers + cit_has_definition + cit_has_howto +
+               cit_has_comparison + cit_has_qa_format +
+               platform + category + domain_type,
+             data = model_df)
+summary(lm_geo)
+# Linear model on influence_pct (percentile within platform), 11,602 pages with content and DR.
+# - Page length is the strongest factor: 10x more words = about +13 percentile points.
+# - Domain Rating is still slightly negative with everything else fixed (-3.3 points per 100 DR).
+# - Structure helps once size is taken out: +10 headings per 1,000 words = +3.3 points.
+# - Formats at the same page length: definitions (+2.4) and comparisons (+2.5) still help,
+#   Q&A does nothing, how-to is slightly negative and numbers flip to negative (-2.1).
+#   Most of the big format effect in section 5 was really page length.
+# - Technology, healthcare and news sources are more influential than commerce.
+#   Encyclopedias and academic publishing are less influential than academic sites.
+# - R2 = 0.22: decent for this kind of data, influence depends a lot on things not measured here.
+# - platform is only a control (the filter changed the mix), don't read it as "Google values more".
+
+par(mfrow = c(2, 2))
+plot(lm_geo)
+par(mfrow = c(1, 1))
+# Diagnostics:
+# - Residuals vs Fitted: red line is flat at 0, so linearity is fine. The diagonal band shape and
+#   predictions above 1 happen because the response is a percentile bounded between 0 and 1.
+# - Q-Q: follows the line closely, the ends bend a little because of the same bounds. Good.
+# - Scale-Location: the line goes down, spread gets smaller at high fitted values (heteroscedasticity),
+#   again from the ceiling at 1.
+# - Leverage: no points past Cook's distance, nothing pulling the model.
+# - OK for describing relationships, but a bounded response is a limitation of the linear model.
+
+mean(model_df$is_top_source)
+glm_geo <- glm(is_top_source ~ log_words + domain_rating + headings_per_1k +
+                 cit_has_numbers + cit_has_definition + cit_has_howto +
+                 cit_has_comparison + cit_has_qa_format +
+                 platform + category + domain_type,
+               data = model_df, family = binomial)
+summary(glm_geo)
+round(exp(coef(glm_geo)), 2)
+# Logistic model on is_top_source (base rate 10.9%), odds ratios with exp(coef):
+# - Page length is the main driver: 10x more words almost triples the odds of being the #1 source (2.84).
+# - Domain Rating has no effect on being #1 (OR 1.00, p = 0.27).
+# - Structure helps a bit: +10 headings per 1,000 words = about 13% higher odds.
+# - No content format is significant at 5% once length is fixed. Q&A (1.27) and numbers (0.85) are borderline.
+# - Google (0.45) and Perplexity (0.36) are lower than ChatGPT just because they cite more sources per answer.
+# - Finance pages have 42% higher odds than commerce, news sites 66% higher than academic.
+# - Deviance only drops ~5% (7,998 to 7,580): being #1 depends a lot on things this data doesn't measure.
+
+model_df$p_top <- predict(glm_geo, type = "response")
+model_df$pred_top <- model_df$p_top >= mean(model_df$is_top_source)
+
+cm <- table(Actual = model_df$is_top_source, Predicted = model_df$pred_top)
+cm
+sum(diag(cm)) / sum(cm)
+cm["TRUE", "TRUE"] / sum(cm["TRUE", ])
+# Evaluation with threshold = base rate (0.109), since 0.5 would predict "no" for everyone:
+# - Accuracy 62.7%, sensitivity 62.7%: catches 794 of the 1,266 real #1 sources.
+# - When it predicts #1 it's right 17% of the time vs 10.9% by chance, about 1.6x better than random.
+# - So length and structure raise the odds, but are far from enough to predict the #1 source.
+
+km_vars <- model_df %>%
+  select(log_words, headings_per_1k, n_formats, domain_rating, title_question_match)
+km_scaled <- scale(km_vars)
+
+set.seed(123)
+wss <- sapply(1:8, function(k) kmeans(km_scaled, centers = k, nstart = 10)$tot.withinss)
+plot(1:8, wss, type = "b", xlab = "Number of clusters (k)", ylab = "Within-cluster sum of squares",
+     main = "Elbow method")
+# - Elbow bends at k = 3: big drops from 1 to 3 clusters, smaller gains after that.
+
+set.seed(123)
+km_geo <- kmeans(km_scaled, centers = 3, nstart = 25, iter.max = 50)
+model_df$cluster <- factor(km_geo$cluster)
+
+model_df %>%
+  group_by(cluster) %>%
+  summarise(pages        = n(),
+            words        = median(10^log_words),
+            headings_1k  = median(headings_per_1k),
+            formats      = mean(n_formats),
+            dr           = median(domain_rating),
+            title_match  = mean(title_question_match),
+            influence    = mean(influence_pct),
+            top_rate     = mean(is_top_source))
+# k-means with k = 3 on log_words, headings_per_1k, n_formats, domain_rating, title_question_match (scaled):
+# - Cluster 1 "Long reference articles": ~2,800 words, most formats, DR 56. #1 source most often (14.5%).
+# - Cluster 2 "Thin pages": ~490 words, no headings, few formats, DR 58. Lowest influence (0.58) and #1 rate (7.9%).
+# - Cluster 3 "Focused pages from smaller sites": ~1,200 words, very structured (9 headings per 1k),
+#   titles that match the question, but DR only 31. Highest average influence (0.73).
+# - A focused, structured page from a smaller site can match a big site's long article,
+#   and a big domain doesn't save a thin page.
+model_df$cluster <- factor(km_geo$cluster, labels = c("Long reference articles", "Thin pages", "Focused, smaller sites"))
+
+pca <- prcomp(km_scaled)
+pca_df <- data.frame(pca$x[, 1:2], cluster = model_df$cluster)
+
+ggplot(pca_df, aes(x = PC1, y = PC2, color = cluster)) +
+  geom_point(alpha = 0.3, size = 0.8) +
+  labs(title = "Three kinds of cited pages", color = "Cluster")
+
+summary(pca)$importance[2, 1:2]
+# - PCA keeps 60% of the information in 2 axes (PC1 34%, PC2 26%), so the plot is a fair approximation.
+# - The 3 clusters sit in clearly different regions, with some overlap at the borders.
 
 # -----------------------------------------------------------------------------
 # 8. Visualization design and storytelling
