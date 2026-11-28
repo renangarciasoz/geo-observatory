@@ -1,0 +1,145 @@
+"use client";
+
+/**
+ * Browser-side site run (ADR 0015). Discovers the pages through /api/site,
+ * then calls /api/check for each one, three at a time. Every checked page
+ * returns its same-site links, which join the queue, so the run reaches the
+ * whole site, not only the sitemap. Progress is reported after every page;
+ * the caller saves it (siteStore) and can stop at any time.
+ */
+import type { CheckFailure, CheckResult, SiteDiscovery, SitePageResult } from "./checkTypes";
+import { CONCURRENCY, crawlCandidates, MAX_SITE_PAGES } from "./site";
+
+export async function discoverSite(domain: string, signal: AbortSignal): Promise<SiteDiscovery> {
+  const res = await fetch("/api/site", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ domain }),
+    signal,
+    cache: "no-store",
+  });
+  const body = (await res.json()) as SiteDiscovery | CheckFailure;
+  if (!body.ok) throw Object.assign(new Error(body.error.message), { error: body.error });
+  return body;
+}
+
+export interface CheckedPage {
+  page: SitePageResult;
+  links: string[];
+}
+
+export async function checkOne(url: string, industry: string, question: string, signal: AbortSignal): Promise<CheckedPage> {
+  const checkedAt = new Date().toISOString();
+  try {
+    const query = new URLSearchParams({ url, industry, site: "1" });
+    if (question) query.set("q", question);
+    const res = await fetch(`/api/check?${query.toString()}`, { signal, cache: "no-store" });
+    const body = (await res.json()) as CheckResult | CheckFailure;
+    if (body.ok) {
+      return {
+        page: {
+          url,
+          finalUrl: body.input.finalUrl,
+          checkedAt,
+          ok: true,
+          status: body.fetch.status,
+          title: body.fetch.title,
+          error: null,
+          wordCount: body.features.word_count,
+          issues: body.issues.filter((i) => i.found).map((i) => ({ id: i.id, severity: i.severity, evidence: i.evidence })),
+          failing: body.checklist.checks.items.filter((c) => c.status === "fail").map((c) => ({ id: c.id, note: c.note })),
+          checklistLine: body.checklist.line,
+        },
+        links: body.links ?? [],
+      };
+    }
+    return {
+      page: {
+        url,
+        finalUrl: url,
+        checkedAt,
+        ok: false,
+        status: body.error.status ?? null,
+        title: "",
+        error: body.error.code === "rate_limited" ? "rate limited" : body.error.message,
+        wordCount: null,
+        issues: (body.issues ?? []).filter((i) => i.found).map((i) => ({ id: i.id, severity: i.severity, evidence: i.evidence })),
+        failing: [],
+        checklistLine: null,
+      },
+      links: [],
+    };
+  } catch (err) {
+    if ((err as { name?: string }).name === "AbortError") throw err;
+    return {
+      page: { url, finalUrl: url, checkedAt, ok: false, status: null, title: "", error: "network error", wordCount: null, issues: [], failing: [], checklistLine: null },
+      links: [],
+    };
+  }
+}
+
+export interface CrawlOptions {
+  host: string;
+  industry: string;
+  /** Asked only of the first page (the one the visitor typed). */
+  question: string;
+  first: string | null;
+  /** URLs to start from, in order; duplicates and already checked URLs are skipped. */
+  queue: string[];
+  /** URLs already checked (a resumed run). */
+  done: string[];
+  signal: AbortSignal;
+  stopped: () => boolean;
+  /** After every page: the result and the queue still to go. */
+  onPage: (page: SitePageResult, queue: string[]) => void;
+  limit?: number;
+}
+
+/** Runs the crawl until the queue is empty, the limit is reached, or `stopped()`. Resolves to why it ended. */
+export async function crawlSite(o: CrawlOptions): Promise<"done" | "stopped" | "limit"> {
+  const limit = o.limit ?? MAX_SITE_PAGES;
+  const seen = new Set<string>(o.done);
+  const queue: string[] = [];
+  const enqueue = (urls: string[]) => {
+    for (const u of urls) {
+      if (seen.has(u)) continue;
+      seen.add(u);
+      queue.push(u);
+    }
+  };
+  enqueue(o.queue);
+  let checked = o.done.length;
+  let ended: "done" | "stopped" | "limit" = "done";
+  let active = 0;
+
+  await new Promise<void>((resolve) => {
+    const pump = () => {
+      if (o.stopped() || o.signal.aborted) ended = "stopped";
+      else if (checked + active >= limit && queue.length > 0) ended = "limit";
+      if (ended !== "done") {
+        if (active === 0) resolve();
+        return;
+      }
+      while (active < CONCURRENCY && queue.length > 0 && checked + active < limit) {
+        const url = queue.shift() as string;
+        active += 1;
+        checkOne(url, o.industry, url === o.first ? o.question : "", o.signal)
+          .then(({ page, links }) => {
+            active -= 1;
+            checked += 1;
+            enqueue(crawlCandidates(links, o.host));
+            o.onPage(page, [...queue]);
+            pump();
+          })
+          .catch(() => {
+            active -= 1;
+            ended = "stopped";
+            if (active === 0) resolve();
+          });
+      }
+      if (active === 0 && queue.length === 0) resolve();
+    };
+    pump();
+  });
+  return ended;
+}

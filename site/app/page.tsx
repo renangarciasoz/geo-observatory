@@ -53,8 +53,8 @@ export default function HomePage() {
             <div className="lg:col-span-7">
               <h1 className="text-[2.25rem] leading-[1.08] sm:text-[3.25rem] xl:text-[3.75rem]">Will AI answers lean on your page?</h1>
               <p className="mt-4 max-w-[52ch] text-lg text-muted">
-                Paste a URL. We measure it the way a dataset of {citations.toLocaleString("en-US")} AI citations was measured, and show you where it stands against the pages ChatGPT, Google and
-                Perplexity actually relied on.
+                Paste a URL. We check that page and every page of its site the way a dataset of {citations.toLocaleString("en-US")} AI citations was measured, and show you where they stand
+                against the pages ChatGPT, Google and Perplexity actually relied on.
               </p>
             </div>
             <div className="mx-auto w-full max-w-[380px] text-text lg:col-span-5 lg:max-w-none">
@@ -62,16 +62,15 @@ export default function HomePage() {
             </div>
           </div>
           <div className="mt-8 max-w-[760px]">
-            <Composer allowDraft autoFocus />
+            <Composer allowDraft autoFocus scope="site" />
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
-            <FocusChip>Check my page</FocusChip>
-            <Chip href="/site">Check a whole site</Chip>
+            <FocusChip>Check my site</FocusChip>
             <Chip href="/posts/platforms">What does ChatGPT reward?</Chip>
             <Chip href="/posts/seo">Does SEO help?</Chip>
             <Chip href="/methodology#data">See the data</Chip>
           </div>
-          <p className="mt-4 text-sm text-muted">We don&apos;t store your page. Only metrics come back.</p>
+          <p className="mt-4 text-sm text-muted">We don&apos;t store your pages. Only metrics come back, and the run stays in your browser.</p>
         </Container>
       </Section>
 

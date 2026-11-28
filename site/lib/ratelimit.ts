@@ -5,9 +5,10 @@
  * limit that stops casual abuse. A shared store (Upstash, Vercel KV) is in
  * the backlog if traffic ever needs it.
  *
- * Buckets: the page check allows 10 per minute; the site check (up to 25
- * fetches) allows 2 per 10 minutes. Keys carry a prefix so the buckets never
- * mix.
+ * Buckets: a single page check allows 10 per minute; a site discovery
+ * (sitemap, robots.txt, llms.txt, home page) 10 per 10 minutes; page checks
+ * that belong to a browser-driven site run 2,000 per 10 minutes (ADR 0015).
+ * Keys carry a prefix so the buckets never mix.
  */
 
 export interface Bucket {
@@ -16,7 +17,10 @@ export interface Bucket {
 }
 
 export const PAGE_BUCKET: Bucket = { limit: 10, windowMs: 60_000 };
-export const SITE_BUCKET: Bucket = { limit: 2, windowMs: 600_000 };
+/** Site discoveries (sitemap, robots.txt, llms.txt, home page) per client address. */
+export const SITE_BUCKET: Bucket = { limit: 10, windowMs: 600_000 };
+/** Page checks that belong to a site run (site=1), per client address: the run's own cap of 2,000 pages, three in flight. */
+export const SITE_PAGE_BUCKET: Bucket = { limit: 2000, windowMs: 600_000 };
 
 const hits = new Map<string, number[]>();
 let lastSweep = Date.now();

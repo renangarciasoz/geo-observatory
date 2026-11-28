@@ -1,33 +1,28 @@
 /**
- * POST /api/site  { domain, industry? }
+ * POST /api/site  { domain }
  *
- * Site mode (ADR 0015): reads sitemap.xml (or the home page's links), checks
- * up to 25 same-site pages with 3 in flight, and returns issues grouped by
- * type. Same SSRF rules as every other fetch, a stricter rate limit, nothing
- * stored.
- *
- * Time budget: discovery (robots.txt, llms.txt, sitemap, home page) runs in
- * parallel under DISCOVERY_TIMEOUT_MS; page checks stop starting at
- * SITE_TIMEOUT_MS; and the response always goes out by RESPONSE_DEADLINE_MS
- * with whatever finished, flagged as timed out. Vercel's maxDuration is 60 s.
+ * Site discovery (ADR 0015): finds the pages of a site from its sitemap(s)
+ * or, failing that, from the home page's links, plus robots.txt and
+ * llms.txt once for the host. It does NOT check the pages. The browser does
+ * that page by page through /api/check, three at a time, so there is no
+ * long server request, no page cap, and the visitor sees progress and can
+ * stop. Same SSRF rules as every other fetch; nothing stored.
  */
 import { NextResponse } from "next/server";
-import { isIndustry } from "@/lib/benchmarks";
 import { runBlockers, type Issue } from "@/lib/blockers";
-import { checkUrl, fetchSiteFiles, PageCheckError, type SiteFiles } from "@/lib/checkPage";
-import type { CheckFailure, SitePageResult, SiteResult } from "@/lib/checkTypes";
+import { fetchSiteFiles, type SiteFiles } from "@/lib/checkPage";
+import type { CheckFailure, SiteDiscovery } from "@/lib/checkTypes";
 import { blockerDoc } from "@/lib/pageDoc";
 import { checkRateLimit, clientKey, SITE_BUCKET } from "@/lib/ratelimit";
 import { FetchError, fetchPage, fetchText, isVideoHost, parseTargetUrl } from "@/lib/safeFetch";
-import { CONCURRENCY, extractLinks, MAX_CHILD_SITEMAPS, MAX_PAGES, parseSitemap, runPool, selectPages, SITE_TIMEOUT_MS } from "@/lib/site";
+import { extractLinks, MAX_CHILD_SITEMAPS, MAX_DISCOVERED, parseSitemap, selectPages } from "@/lib/site";
 import { parseRobots } from "@/lib/robots";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const DISCOVERY_TIMEOUT_MS = 20_000;
-const RESPONSE_DEADLINE_MS = 52_000;
+const DISCOVERY_TIMEOUT_MS = 25_000;
 
 function fail(code: string, message: string, httpStatus: number, headers: Record<string, string> = {}) {
   const body: CheckFailure = { ok: false, error: { code, message } };
@@ -50,14 +45,14 @@ function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T
   });
 }
 
-interface Discovery {
-  source: SiteResult["discovered"]["source"];
+interface Found {
+  source: SiteDiscovery["source"];
   candidates: string[];
 }
 
 /** Sitemap URLs from robots.txt and /sitemap.xml, fetched in parallel, then the home page's links as a fallback. */
-async function discover(home: URL, files: SiteFiles): Promise<Discovery> {
-  const fromRobots = files.robots ? parseRobots(files.robots.text).sitemaps.slice(0, 2) : [];
+async function discover(home: URL, files: SiteFiles): Promise<Found> {
+  const fromRobots = files.robots ? parseRobots(files.robots.text).sitemaps.slice(0, 3) : [];
   const sitemapUrls = Array.from(new Set([new URL("/sitemap.xml", home).toString(), ...fromRobots]));
   const [sitemapResults, homeResult] = await Promise.all([
     Promise.allSettled(
@@ -69,6 +64,7 @@ async function discover(home: URL, files: SiteFiles): Promise<Discovery> {
         const children = await Promise.allSettled(parsed.sitemaps.slice(0, MAX_CHILD_SITEMAPS).map((c) => fetchText(parseTargetUrl(c))));
         for (const child of children) {
           if (child.status === "fulfilled" && child.value.status >= 200 && child.value.status < 300) urls.push(...parseSitemap(child.value.text).urls);
+          if (urls.length >= MAX_DISCOVERED) break;
         }
         return urls;
       }),
@@ -87,7 +83,7 @@ async function discover(home: URL, files: SiteFiles): Promise<Discovery> {
 export async function POST(request: Request) {
   const limit = checkRateLimit(`site:${clientKey(request.headers)}`, Date.now(), SITE_BUCKET);
   if (!limit.allowed) {
-    return fail("rate_limited", "Two site checks per 10 minutes per network. Try again later.", 429, { "retry-after": String(limit.retryAfterSeconds) });
+    return fail("rate_limited", "Too many site discoveries from your network. Try again in a few minutes.", 429, { "retry-after": String(limit.retryAfterSeconds) });
   }
 
   let body: Record<string, unknown>;
@@ -97,7 +93,6 @@ export async function POST(request: Request) {
     return fail("invalid_body", "Send JSON with a domain field.", 400);
   }
   const domainInput = typeof body.domain === "string" ? body.domain : "";
-  const industry = typeof body.industry === "string" && isIndustry(body.industry) ? body.industry : "all";
 
   let home: URL;
   try {
@@ -111,59 +106,7 @@ export async function POST(request: Request) {
   const started = Date.now();
   const files = await withTimeout(fetchSiteFiles(home), DISCOVERY_TIMEOUT_MS, { robots: null, llms: null });
   const { source, candidates } = await withTimeout(discover(home, files), DISCOVERY_TIMEOUT_MS, { source: "none", candidates: [] });
-  const { pages, skipped } = selectPages(candidates, home.hostname);
-
-  // Results land here as they finish, so a deadline response can carry what is done.
-  const finished: SitePageResult[] = [];
-  const worker = async (url: string): Promise<SitePageResult> => {
-    let row: SitePageResult;
-    try {
-      const result = await checkUrl(parseTargetUrl(url), { question: "", industry, fresh: false, siteFiles: files });
-      row = {
-        url,
-        ok: true,
-        status: result.fetch.status,
-        title: result.fetch.title,
-        error: null,
-        wordCount: result.features.word_count,
-        issues: result.issues.filter((i) => i.found).map((i) => i.id),
-        failing: result.checklist.checks.items.filter((c) => c.status === "fail").map((c) => c.id),
-        checklistLine: result.checklist.line,
-      };
-    } catch (err) {
-      const fe = err instanceof PageCheckError ? err.fetchError : (err as FetchError);
-      const issues = err instanceof PageCheckError ? err.issues : [];
-      row = {
-        url,
-        ok: false,
-        status: fe.status ?? null,
-        title: "",
-        error: fe.code ?? "unknown",
-        wordCount: null,
-        issues: issues.filter((i) => i.found).map((i) => i.id),
-        failing: [],
-        checklistLine: null,
-      };
-    }
-    finished.push(row);
-    return row;
-  };
-
-  const pool = runPool(pages, CONCURRENCY, started + SITE_TIMEOUT_MS, worker);
-  const remaining = Math.max(1_000, RESPONSE_DEADLINE_MS - (Date.now() - started));
-  const outcome = await withTimeout(
-    pool.then((r) => ({ timedOut: r.skipped.length > 0, skippedCount: r.skipped.length })),
-    remaining,
-    { timedOut: true, skippedCount: pages.length - finished.length },
-  );
-  const results = [...finished].sort((a, b) => pages.indexOf(a.url) - pages.indexOf(b.url));
-
-  const byIssue: Record<string, string[]> = {};
-  const byCheck: Record<string, string[]> = {};
-  for (const r of results) {
-    for (const id of r.issues) (byIssue[id] ??= []).push(r.url);
-    for (const id of r.failing) (byCheck[id] ??= []).push(r.url);
-  }
+  const { pages, skipped } = selectPages(candidates, home.hostname, MAX_DISCOVERED);
 
   // The robots.txt verdict for the site root, so a site-wide block shows once.
   let robots: Issue | null = null;
@@ -181,17 +124,17 @@ export async function POST(request: Request) {
       }).find((i) => i.id === "robots_ai") ?? null;
   }
 
-  const result: SiteResult = {
+  const result: SiteDiscovery = {
     ok: true,
     domain: home.hostname,
-    checkedAt: new Date().toISOString(),
-    elapsedMs: Date.now() - started,
-    discovered: { source, found: candidates.length, checked: results.length, skipped: skipped + outcome.skippedCount, cap: MAX_PAGES },
-    pages: results,
-    byIssue,
-    byCheck,
+    source,
+    found: candidates.length,
+    pages,
+    skipped,
+    cap: MAX_DISCOVERED,
     robots,
-    timedOut: outcome.timedOut,
+    llmsTxt: files.llms ? files.llms.status >= 200 && files.llms.status < 300 && files.llms.text.trim().length > 0 : null,
+    elapsedMs: Date.now() - started,
   };
   return NextResponse.json(result, { headers: { "cache-control": "no-store" } });
 }

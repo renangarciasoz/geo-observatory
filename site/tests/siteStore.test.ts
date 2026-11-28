@@ -1,0 +1,80 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import type { SitePageResult, SiteRun } from "@/lib/checkTypes";
+import { clearSiteRun, loadSiteRun, MAX_SITES, saveSiteRun, siteKey, siteLine, summarize, useSiteStorage } from "@/lib/siteStore";
+
+class FakeStorage {
+  map = new Map<string, string>();
+  getItem(k: string) {
+    return this.map.get(k) ?? null;
+  }
+  setItem(k: string, v: string) {
+    this.map.set(k, v);
+  }
+  removeItem(k: string) {
+    this.map.delete(k);
+  }
+  key(i: number) {
+    return Array.from(this.map.keys())[i] ?? null;
+  }
+  get length() {
+    return this.map.size;
+  }
+}
+
+function page(url: string, extra: Partial<SitePageResult> = {}): SitePageResult {
+  return { url, finalUrl: url, checkedAt: "2026-11-28T00:00:00Z", ok: true, status: 200, title: "t", error: null, wordCount: 500, issues: [], failing: [], checklistLine: "", ...extra };
+}
+
+function run(domain: string, pages: SitePageResult[] = [], updatedAt = "2026-11-28T00:00:00Z"): SiteRun {
+  return { version: 1, domain, industry: "all", first: null, question: "", startedAt: updatedAt, updatedAt, status: "done", source: "sitemap", sitemapCount: pages.length, robots: null, llmsTxt: null, pages, queue: [] };
+}
+
+describe("site store", () => {
+  let storage: FakeStorage;
+  beforeEach(() => {
+    storage = new FakeStorage();
+    useSiteStorage(storage);
+  });
+
+  it("files a run under its host, www stripped, and finds it by URL or domain", () => {
+    saveSiteRun(run("www.Example.com", [page("https://www.example.com/a")]));
+    expect(siteKey("https://www.example.com/page?x=1")).toBe("example.com");
+    expect(loadSiteRun("example.com")?.pages).toHaveLength(1);
+    expect(loadSiteRun("https://www.example.com/other")?.pages).toHaveLength(1);
+    clearSiteRun("EXAMPLE.com");
+    expect(loadSiteRun("example.com")).toBeNull();
+  });
+
+  it("keeps at most MAX_SITES hosts, dropping the oldest", () => {
+    for (let i = 0; i < MAX_SITES; i += 1) saveSiteRun(run(`s${i}.com`, [], `2026-11-${String(i + 1).padStart(2, "0")}T00:00:00Z`));
+    saveSiteRun(run("new.com", [], "2026-12-01T00:00:00Z"));
+    expect(loadSiteRun("s0.com")).toBeNull();
+    expect(loadSiteRun("s1.com")).not.toBeNull();
+    expect(loadSiteRun("new.com")).not.toBeNull();
+  });
+
+  it("ignores broken or foreign entries", () => {
+    storage.setItem("geo-observatory:site:v1:bad.com", "{not json");
+    storage.setItem("geo-observatory:site:v1:old.com", JSON.stringify({ version: 0, pages: [] }));
+    expect(loadSiteRun("bad.com")).toBeNull();
+    expect(loadSiteRun("old.com")).toBeNull();
+  });
+
+  it("works without any storage", () => {
+    useSiteStorage({ getItem: () => { throw new Error("blocked"); }, setItem: () => { throw new Error("blocked"); }, removeItem: () => { throw new Error("blocked"); }, key: () => null, length: 0 });
+    expect(() => saveSiteRun(run("x.com"))).not.toThrow();
+    expect(loadSiteRun("x.com")).toBeNull();
+  });
+
+  it("summarizes a run as counts, never a score", () => {
+    const r = run("a.com", [
+      page("https://a.com/"),
+      page("https://a.com/b", { issues: [{ id: "noindex", severity: "blocker", evidence: "meta robots" }] }),
+      page("https://a.com/c", { issues: [{ id: "canonical", severity: "warning", evidence: "other url" }], failing: [{ id: "length", note: "short" }] }),
+      page("https://a.com/d", { ok: false, status: 500, error: "http_error" }),
+    ]);
+    expect(summarize(r)).toEqual({ checked: 4, fetched: 3, withBlockers: 2, withWarnings: 1, passingAll: 2 });
+    expect(siteLine(r)).toBe("Blockers: 2 of 4 pages affected · Data-backed checks: 2 of 3 pages pass all");
+    expect(siteLine(run("b.com"))).toBe("No pages checked yet");
+  });
+});

@@ -14,7 +14,7 @@ import { isIndustry } from "@/lib/benchmarks";
 import { checkDraft, checkUrl, PageCheckError } from "@/lib/checkPage";
 import type { CheckFailure } from "@/lib/checkTypes";
 import { MAX_DRAFT_CHARS } from "@/lib/draft";
-import { checkRateLimit, clientKey } from "@/lib/ratelimit";
+import { checkRateLimit, clientKey, SITE_PAGE_BUCKET } from "@/lib/ratelimit";
 import { FetchError, isVideoHost, parseTargetUrl } from "@/lib/safeFetch";
 import type { Issue } from "@/lib/blockers";
 
@@ -55,6 +55,8 @@ interface Inputs {
   question: string;
   industry: string;
   fresh: boolean;
+  /** Part of a browser-driven site run: a larger rate bucket, same checks. */
+  site: boolean;
 }
 
 function cleanText(value: string, max: number): string {
@@ -62,9 +64,10 @@ function cleanText(value: string, max: number): string {
 }
 
 async function handle(raw: Inputs, headers: Headers) {
-  const limit = checkRateLimit(clientKey(headers));
+  const key = clientKey(headers);
+  const limit = raw.site ? checkRateLimit(`sitepage:${key}`, Date.now(), SITE_PAGE_BUCKET) : checkRateLimit(key);
   if (!limit.allowed) {
-    return fail("rate_limited", "Too many checks from your network. Try again in a minute.", 429, undefined, {
+    return fail("rate_limited", raw.site ? "Site run limit reached for your network. Try again in a few minutes." : "Too many checks from your network. Try again in a minute.", 429, undefined, {
       headers: { "retry-after": String(limit.retryAfterSeconds) },
     });
   }
@@ -88,7 +91,7 @@ async function handle(raw: Inputs, headers: Headers) {
     return fail("video", "We can't measure video. The dataset's influence score is text-based, and video pages were dropped from the analysis.", 422);
   }
   try {
-    const result = await checkUrl(target, { question, industry, fresh: raw.fresh });
+    const result = await checkUrl(target, { question, industry, fresh: raw.fresh, withLinks: raw.site });
     return NextResponse.json(result, { headers: { "cache-control": "no-store" } });
   } catch (err) {
     if (err instanceof PageCheckError) return fetchErrorResponse(err.fetchError, err.issues);
@@ -106,6 +109,7 @@ export async function GET(request: Request) {
       question: params.get("question") ?? params.get("q") ?? "",
       industry: params.get("industry") ?? "all",
       fresh: params.get("fresh") === "1",
+      site: params.get("site") === "1",
     },
     request.headers,
   );
@@ -127,6 +131,7 @@ export async function POST(request: Request) {
       question: str("question"),
       industry: str("industry") || "all",
       fresh: body.fresh === true || body.fresh === "1",
+      site: body.site === true || body.site === "1",
     },
     request.headers,
   );

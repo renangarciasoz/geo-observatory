@@ -12,6 +12,7 @@ import { extractPage } from "./extract";
 import { deriveFeatures, formatFlags } from "./features";
 import { blockerDoc } from "./pageDoc";
 import { FetchError, fetchPage, fetchText, looksLikeChallenge, type FetchedText } from "./safeFetch";
+import { crawlCandidates, extractLinks } from "./site";
 
 export const CANNOT_MEASURE = [
   "Domain Rating or backlinks. There is no free API for it, and the data says it doesn't raise influence anyway.",
@@ -42,7 +43,12 @@ export interface CheckPageOptions {
   fresh: boolean;
   /** Already fetched robots.txt and llms.txt for this host (site mode). */
   siteFiles?: SiteFiles;
+  /** Site run (ADR 0015): also return the page's same-site links so the browser can follow them. */
+  withLinks?: boolean;
 }
+
+/** Links per page handed to a site run. Enough for any navigation; a sitemap carries the rest. */
+export const MAX_LINKS = 300;
 
 export class PageCheckError extends Error {
   fetchError: FetchError;
@@ -84,7 +90,7 @@ export async function checkUrl(target: URL, options: CheckPageOptions): Promise<
   if (page.redirects > 0) {
     warnings.push({ code: "redirected", message: `The link redirected ${page.redirects} time${page.redirects > 1 ? "s" : ""}. We measured the final page.` });
   }
-  return assemble({
+  const result = assemble({
     mode: "url",
     html: page.html,
     url: target.toString(),
@@ -96,6 +102,8 @@ export async function checkUrl(target: URL, options: CheckPageOptions): Promise<
     question: options.question,
     industry: options.industry,
   });
+  if (options.withLinks) result.links = crawlCandidates(extractLinks(page.html, page.finalUrl), target.hostname).slice(0, MAX_LINKS);
+  return result;
 }
 
 export function checkDraft(draft: string, title: string, question: string, industry: string): CheckResult {

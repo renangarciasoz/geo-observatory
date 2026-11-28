@@ -59,11 +59,23 @@ function toc(body: string): { id: string; label: string }[] {
     .map((label) => ({ id: slugify(label), label }));
 }
 
+/**
+ * YAML turns an unquoted `2026-11-28` into a Date object, which React refuses
+ * to render. Dates become `YYYY-MM-DD` strings; anything else is stringified.
+ */
+function dateString(value: unknown): string {
+  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  return value == null ? "" : String(value);
+}
+
 function parse(file: string): Post {
   const raw = readFileSync(path.join(DIR, file), "utf8");
   const { data, content } = matter(raw);
   const slug = file.replace(/\.mdx$/, "");
   const rt = readingTime(content);
+  const sources: Source[] = Array.isArray(data.sources)
+    ? (data.sources as Array<Record<string, unknown>>).map((s) => ({ title: String(s.title ?? ""), url: String(s.url ?? ""), accessed: dateString(s.accessed) }))
+    : [];
   return {
     slug,
     title: String(data.title ?? slug),
@@ -71,9 +83,9 @@ function parse(file: string): Post {
     takeaway: String(data.takeaway ?? ""),
     tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
     platforms: Array.isArray(data.platforms) ? data.platforms.map(String) : ["all"],
-    updated: String(data.updated ?? ""),
+    updated: dateString(data.updated),
     data: Array.isArray(data.data) ? data.data.map(String) : [],
-    sources: Array.isArray(data.sources) ? (data.sources as Source[]) : [],
+    sources,
     order: Number(data.order ?? 999),
     ...rt,
     body: content,

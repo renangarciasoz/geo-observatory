@@ -34,6 +34,8 @@ export interface CheckResult {
   signals: PageSignals;
   comparison: Comparison;
   cannotMeasure: string[];
+  /** Site run only (site=1): same-site links found on the page, for the browser to follow. Never stored. */
+  links?: string[];
 }
 
 export interface CheckFailure {
@@ -43,33 +45,57 @@ export interface CheckFailure {
   issues?: Issue[];
 }
 
-/** One page inside a site check. Summary only: never page text. */
+/** One page inside a site run. Summary only, small enough to keep hundreds in localStorage: never page text. */
 export interface SitePageResult {
   url: string;
+  finalUrl: string;
+  checkedAt: string;
   ok: boolean;
   status: number | null;
   title: string;
   error: string | null;
   wordCount: number | null;
-  /** Ids of the blocker rules that fired. */
-  issues: Issue["id"][];
-  /** Ids of the data-backed checks that failed. */
-  failing: string[];
+  /** Blocker rules that fired, with the fact each rests on. */
+  issues: { id: Issue["id"]; severity: Issue["severity"]; evidence: string }[];
+  /** Data-backed checks that failed, with the one-line reason. */
+  failing: { id: string; note: string }[];
   checklistLine: string | null;
 }
 
-export interface SiteResult {
+/** A whole run, as kept in the visitor's browser (ADR 0015). */
+export interface SiteRun {
+  version: 1;
+  domain: string;
+  industry: string;
+  /** The URL the visitor typed, checked first and shown on top. */
+  first: string | null;
+  question: string;
+  startedAt: string;
+  updatedAt: string;
+  status: "running" | "done" | "stopped" | "limit";
+  source: SiteDiscovery["source"];
+  /** URLs the sitemap listed. */
+  sitemapCount: number;
+  robots: Issue | null;
+  llmsTxt: boolean | null;
+  pages: SitePageResult[];
+  /** Still to check, in order. Empty when done. */
+  queue: string[];
+}
+
+/** What /api/site returns: the pages of a site, not their checks. The browser checks them one by one. */
+export interface SiteDiscovery {
   ok: true;
   domain: string;
-  checkedAt: string;
-  elapsedMs: number;
-  discovered: { source: "sitemap" | "links" | "none"; found: number; checked: number; skipped: number; cap: number };
-  pages: SitePageResult[];
-  /** Blocker id to the URLs it fired on. */
-  byIssue: Record<string, string[]>;
-  /** Check id to the URLs where it fails. */
-  byCheck: Record<string, string[]>;
+  source: "sitemap" | "links" | "none";
+  /** Candidate URLs before filtering. */
+  found: number;
+  /** Same-site page URLs to check, in sitemap order, up to `cap`. */
+  pages: string[];
+  skipped: number;
+  cap: number;
   /** robots.txt verdict for the site root, same rule as the page check. */
   robots: Issue | null;
-  timedOut: boolean;
+  llmsTxt: boolean | null;
+  elapsedMs: number;
 }

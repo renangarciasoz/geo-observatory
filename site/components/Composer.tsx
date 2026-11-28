@@ -16,6 +16,8 @@ interface Props {
   allowDraft?: boolean;
   /** Focus the URL field on mount. Only the home page wants this; anywhere else it scrolls the page. */
   autoFocus?: boolean;
+  /** "site" sends a URL to the whole-site run (home page); "page" re-checks one page (results page). */
+  scope?: "site" | "page";
 }
 
 export const INDUSTRY_LABELS: Record<string, string> = {
@@ -38,7 +40,12 @@ export function buildCheckHref(url: string, question: string, industry: string):
   return `/check?${params.toString()}`;
 }
 
-export function Composer({ initialUrl = "", initialQuestion = "", initialIndustry = "all", expanded = false, allowDraft = false, autoFocus = false }: Props) {
+/** A URL typed on the home page checks the whole site, that page first (ADR 0015). */
+export function buildSiteHref(url: string, question: string, industry: string): string {
+  return buildCheckHref(url, question, industry).replace(/^\/check\?/, "/site?");
+}
+
+export function Composer({ initialUrl = "", initialQuestion = "", initialIndustry = "all", expanded = false, allowDraft = false, autoFocus = false, scope = "page" }: Props) {
   const router = useRouter();
   const id = useId();
   const [tab, setTab] = useState<"url" | "draft">("url");
@@ -89,6 +96,10 @@ export function Composer({ initialUrl = "", initialQuestion = "", initialIndustr
       return;
     }
     setError("");
+    if (scope === "site") {
+      router.push(buildSiteHref(candidate, question, industry));
+      return;
+    }
     markPending(checkKey(candidate, question, industry));
     router.push(buildCheckHref(candidate, question, industry));
   };
@@ -131,7 +142,7 @@ export function Composer({ initialUrl = "", initialQuestion = "", initialIndustr
               className="min-w-0 flex-1 border-transparent bg-transparent py-2.5 text-base hover:border-transparent focus:border-transparent focus:ring-0"
               autoFocus={autoFocus}
             />
-            <PrimaryButton type="submit">Check</PrimaryButton>
+            <PrimaryButton type="submit">{scope === "site" ? "Check the site" : "Check"}</PrimaryButton>
           </div>
         ) : (
           <div className="space-y-2">

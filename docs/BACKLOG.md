@@ -10,7 +10,7 @@ Grouped by area. Each item: why (the finding behind it), acceptance criteria, la
 - Re-check with client-only history, before and after view, sparklines (ADR 0013).
 - "Check a draft": pasted text or HTML measured in memory (`site/lib/draft.ts`).
 - Lint (`eslint-config-next`) and a Playwright screenshot script.
-- Phase 2 (2026-11-28): seven technical blocker rules with evidence (ADR 0014), the checklist line instead of a score (ADR 0012), blockers in the re-check history, site mode for up to 25 pages (ADR 0015), the printable report at `/check/report`, llms.txt in the unproven block.
+- Phase 2 (2026-11-28): seven technical blocker rules with evidence (ADR 0014), the checklist line instead of a score (ADR 0012), blockers in the re-check history, site mode (ADR 0015; first version capped at 25 pages, replaced the same day by browser-driven checking with no cap), the printable report at `/check/report`, llms.txt in the unproven block.
 - Layout and cards (2026-11-28): Container widths and 12-column grid, post layout with table of contents and key-numbers rail, two-column results page, one card system, `/design` page (ADR 0019).
 - Posts (2026-11-28): twelve MDX posts in `site/content/posts` with every number imported from `data/public` through `<Val>`, `<CI>` and `<Chart>`, an "Outside this dataset" box with dated sources, a `/posts` index with tag and platform filters, redirects from the old finding URLs (ADR 0020).
 - Research aggregates (2026-11-28): `site/scripts/research/` with bootstrap CIs, eight new JSON files in `data/public` (question types, domain types, industries, structure, unreadable, top vs rest, model summary, overview), tests on a fixture (ADR 0021). The "export the full model coefficients" item below is covered by `model_summary.json`.
@@ -181,11 +181,11 @@ Acceptance: a release checklist item that opens every source URL in the list and
 
 Label: site. Size: S.
 
-### Site mode progress and larger sites
+### Site mode: printable report and re-check deltas
 
-Why: site mode returns one response after up to 45 s, and stops at 25 pages (ADR 0015).
+Why: the site run is saved in the browser and can be resumed (ADR 0015), but there is no printable or shareable version of it, and "Check again" replaces the old run instead of comparing with it.
 
-Acceptance: streamed progress (one line per page as it finishes); an option to pick which sitemap section to sample; same caps.
+Acceptance: a `/site/report` page like `/check/report`, print CSS, from the saved run; "Check again" keeps the previous run's counts and shows which pages gained or lost a blocker. Nothing server side.
 
 Label: site. Size: M.
 

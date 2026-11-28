@@ -11,9 +11,9 @@ app/
   posts/                index with tag and platform filters; posts/[slug] renders the MDX
   check/                results page (client side, calls /api/check)
   check/report/         printable report, data handed over through sessionStorage, "Download PDF" = print dialog
-  site/                 site mode: up to 25 pages from the sitemap, issues grouped by type
+  site/                 site mode: sitemap plus followed links, checked in the browser, run saved there, overview and per-page rows
   api/check/route.ts    one page: fetch, blockers, measure, compare, checklist, return JSON
-  api/site/route.ts     site mode: sitemap, 3 in flight, 45 s budget, same SSRF rules
+  api/site/route.ts     site discovery: sitemap or home links, robots.txt, llms.txt; 25 s cap, same SSRF rules
   platforms/ seo/ length/ formats/ page-types/   one static page per finding
   methodology/ about/
 components/
@@ -34,7 +34,9 @@ lib/
   robots.ts             robots.txt parser and matcher (RFC 9309)
   crawlers.ts           AI crawler tokens with vendor source and date checked
   checklist.ts          "Blockers: n of 7 found · Data-backed checks: n of 6 passing"
-  site.ts               site mode helpers: sitemap, links, cap, worker pool (ADR 0015)
+  site.ts               site mode helpers: sitemap, links, discovery limit, worker pool (ADR 0015)
+  siteRunner.ts         browser side of site mode: discovery call, then a crawl through /api/check, 3 at a time, following links
+  siteStore.ts          the saved site run per host in localStorage, and the site line (counts, no score)
   effects.ts            the measured effects the checker may cite (ADR 0012)
   actions.ts            action point rules: outside the range and a measured effect
   compare.ts            benchmarks lookup, neutral comparison, page type, actions
@@ -109,6 +111,6 @@ No database, no secrets. The checker route runs on the Node runtime with a 10 se
 
 ## Privacy and limits
 
-The checker never stores submitted pages or their content. It fetches, measures in memory, and returns metrics. Rate limits: 10 page checks per minute and 2 site checks per 10 minutes per client address, per serverless instance. See `docs/adr/0005`, `docs/adr/0010` and `docs/adr/0015`.
+The checker never stores submitted pages or their content. It fetches, measures in memory, and returns metrics. Rate limits per client address, per serverless instance: 10 page checks per minute, 10 site discoveries per 10 minutes, and 2,000 page checks inside a site run per 10 minutes. A site run stops at 2,000 pages. See `docs/adr/0005`, `docs/adr/0010` and `docs/adr/0015`.
 
 Before a release, re-check the crawler tokens in `lib/crawlers.ts` against each vendor's page and update the `checked` dates (`docs/adr/0014`).

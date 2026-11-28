@@ -22,13 +22,12 @@ describe("checkRateLimit", () => {
     expect(checkRateLimit("b", t0 + 10).allowed).toBe(true);
   });
 
-  it("keeps a separate, stricter bucket for site checks", () => {
+  it("keeps a separate bucket for site discoveries", () => {
     const t0 = 4_000_000;
-    expect(checkRateLimit("site:a", t0, SITE_BUCKET).allowed).toBe(true);
-    expect(checkRateLimit("site:a", t0 + 1, SITE_BUCKET).allowed).toBe(true);
-    const third = checkRateLimit("site:a", t0 + 2, SITE_BUCKET);
-    expect(third.allowed).toBe(false);
-    expect(third.retryAfterSeconds).toBeGreaterThan(60);
+    for (let i = 0; i < SITE_BUCKET.limit; i += 1) expect(checkRateLimit("site:a", t0 + i, SITE_BUCKET).allowed).toBe(true);
+    const over = checkRateLimit("site:a", t0 + SITE_BUCKET.limit, SITE_BUCKET);
+    expect(over.allowed).toBe(false);
+    expect(over.retryAfterSeconds).toBeGreaterThan(60);
     expect(checkRateLimit("a", t0 + 2).allowed).toBe(true); // page bucket untouched
   });
 

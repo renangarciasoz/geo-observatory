@@ -14,6 +14,7 @@ import { clearHistory, loadHistory, saveSnapshot, snapshotFrom, type Snapshot, t
 import { NOT_MEASURED, UNPROVEN } from "@/lib/unproven";
 import { displayUrl } from "./CheckClient";
 import { fmtValue, RangeBar, RangeLegend } from "./RangeBar";
+import { SiteTeaser } from "./SiteTeaser";
 import { Sparkline } from "./Sparkline";
 
 export const REPORT_KEY = "geo-observatory:report";
@@ -168,6 +169,12 @@ export function ResultsView({ result, started, onRecheck }: { result: CheckResul
                 </Link>
               </div>
             </Card>
+
+            {mode === "url" && (
+              <div className="mt-4">
+                <SiteTeaser url={input.finalUrl || input.url} industry={input.industry} />
+              </div>
+            )}
 
             <nav aria-label="On this page" className="mt-6 hidden lg:block">
               <ol className="space-y-1.5 text-sm">

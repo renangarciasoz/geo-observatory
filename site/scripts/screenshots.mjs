@@ -25,7 +25,7 @@ const ALL_PAGES = [
   { name: "home", path: "/", wait: "h1" },
   { name: "check-long", path: `/check?url=${encodeURIComponent(LONG)}&q=${encodeURIComponent("What is search engine optimization?")}`, wait: "[data-results], h1" },
   { name: "check-short", path: `/check?url=${encodeURIComponent(SHORT)}`, wait: "[data-results], h1", report: true },
-  { name: "site", path: `/site?domain=${encodeURIComponent(SITE)}`, wait: "[data-site-results]", timeout: 80_000 },
+  { name: "site", path: `/site?domain=${encodeURIComponent(SITE)}`, wait: '[data-site-results="final"]', timeout: 180_000 },
   { name: "post", path: "/posts/length", wait: "h1" },
   { name: "posts", path: "/posts", wait: "h1" },
   { name: "design", path: "/design", wait: "h1" },
@@ -46,6 +46,14 @@ const pages = pick(ALL_PAGES, arg("pages"), "name");
 const widths = pick(ALL_WIDTHS, arg("widths"), "name");
 const themes = pick(ALL_THEMES, arg("themes"));
 console.log(`${pages.length} page(s) x ${widths.length} width(s) x ${themes.length} theme(s)`);
+
+// The site has to be running already; say so instead of dying with a Playwright stack trace.
+try {
+  await fetch(BASE, { signal: AbortSignal.timeout(5000) });
+} catch {
+  console.error(`Nothing is listening at ${BASE}. Start the site in another terminal first (npm run dev, or npm run build && npm start), then run this again.`);
+  process.exit(1);
+}
 
 const browser = await chromium.launch();
 try {

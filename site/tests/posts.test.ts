@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { get, getEstimate, getNumber } from "@/lib/data";
+import { getAllPosts } from "@/lib/posts";
 
 const DIR = path.resolve(__dirname, "..", "content", "posts");
 const files = readdirSync(DIR).filter((f) => f.endsWith(".mdx"));
@@ -20,6 +21,20 @@ describe("posts", () => {
         expect(front, `${f} lacks ${key}`).toContain(key);
       }
       expect(front, `${f} sources need access dates`).toMatch(/accessed: \d{4}-\d{2}-\d{2}/);
+    }
+  });
+
+  it("turns YAML dates into YYYY-MM-DD strings, never Date objects", () => {
+    // YAML parses an unquoted 2026-11-28 as a Date; React cannot render one (build error on /posts/seo).
+    const posts = getAllPosts();
+    expect(posts.length).toBeGreaterThanOrEqual(12);
+    for (const p of posts) {
+      expect(p.updated, `${p.slug} updated`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      for (const s of p.sources) {
+        expect(typeof s.accessed, `${p.slug} source accessed`).toBe("string");
+        expect(s.accessed, `${p.slug} source accessed`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        expect(s.url).toMatch(/^https?:\/\//);
+      }
     }
   });
 

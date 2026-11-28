@@ -5,7 +5,7 @@ import { Container } from "@/components/layout/Container";
 
 export const metadata: Metadata = {
   title: "Check a whole site",
-  description: "Read a site's sitemap, check up to 25 pages for blockers and data-backed checks, and see the issues grouped by type.",
+  description: "Read a site's sitemap, check every page for blockers and data-backed checks in your browser, and see the issues grouped by type.",
 };
 
 export default function SitePage() {
