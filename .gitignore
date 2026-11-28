@@ -36,3 +36,7 @@ data/processed/*
 
 # Local tool settings
 .claude/settings.local.json
+
+# Python virtual environment for scripts/crosscheck_features.py
+.venv/
+__pycache__/
