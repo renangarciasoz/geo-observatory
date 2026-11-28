@@ -5,8 +5,9 @@ import { useEffect, useState } from "react";
 import { LogoMark } from "@/components/Logo";
 import type { CheckResult } from "@/lib/checkTypes";
 import { NOT_MEASURED, UNPROVEN } from "@/lib/unproven";
+import { evidenceLine } from "@/components/cards";
 import { displayUrl } from "./CheckClient";
-import { evidenceLine, REPORT_KEY } from "./ResultsView";
+import { REPORT_KEY } from "./ResultsView";
 
 /**
  * A print-friendly copy of a check. The result comes from sessionStorage,

@@ -14,7 +14,13 @@ app/
   api/site/route.ts     site mode: sitemap, 3 in flight, 45 s budget, same SSRF rules
   platforms/ seo/ length/ formats/ page-types/   one static page per finding
   methodology/ about/
-components/             header, footer, composer, cards, chart frame, charts, results view
+components/
+  layout/Container.tsx  Container (content 68ch, wide 1280px, full), 12-column Grid, Section, PageTitle
+  cards/                one card anatomy: Card, StatCard, PostCard, ActionCard, IssueCard, InfoCard, Callout, ChartCard (ADR 0019)
+  PostLayout.tsx        post page: sticky table of contents, article, right rail with key numbers
+  charts/               Recharts and SVG charts
+  results/, site/       results page, site mode
+app/design/             every token, type style and card in both themes (noindex)
 lib/
   features.ts           page metrics, ported from the dataset pipeline
   extract.ts            main-content extraction with Mozilla Readability, presence signals
@@ -61,7 +67,7 @@ npm run lint \
   && npm run build
 ```
 
-Screenshots of the home page and two results pages, light and dark, at 375 px and 1280 px (needs a running `npm run dev` in another terminal and Playwright's Chromium once):
+Screenshots of the home page, two results pages, the report, site mode, a post and the design page, light and dark, at 375, 1280 and 1600 px (needs a running `npm run dev` in another terminal and Playwright's Chromium once):
 
 ```bash
 npx playwright install chromium \

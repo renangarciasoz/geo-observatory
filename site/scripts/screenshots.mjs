@@ -20,11 +20,14 @@ const pages = [
   { name: "home", path: "/", wait: "h1" },
   { name: "check-long", path: `/check?url=${encodeURIComponent(LONG)}&q=${encodeURIComponent("What is search engine optimization?")}`, wait: "[data-results], h1" },
   { name: "check-short", path: `/check?url=${encodeURIComponent(SHORT)}`, wait: "[data-results], h1", report: true },
-  { name: "site", path: `/site?domain=${encodeURIComponent(SITE)}`, wait: "[data-site-results]", timeout: 70_000 },
+  { name: "site", path: `/site?domain=${encodeURIComponent(SITE)}`, wait: "[data-site-results]", timeout: 80_000 },
+  { name: "post", path: "/length", wait: "h1" },
+  { name: "design", path: "/design", wait: "h1" },
 ];
 const widths = [
   { name: "phone", width: 375, height: 812 },
   { name: "desktop", width: 1280, height: 900 },
+  { name: "wide", width: 1600, height: 1000 },
 ];
 const themes = ["light", "dark"];
 

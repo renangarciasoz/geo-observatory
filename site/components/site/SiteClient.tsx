@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useState, type FormEvent } from "react";
+import { Callout, Card, CardBody, CardTitle, IssueCard, Tag } from "@/components/cards";
 import { INDUSTRY_LABELS } from "@/components/Composer";
-import { IssueCard } from "@/components/results/IssueCardLite";
-import { Callout, Card, Tag } from "@/components/ui";
 import { BLOCKER_RULES } from "@/lib/blockers";
 import type { CheckFailure, SiteResult } from "@/lib/checkTypes";
 import { FORMAT_LABELS } from "@/lib/effects";
@@ -118,7 +117,7 @@ export function SiteClient() {
 
       {state.kind === "error" && (
         <div className="mt-8">
-          <Callout tone="warn" title="Couldn't check this site">
+          <Callout variant="warn" title="Couldn't check this site">
             {state.error.message}
           </Callout>
         </div>
@@ -145,7 +144,7 @@ function SiteResults({ result }: { result: SiteResult }) {
           {result.discovered.checked} checked{result.discovered.skipped ? `, ${result.discovered.skipped} skipped${result.timedOut ? " (time budget)" : ""}` : ""}.{" "}
           {(result.elapsedMs / 1000).toFixed(0)} s.
         </p>
-        <details className="mt-3 rounded-[var(--radius-card)] border border-border bg-surface px-4 py-2">
+        <details className="mt-3 rounded-[var(--card-radius)] border border-border bg-surface px-4 py-2">
           <summary className="cursor-pointer text-sm font-medium">Pages checked ({result.pages.length})</summary>
           <ol className="mt-2 max-h-72 space-y-1 overflow-y-auto text-sm">
             {result.pages.map((p) => (
@@ -177,19 +176,17 @@ function SiteResults({ result }: { result: SiteResult }) {
         ) : (
           <ul className="mt-3 space-y-3">
             {issueGroups.map((g) => (
-              <li key={g.rule.id}>
-                <Card>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className={`font-mono text-xs uppercase ${g.rule.severity === "blocker" ? "text-warn" : "text-muted"}`}>{g.rule.severity}</span>
-                    <p className="font-semibold">{g.rule.title}</p>
-                    <Tag>
-                      {g.urls.length} page{g.urls.length === 1 ? "" : "s"}
-                    </Tag>
-                  </div>
-                  <p className="mt-1 text-sm text-muted">{g.rule.what}</p>
-                  <PageList urls={g.urls} />
-                </Card>
-              </li>
+              <Card key={g.rule.id} as="li" tone={g.rule.severity === "blocker" ? "danger" : "warn"}>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className={`font-mono text-xs uppercase ${g.rule.severity === "blocker" ? "text-warn" : "text-muted"}`}>{g.rule.severity}</span>
+                  <CardTitle>{g.rule.title}</CardTitle>
+                  <Tag>
+                    {g.urls.length} page{g.urls.length === 1 ? "" : "s"}
+                  </Tag>
+                </div>
+                <CardBody>{g.rule.what}</CardBody>
+                <PageList urls={g.urls} />
+              </Card>
             ))}
           </ul>
         )}
@@ -202,17 +199,15 @@ function SiteResults({ result }: { result: SiteResult }) {
         ) : (
           <ul className="mt-3 space-y-3">
             {checkGroups.map(([id, urls]) => (
-              <li key={id}>
-                <Card>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-semibold">{CHECK_LABELS[id] ?? id}</p>
-                    <Tag>
-                      {urls.length} page{urls.length === 1 ? "" : "s"}
-                    </Tag>
-                  </div>
-                  <PageList urls={urls} />
-                </Card>
-              </li>
+              <Card key={id} as="li">
+                <div className="flex flex-wrap items-center gap-2">
+                  <CardTitle>{CHECK_LABELS[id] ?? id}</CardTitle>
+                  <Tag>
+                    {urls.length} page{urls.length === 1 ? "" : "s"}
+                  </Tag>
+                </div>
+                <PageList urls={urls} />
+              </Card>
             ))}
           </ul>
         )}
@@ -220,7 +215,7 @@ function SiteResults({ result }: { result: SiteResult }) {
 
       <details className="rise rise-3">
         <summary className="cursor-pointer text-lg">Per-page table</summary>
-        <div className="mt-3 overflow-x-auto rounded-[var(--radius-card)] border border-border bg-surface">
+        <div className="mt-3 overflow-x-auto rounded-[var(--card-radius)] border border-border bg-surface">
           <table className="w-full min-w-[640px] text-sm">
             <thead className="text-left text-xs text-muted">
               <tr className="border-b border-border">

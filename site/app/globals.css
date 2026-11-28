@@ -59,6 +59,83 @@
   color-scheme: dark;
 }
 
+/* Scoped theme previews for /design. Same values as the blocks above. */
+.theme-light {
+  --bg: #faf7f2;
+  --surface: #ffffff;
+  --surface-2: #f3ede4;
+  --border: #e6dfd4;
+  --text: #1c1917;
+  --muted: #6b6460;
+  --accent: #c2410c;
+  --accent-strong: #ea580c;
+  --accent-soft: #ffedd5;
+  --on-accent: #ffffff;
+  --ok: #15803d;
+  --warn: #b45309;
+  color-scheme: light;
+}
+
+.theme-dark {
+  --bg: #161311;
+  --surface: #211d1a;
+  --surface-2: #2a2521;
+  --border: #38312b;
+  --text: #f3ede6;
+  --muted: #aaa39c;
+  --accent: #fb923c;
+  --accent-strong: #fb923c;
+  --accent-soft: #3a2415;
+  --on-accent: #1c1917;
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  color-scheme: dark;
+}
+
+/* Card tokens (ADR 0019): one radius, one padding scale, one hover, one focus. */
+:root {
+  --card-radius: 18px;
+  --card-pad: 20px;
+  --card-pad-tight: 16px;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --card-pad: 24px;
+    --card-pad-tight: 18px;
+  }
+}
+
+.card {
+  border-width: 1px;
+  border-style: solid;
+  border-radius: var(--card-radius);
+  padding: var(--card-pad);
+  color: var(--text);
+}
+
+.card-tight {
+  padding: var(--card-pad-tight);
+}
+
+.card-interactive {
+  transition:
+    transform 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+}
+
+.card-interactive:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);

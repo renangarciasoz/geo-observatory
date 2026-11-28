@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import { InfoCard, PostCard } from "@/components/cards";
 import { Composer, FocusChip } from "@/components/Composer";
 import { FindingSpot, HeroIllustration } from "@/components/illustrations";
-import { Chip, Container, LinkCard, Section } from "@/components/ui";
+import { Container, Section } from "@/components/layout/Container";
+import { Chip } from "@/components/ui";
 import { FINDINGS } from "@/lib/findings";
+import { readingTime } from "@/lib/keyNumbers";
 
 export const metadata: Metadata = {
   title: "geo-observatory: will AI answers lean on your page?",
@@ -31,20 +34,25 @@ const FAQ = [
   },
 ];
 
+const STEPS = [
+  ["Fetch", "Your page like a plain crawler, plus robots.txt, with a 10 second limit. No JavaScript runs."],
+  ["Check", "Seven blocker rules with evidence (status, noindex, robots.txt for AI crawlers, canonical, thin HTML, paywall, title), then the metrics the dataset measured."],
+  ["Compare", "Your numbers next to the top sources of the same length and industry. Only changes with a measured effect become actions."],
+];
+
 export default function HomePage() {
   return (
     <>
       <Section className="pt-8 sm:pt-14">
-        <Container wide>
-          <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-            <div>
-              <h1 className="text-[2.25rem] leading-[1.08] sm:text-[3.25rem]">Will AI answers lean on your page?</h1>
+        <Container>
+          <div className="grid items-center gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <h1 className="text-[2.25rem] leading-[1.08] sm:text-[3.25rem] xl:text-[3.75rem]">Will AI answers lean on your page?</h1>
               <p className="mt-4 max-w-[52ch] text-lg text-muted">
-                Paste a URL. We measure it the way a dataset of 23,000 AI citations was measured, and show you where it stands against the
-                pages ChatGPT, Google and Perplexity actually relied on.
+                Paste a URL. We measure it the way a dataset of 23,000 AI citations was measured, and show you where it stands against the pages ChatGPT, Google and Perplexity actually relied on.
               </p>
             </div>
-            <div className="mx-auto w-full max-w-[380px] text-text lg:max-w-none">
+            <div className="mx-auto w-full max-w-[380px] text-text lg:col-span-5 lg:max-w-none">
               <HeroIllustration className="h-auto w-full" />
             </div>
           </div>
@@ -63,16 +71,14 @@ export default function HomePage() {
       </Section>
 
       <Section id="findings" className="pt-0">
-        <Container wide>
+        <Container>
           <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-2xl">What we found</h2>
             <p className="text-sm text-muted">23,337 citations, 3 platforms, 602 prompts</p>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {FINDINGS.map((f) => (
-              <LinkCard key={f.slug} href={f.href} title={f.title} tags={f.tags} art={<FindingSpot slug={f.slug} />}>
-                {f.short}
-              </LinkCard>
+              <PostCard key={f.slug} href={f.href} title={f.title} takeaway={f.short} tags={f.tags} readingTime={readingTime(f)} art={<FindingSpot slug={f.slug} />} />
             ))}
           </div>
         </Container>
@@ -82,25 +88,19 @@ export default function HomePage() {
         <Container>
           <h2 className="text-2xl">How it works</h2>
           <ol className="mt-6 grid gap-4 sm:grid-cols-3">
-            {[
-              ["Fetch", "We fetch your page like a plain crawler, plus robots.txt, with a 10 second limit. No JavaScript runs."],
-              ["Check", "Seven blocker rules with evidence (status, noindex, robots.txt for AI crawlers, canonical, thin HTML, paywall, title), then the metrics the dataset measured."],
-              ["Compare", "Your numbers next to the top sources of the same length and industry. Only changes with a measured effect become actions."],
-            ].map(([title, body], i) => (
-              <li key={title} className="rounded-[var(--radius-card)] border border-border bg-surface p-5">
-                <p className="font-mono text-xs text-accent">0{i + 1}</p>
-                <p className="mt-1 font-semibold">{title}</p>
-                <p className="mt-1 text-sm text-muted">{body}</p>
-              </li>
+            {STEPS.map(([title, body], i) => (
+              <InfoCard key={title} eyebrow={`0${i + 1}`} title={title}>
+                {body}
+              </InfoCard>
             ))}
           </ol>
         </Container>
       </Section>
 
       <Section className="pt-0">
-        <Container>
+        <Container width="content">
           <h2 className="text-2xl">Questions</h2>
-          <div className="mt-6 divide-y divide-border rounded-[var(--radius-card)] border border-border bg-surface">
+          <div className="mt-6 divide-y divide-border rounded-[var(--card-radius)] border border-border bg-surface">
             {FAQ.map((item) => (
               <details key={item.q} className="group px-5 py-4">
                 <summary className="cursor-pointer list-none font-medium [&::-webkit-details-marker]:hidden">

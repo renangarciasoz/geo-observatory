@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DATA_URL, REPO_URL } from "@/components/SiteFooter";
-import { Container, PageTitle } from "@/components/ui";
+import { Container, PageTitle } from "@/components/layout/Container";
 
 export const metadata: Metadata = {
   title: "About",
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <Container className="py-8 sm:py-12">
+    <Container width="content" className="py-8 sm:py-12">
       <PageTitle title="About" lede="A small public tool that grew out of a class project." />
       <div className="space-y-10 text-base leading-7">
         <section className="space-y-3">

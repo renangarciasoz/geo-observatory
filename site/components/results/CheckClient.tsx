@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { Callout, IssueCard } from "@/components/cards";
 import { Composer, DRAFT_KEY } from "@/components/Composer";
-import { Callout } from "@/components/ui";
 import type { CheckFailure, CheckResult } from "@/lib/checkTypes";
 import { consumePending, markPending } from "@/lib/pending";
 import type { Issue } from "@/lib/blockers";
-import { IssueCard } from "./IssueCardLite";
 import { ResultsView } from "./ResultsView";
 
 /**
@@ -194,9 +193,7 @@ function LoadingView({ url }: { url: string }) {
         <div className="skeleton h-40 sm:col-span-2" />
       </div>
       <div className="mt-6">
-        <Callout>
-          <p>While you wait: pages under 100 words were barely used by any platform. Length is the strongest signal in the data.</p>
-        </Callout>
+        <Callout variant="neutral">While you wait: pages under 100 words were barely used by any platform. Length is the strongest signal in the data.</Callout>
       </div>
     </div>
   );

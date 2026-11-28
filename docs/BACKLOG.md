@@ -11,6 +11,7 @@ Grouped by area. Each item: why (the finding behind it), acceptance criteria, la
 - "Check a draft": pasted text or HTML measured in memory (`site/lib/draft.ts`).
 - Lint (`eslint-config-next`) and a Playwright screenshot script.
 - Phase 2 (2026-11-28): seven technical blocker rules with evidence (ADR 0014), the checklist line instead of a score (ADR 0012), blockers in the re-check history, site mode for up to 25 pages (ADR 0015), the printable report at `/check/report`, llms.txt in the unproven block.
+- Layout and cards (2026-11-28): Container widths and 12-column grid, post layout with table of contents and key-numbers rail, two-column results page, one card system, `/design` page (ADR 0019).
 
 ## Analysis
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Container, PageTitle } from "@/components/ui";
+import { Container, PageTitle } from "@/components/layout/Container";
 import { benchmarks } from "@/lib/benchmarks";
 import { DATA_URL, REPO_URL } from "@/components/SiteFooter";
 
@@ -30,7 +30,7 @@ function H2({ id, children }: { id: string; children: ReactNode }) {
 
 export default function MethodologyPage() {
   return (
-    <Container className="py-8 sm:py-12">
+    <Container width="content" className="py-8 sm:py-12">
       <PageTitle title="Methodology" lede="Short version of how the numbers on this site were made, and what they can and can't say." />
 
       <nav aria-label="On this page" className="mb-10 text-sm text-muted">
