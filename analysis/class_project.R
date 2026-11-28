@@ -13,42 +13,116 @@
 # -----------------------------------------------------------------------------
 # 1. Setup and packages
 # -----------------------------------------------------------------------------
-# TODO: load packages (see analysis/packages.R for the install list).
-# TODO: set a default ggplot theme and a colour scale used across all plots.
-# TODO: define paths: data/raw, data/processed, data/public, analysis/reports.
-# TODO: set a seed if anything random is used (sampling, jitter).
-
+library(tidyverse)
+library(skimr)
+library(naniar)
+library(visdat)
+library(janitor)
+library(corrplot)
 
 # -----------------------------------------------------------------------------
 # 2. Data acquisition and audit
 # -----------------------------------------------------------------------------
-# TODO: read the four CSVs from data/raw (all are UTF-8 with a BOM; the
-#       features file and two SEO files use CRLF line endings).
-# TODO: check dimensions against docs/DATA_NOTES.md
-#       (features_all_platforms_72.csv should be 23,745 x 72).
-# TODO: audit missingness (naniar / visdat) and column types (skimr).
-# TODO: note the three SEO files have Chinese headers; map them to English
-#       names using the table in docs/DATA_NOTES.md.
-# TODO: audit the known issues: repeated header rows in the ChatGPT SEO file,
-#       column-shifted rows in the Perplexity SEO file, fetch_ok = FALSE rows.
-
+geo <- read_csv("data/raw/features_all_platforms_72.csv")
+dim(geo)
+glimpse(geo)
+skim(geo)
+table(fetch_ok = geo$fetch_ok, zero_words = geo$cit_word_count == 0)
+# - 5,594 pages failed to download and have 0 in every page metric. Those zeros are really missing.
+# - Another 635 downloaded but came back empty (probably JS-rendered or blocked pages).
+# - So 6,229 rows (26%) have no usable page content. Keep them for platform/domain questions,
+#   set the page metrics to NA in cleaning.
+gg_miss_var(geo)
+set.seed(123)
+vis_miss(geo[sample(nrow(geo), 2000), ])
+summary(geo$cit_list_density)
+summary(geo$cit_avg_sentence_length)
+sum(geo$cit_list_density > 5)
+# - Explicit NAs look small (2.2%), mostly error_class, category, cit_title and cit_language.
+# - But the real gap is hidden: 26% of pages have 0 in every page metric because they were never read.
+# - category is missing for 28% of rows, the only explicit NA that matters for the analysis.
+# - Parsing errors: cit_list_density up to 580 (87 rows above 5) and sentences up to 2,625 words.
 
 # -----------------------------------------------------------------------------
 # 3. Data cleaning and transformation
 # -----------------------------------------------------------------------------
-# TODO: rename SEO columns to snake_case English.
-# TODO: drop repeated header rows and column-shifted rows in the SEO files.
-# TODO: set page metrics to NA where fetch_ok == FALSE (they are stored as 0).
-# TODO: strip ?utm_* and other tracking parameters from url before any
-#       URL or domain based grouping.
-# TODO: handle "-" and blank values in backlinks, traffic, keywords.
-# TODO: decide how to treat missing category (about 28% of rows) and
-#       non-English pages (cit_language == "zh").
-# TODO: join Final_DR (0 to 1000 scale) from the SEO files to the features
-#       file. Candidate keys: domain <-> 引用域名 and question <-> prompt,
-#       within platform.
-# TODO: save the cleaned table to data/processed.
+geo$has_content <- geo$fetch_ok & geo$cit_word_count > 0
+table(geo$has_content, useNA = "ifany")
 
+geo <- geo %>%
+  mutate(across(starts_with("cit_") & where(is.numeric),
+                ~ ifelse(has_content, .x, NA)))
+geo <- geo %>%
+  mutate(across(starts_with("cit_") & where(is.logical),
+                ~ ifelse(has_content, .x, NA)))
+# - Pages with no content (never downloaded or empty) now have NA in every cit_ metric
+#   instead of fake zeros. 6,229 rows.
+
+summary(geo$cit_word_count)
+table(geo$cit_has_numbers, useNA = "ifany")
+
+sum(geo$cit_list_density > 5, na.rm = TRUE)
+sum(geo$cit_avg_sentence_length > 100, na.rm = TRUE)
+
+geo <- geo %>%
+  mutate(
+    cit_list_density = ifelse(cit_list_density > 5, NA, cit_list_density),
+    cit_avg_sentence_length = ifelse(cit_avg_sentence_length > 100, NA, cit_avg_sentence_length)
+  )
+# - Parsing errors set to NA: list density above 5 (87 rows) and sentences over 100 words (56 rows).
+
+geo$category <- sub("A_", "", geo$category)
+geo$category[is.na(geo$category)] <- "Uncategorized"
+table(geo$category, useNA = "ifany")
+# - Removed the "A_" prefix from category and filled the 6,706 missing ones with "Uncategorized".
+
+geo <- geo %>% filter(is.na(cit_language) | cit_language != "zh")
+nrow(geo)
+# - Dropped 408 Chinese pages (kept pages with unknown language, those are the ones never read).
+
+geo <- geo %>%
+  mutate(across(c(platform, category, question_type, domain_type), as.factor))
+levels(geo$platform)
+# - Converted platform, category, question_type and domain_type to factors.
+
+seo <- bind_rows(
+  read_csv("data/raw/chatgpt_results_with_prompt.csv", col_types = cols(.default = "c")),
+  read_csv("data/raw/Google_results_with_prompt.csv", col_types = cols(.default = "c")),
+  read_csv("data/raw/perplexity_results_with_prompt.csv", col_types = cols(.default = "c"))
+)
+names(seo)
+# - The 3 SEO files don't agree on column types (Domain Rank is text in one, number in another),
+#   so I read everything as text first and convert only domain_rating to numeric.
+
+seo <- seo[, c(4, 17)]
+names(seo) <- c("domain", "domain_rating")
+
+seo$domain_rating <- as.numeric(seo$domain_rating)
+
+seo <- seo %>%
+  filter(!is.na(domain_rating)) %>%
+  distinct(domain, .keep_all = TRUE)
+nrow(seo)
+
+geo <- geo %>% left_join(seo, by = "domain")
+mean(!is.na(geo$domain_rating))
+summary(geo$domain_rating)
+
+geo$domain_rating <- geo$domain_rating / 10
+# - Joined Domain Rating from the SEO files by domain: 5,592 domains, 91.8% of rows matched.
+#   The other 1,916 rows stay NA (domains the SEO tool couldn't rate).
+# - DR came on a 0-1000 scale, divided by 10 to match the usual 0-100 DR scale.
+
+geo <- geo %>% select(-c(display_name, url, cit_title, status_code, error_class))
+dim(geo)
+
+write_csv(geo, "data/processed/geo_clean.csv")
+gg_miss_var(geo)
+
+# - Dropped columns not used in the analysis (display_name, url, cit_title, status_code, error_class).
+# - Clean table: 23,337 rows x 69 columns, saved to data/processed/geo_clean.csv.
+# - After cleaning, the hidden missingness is visible: ~6,200 NAs in every cit_ metric
+#   and ~1,900 in domain_rating. category has none now.
 
 # -----------------------------------------------------------------------------
 # 4. Univariate exploration
