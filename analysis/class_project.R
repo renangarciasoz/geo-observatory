@@ -365,13 +365,76 @@ corrplot(cor_matrix, method = "color", type = "upper",
 # -----------------------------------------------------------------------------
 # 6. Feature engineering
 # -----------------------------------------------------------------------------
-# TODO: within-answer measures: influence relative to the answer's mean or
-#       max, rank share, number of citations in the same answer.
-# TODO: page length bins and structure density features
-#       (headings per 1000 words, list items per 1000 words).
-# TODO: content format flags from cit_has_* columns and llm_* labels.
-# TODO: DR bands (for example low, mid, high) for plotting.
+geo <- geo %>%
+  group_by(platform) %>%
+  mutate(influence_pct = percent_rank(influence_score)) %>%
+  ungroup()
 
+geo %>%
+  group_by(platform) %>%
+  summarise(median_raw = median(influence_score), median_pct = median(influence_pct))
+# - influence_pct: influence as a percentile within each platform (0 = lowest, 1 = highest).
+#   Raw medians are very different (ChatGPT 0.251 vs Perplexity 0.02), percentile medians are all 0.5,
+#   so pages can now be compared across platforms. Ties at 0 influence share the same percentile.
+
+geo <- geo %>%
+  mutate(
+    is_top_source   = influence_rank == 1,
+    log_words       = log10(cit_word_count),
+    headings_per_1k = ifelse(cit_word_count >= 100, cit_heading_total / cit_word_count * 1000, NA),
+    n_formats       = cit_has_numbers + cit_has_definition + cit_has_howto +
+      cit_has_comparison + cit_has_qa_format,
+    dr_band         = cut(domain_rating, breaks = c(0, 40, 70, 100),
+                          labels = c("Low (0-40)", "Mid (40-70)", "High (70-100)"),
+                          include.lowest = TRUE)
+  )
+table(geo$is_top_source)
+summary(geo$headings_per_1k)
+table(geo$n_formats, useNA = "ifany")
+table(geo$dr_band, useNA = "ifany")
+# - is_top_source: TRUE when the page was the #1 source of its answer (__ pages), used in the logistic model.
+# - log_words: log10 of page length, fixes the skew.
+# - headings_per_1k: headings per 1,000 words, measures structure without measuring size
+#   (word count and headings were 0.68 correlated). Only for pages with 100+ words. Median 4.4.
+# - n_formats: how many of the 5 formats a page has (0-5). Most pages have 1-3, only 106 have all 5.
+# - dr_band: Low (0-40), Mid (40-70), High (70-100) Domain Rating.
+# - log_words: log10 of page length, fixes the skew. length_band was created in section 5.
+
+geo %>%
+  filter(has_content) %>%
+  summarise(
+    words_raw       = cor(cit_word_count, influence_pct, use = "complete.obs"),
+    log_words       = cor(log_words, influence_pct, use = "complete.obs"),
+    headings_raw    = cor(cit_heading_total, influence_pct, use = "complete.obs"),
+    headings_per_1k = cor(headings_per_1k, influence_pct, use = "complete.obs"),
+    n_formats       = cor(n_formats, influence_pct, use = "complete.obs")
+  )
+
+geo %>%
+  filter(has_content) %>%
+  group_by(n_formats) %>%
+  summarise(top_rate = mean(is_top_source)) %>%
+  ggplot(aes(x = factor(n_formats), y = top_rate)) +
+  geom_col(fill = "steelblue") +
+  scale_y_continuous(labels = scales::percent) +
+  labs(title = "Each extra content format raises the odds of being the #1 source", x = "Number of content formats on the page", y = "Share that were the #1 source")
+# - Value of new features (correlation with influence_pct): log_words 0.55 vs 0.27 for raw word count,
+#   n_formats 0.43. headings_per_1k is only 0.17 vs 0.28 for raw headings, so the headings effect
+#   was mostly page size.
+# - Normalizing influence by platform also helped: raw influence vs word count was only 0.19.
+# - Pages with no formats were the #1 source 4.9% of the time, pages with all 5 about 18%
+#   (only 106 pages have all 5).
+
+features <- c("platform", "category", "domain_type", "question_type", "domain_rating",
+              "log_words", "headings_per_1k", "n_formats", "cit_has_numbers",
+              "cit_has_definition", "cit_has_howto", "cit_has_comparison",
+              "cit_has_qa_format", "title_question_match")
+
+write_csv(geo, "data/processed/geo_features.csv")
+# - Final feature vector for modeling: platform, category, domain_type, question_type, domain_rating,
+#   log_words, headings_per_1k, n_formats, the 5 format flags and title_question_match.
+# - Response variables: influence_pct (linear) and is_top_source (logistic).
+# - Left out on purpose: the columns used to build influence_score.
 
 # -----------------------------------------------------------------------------
 # 7. Descriptive modeling
