@@ -46,7 +46,8 @@ sum(geo$cit_list_density > 5)
 # -----------------------------------------------------------------------------
 # 3. Data cleaning and transformation
 # -----------------------------------------------------------------------------
-geo$has_content <- geo$fetch_ok & geo$cit_word_count > 0
+geo$has_content <- geo$fetch_ok & geo$cit_word_count > 0 & !grepl("youtube.com", geo$domain)
+# - YouTube pages are videos, the scraper only got the site footer (~21 words), so they count as no content too.
 table(geo$has_content, useNA = "ifany")
 
 geo <- geo %>%
@@ -127,6 +128,104 @@ gg_miss_var(geo)
 # -----------------------------------------------------------------------------
 # 4. Univariate exploration
 # -----------------------------------------------------------------------------
+ggplot(geo, aes(x = platform)) +
+  geom_bar(fill = "steelblue") +
+  labs(title = "Perplexity cites more than twice as many sources as ChatGPT", x = "AI platform", y = "Number of citations")
+
+geo %>%
+  group_by(platform) %>%
+  summarise(answers = n_distinct(record_id),
+            citations = n(),
+            per_answer = citations / answers)
+
+# - ChatGPT uses about 7 sources per answer, Google 15 and Perplexity 17.5.
+#   Perplexity cites more than twice as many sources as ChatGPT, so each ChatGPT source carries more weight.
+# - Google answered fewer questions (555), probably because AI Overviews don't show for every search.
+
+ggplot(geo, aes(y = fct_rev(fct_infreq(domain_type)))) +
+  geom_bar(fill = "steelblue") +
+  labs(title = "Commercial sites make up most AI citations", x = "Number of citations", y = "Domain type")
+
+# - Commercial sites are about 64% of all citations, far ahead of nonprofit and news.
+#   Academic, government and encyclopedia sources are a small share, so the AIs aren't mostly
+#   citing "authority" sources. Note that "commercial" is a broad bucket.
+
+ggplot(geo, aes(y = fct_rev(fct_infreq(category)))) +
+  geom_bar(fill = "steelblue") +
+  labs(title = "Industries are balanced by design, but 27% of citations have no industry", x = "Number of citations", y = "Industry")
+# - The 6 industries have about the same number of citations (~2,750-3,100), the experiment was designed that way.
+# - Uncategorized is the biggest group (~27%), so industry comparisons only use about 3/4 of the data.
+
+
+ggplot(geo, aes(y = fct_rev(fct_infreq(question_type)))) +
+  geom_bar(fill = "steelblue") +
+  labs(title = "Most questions ask what something is or why", x = "Number of citations", y = "Question type")
+# - "what is" and "why" questions are the most common, how-to, list and opinion are rare.
+# - "other" is the largest group (~7,500), the classifier couldn't label about a third of the questions.
+
+ggplot(geo, aes(x = cit_word_count)) +
+  geom_histogram(bins = 50, fill = "steelblue", color = "white") +
+  scale_x_log10() +
+  labs(title = "Most cited pages are full articles, around 500 to 3,000 words", x = "Page word count (log scale)", y = "Number of citations")
+summary(geo$cit_word_count)
+# - Pages are usually 500-3,000 words, log scale needed because of the long tail.
+# - The first version showed a spike at exactly 21 words: ~1,000 YouTube videos where only the footer
+#   was scraped. Fixed in cleaning.
+# - A smaller group of short pages (10-100 words) is left, probably paywalls or thin pages.
+
+ggplot(geo, aes(x = domain_rating)) +
+  geom_histogram(bins = 40, fill = "steelblue", color = "white") +
+  labs(title = "AI answers cite sites across the whole authority range", x = "Domain Rating (0-100)", y = "Number of citations")
+summary(geo$domain_rating)
+# - Median DR is 57.6, but a quarter of citations come from sites with DR below 41.
+# - The spikes at the top are a few social and user-content platforms cited many times:
+#   YouTube (993), Reddit (411), LinkedIn (211), Facebook (207), Instagram (97).
+# - 1,916 rows have no DR (domains the SEO tool couldn't rate)
+
+ggplot(geo, aes(x = cit_heading_total + 1)) +
+  geom_boxplot(fill = "steelblue") +
+  scale_x_log10() +
+  labs(title = "More than a third of cited pages have no headings at all",
+       x = "Headings per page + 1 (log scale)") +
+  theme(axis.text.y = element_blank(), axis.ticks.y = element_blank())
+summary(geo$cit_heading_total)
+mean(geo$cit_heading_total == 0, na.rm = TRUE)
+# - 36.6% of cited pages have zero headings, median is 2 and half of the pages have 0 to 10.
+# - Mean (8.4) is pulled up by a few huge pages with up to 413 headings (docs, index pages).
+# - So AIs cite a lot of unstructured pages. Checked against influence in section 5.
+
+formats <- geo %>%
+  summarise(across(c(cit_has_numbers, cit_has_definition, cit_has_howto,
+                     cit_has_comparison, cit_has_qa_format),
+                   ~ mean(.x, na.rm = TRUE)))
+formats
+
+formats_long <- formats %>%
+  pivot_longer(everything(), names_to = "format", values_to = "share")
+formats_long
+
+formats_long$format <- sub("cit_has_", "", formats_long$format)
+formats_long$format <- gsub("_", " ", formats_long$format)
+
+ggplot(formats_long, aes(x = share, y = reorder(format, share))) +
+  geom_col(fill = "steelblue") +
+  scale_x_continuous(labels = scales::percent) +
+  labs(title = "Most cited pages include numbers and definitions, few use a Q&A format", x = "Share of cited pages", y = "Content format")
+# - 68% of cited pages have numbers and 51% have definitions, how-to and comparisons are about 25% each.
+# - Only 4.8% use a Q&A format, even though "add an FAQ" is common GEO advice. Checked against influence in section 5.
+
+answers <- geo %>% distinct(record_id, .keep_all = TRUE)
+nrow(answers)
+
+ggplot(answers, aes(x = total_citations)) +
+  geom_histogram(binwidth = 1, fill = "steelblue", color = "white") +
+  labs(title = "AI answers usually cite between 5 and 20 sources", x = "Sources cited in one answer", y = "Number of answers")
+summary(answers$total_citations)
+# - One row per answer (1,751 answers). Median 15 sources, mean 13.6.
+# - Two groups: one around 5-12 sources and a sharp peak at 16-20, almost nothing above 20.
+#   Matches the platform split (ChatGPT ~7 per answer, Google and Perplexity 15-17), checked in section 5.
+
+
 # TODO: distribution of influence_score overall and per platform.
 # TODO: distributions of page length (cit_word_count), structure counts
 #       (headings, lists, tables, images), and Final_DR.
