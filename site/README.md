@@ -16,8 +16,9 @@ app/
   site/                 site mode: sitemap plus followed links, checked in the browser, run saved there, overview and per-page rows
   api/check/route.ts    one page: fetch, blockers, measure, compare, checklist, return JSON
   api/site/route.ts     site discovery: sitemap or home links, robots.txt, llms.txt; 25 s cap, same SSRF rules
-  methodology/          method, the published files, Dataset JSON-LD
-  about/                author page, attribution, privacy
+  methodology/          method, the published tables, the readiness score, site runs, reuse; Dataset JSON-LD
+  about/                author page, attribution, privacy (a utility page: checked, not scored)
+  glossary/             every term in a sentence or two, with anchors (a utility page)
   sitemap.ts robots.ts  generated from lib/routes.ts, lib/posts.ts and lib/crawlers.ts
   not-found.tsx         the 404 page
   opengraph-image.tsx   the site's Open Graph image

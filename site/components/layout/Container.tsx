@@ -24,9 +24,9 @@ export function Grid({ children, className = "" }: { children: ReactNode; classN
   return <div className={`grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8 ${className}`}>{children}</div>;
 }
 
-export function Section({ children, id, className = "" }: { children: ReactNode; id?: string; className?: string }) {
+export function Section({ children, id, className = "", ...rest }: { children: ReactNode; id?: string; className?: string; "aria-labelledby"?: string; "aria-label"?: string }) {
   return (
-    <section id={id} className={`py-12 sm:py-16 ${className}`}>
+    <section id={id} className={`py-12 sm:py-16 ${className}`} {...rest}>
       {children}
     </section>
   );

@@ -7,7 +7,7 @@ platforms: [all]
 published: 2026-11-28
 updated: 2026-11-28
 order: 6
-data: [question_types]
+data: [question_types, top_vs_rest]
 sources:
   - title: "GEO Citation Lab, dataset and pipeline (GitHub)"
     url: "https://github.com/yaojingang/GEOLab"
@@ -16,6 +16,8 @@ sources:
     url: "https://developers.google.com/search/docs/appearance/ai-features"
     accessed: 2026-11-28
 ---
+
+A question type is the dataset's label for the shape of a prompt, assigned by a short rule list on its wording: what-is, why, how-to, comparison, list, which, opinion, and other for the prompts that matched no rule. The type does not change how many sources an answer carries; it does change how much a cited page gets used. Pages cited for why questions sit at a median influence percentile of <CI f="question_types" p="groups[question_type=why&platform=all].median_influence_pct" d={1} />, compared to <CI f="question_types" p="groups[question_type=what_is&platform=all].median_influence_pct" d={1} /> for pages cited for what-is questions.
 
 ## The question
 
@@ -39,6 +41,42 @@ The sources-per-answer chart is the one to look at if you think question type dr
 
 The top-vs-rest difference in words is positive for every question type with enough data: top sources for what-is questions are <CI f="question_types" p="groups[question_type=what_is&platform=all].top_vs_rest.words" d={0} k="signed" /> words longer than the other cited pages, for why questions <CI f="question_types" p="groups[question_type=why&platform=all].top_vs_rest.words" d={0} k="signed" />. Length wins everywhere.
 
+## Type by type
+
+The eight types differ in size by an order of magnitude, which is why some have tight intervals and others wide ones. Platforms pooled, pages with text where a rate is involved.
+
+What-is questions are the largest labelled group, <Val f="question_types" p="groups[question_type=what_is&platform=all].citations" k="int" /> citations across <Val f="question_types" p="groups[question_type=what_is&platform=all].answers" k="int" /> answers. The median cited page sits at <CI f="question_types" p="groups[question_type=what_is&platform=all].median_influence_pct" d={1} /> and <Pct f="question_types" p="groups[question_type=what_is&platform=all].top_source_rate" d={1} /> of cited pages with text led their answer. The number one source is <CI f="question_types" p="groups[question_type=what_is&platform=all].top_vs_rest.words" d={0} k="signed" /> words longer than the median of the other cited pages.
+
+Why questions have <Val f="question_types" p="groups[question_type=why&platform=all].citations" k="int" /> citations across <Val f="question_types" p="groups[question_type=why&platform=all].answers" k="int" /> answers, a median of <CI f="question_types" p="groups[question_type=why&platform=all].median_influence_pct" d={1} />, the highest of the large groups, and a top-source rate of <Pct f="question_types" p="groups[question_type=why&platform=all].top_source_rate" d={1} />. The number one source is <CI f="question_types" p="groups[question_type=why&platform=all].top_vs_rest.words" d={0} k="signed" /> words longer than the rest.
+
+Which questions have <Val f="question_types" p="groups[question_type=which&platform=all].citations" k="int" /> citations, a median of <CI f="question_types" p="groups[question_type=which&platform=all].median_influence_pct" d={1} /> and a top-source rate of <Pct f="question_types" p="groups[question_type=which&platform=all].top_source_rate" d={1} />. Comparison questions have <Val f="question_types" p="groups[question_type=comparison&platform=all].citations" k="int" /> citations, a median of <CI f="question_types" p="groups[question_type=comparison&platform=all].median_influence_pct" d={1} /> and a top-source rate of <Pct f="question_types" p="groups[question_type=comparison&platform=all].top_source_rate" d={1} />; their number one source is <CI f="question_types" p="groups[question_type=comparison&platform=all].top_vs_rest.words" d={0} k="signed" /> words longer than the rest.
+
+How-to questions have <Val f="question_types" p="groups[question_type=how_to&platform=all].citations" k="int" /> citations across <Val f="question_types" p="groups[question_type=how_to&platform=all].answers" k="int" /> answers, a median of <CI f="question_types" p="groups[question_type=how_to&platform=all].median_influence_pct" d={1} /> and a top-source rate of <Pct f="question_types" p="groups[question_type=how_to&platform=all].top_source_rate" d={1} />. List questions have <Val f="question_types" p="groups[question_type=list&platform=all].citations" k="int" /> citations and a median of <CI f="question_types" p="groups[question_type=list&platform=all].median_influence_pct" d={1} />; opinion questions <Val f="question_types" p="groups[question_type=opinion&platform=all].citations" k="int" /> citations and a median of <CI f="question_types" p="groups[question_type=opinion&platform=all].median_influence_pct" d={1} />. Both are small groups with wide intervals, and their top-versus-rest numbers are not published because one side of the comparison falls under 30 pages.
+
+The other bucket, <Val f="question_types" p="groups[question_type=other&platform=all].citations" k="int" /> citations across <Val f="question_types" p="groups[question_type=other&platform=all].answers" k="int" /> answers, sits at a median of <CI f="question_types" p="groups[question_type=other&platform=all].median_influence_pct" d={1} /> with a top-source rate of <Pct f="question_types" p="groups[question_type=other&platform=all].top_source_rate" d={1} />. It is a mix of every shape the rules did not catch, so its numbers are an average of everything, and they look like it.
+
+## On each platform
+
+The gap between question types holds on each platform, with the platform's own level. On ChatGPT, pages cited for why questions sit at <CI f="question_types" p="groups[question_type=why&platform=chatgpt].median_influence_pct" d={1} /> compared to <CI f="question_types" p="groups[question_type=what_is&platform=chatgpt].median_influence_pct" d={1} /> for what-is questions; on Google <CI f="question_types" p="groups[question_type=why&platform=google].median_influence_pct" d={1} /> compared to <CI f="question_types" p="groups[question_type=what_is&platform=google].median_influence_pct" d={1} />; on Perplexity <CI f="question_types" p="groups[question_type=why&platform=perplexity].median_influence_pct" d={1} /> compared to <CI f="question_types" p="groups[question_type=what_is&platform=perplexity].median_influence_pct" d={1} />. Comparison questions sit at <CI f="question_types" p="groups[question_type=comparison&platform=chatgpt].median_influence_pct" d={1} /> on ChatGPT, <CI f="question_types" p="groups[question_type=comparison&platform=google].median_influence_pct" d={1} /> on Google and <CI f="question_types" p="groups[question_type=comparison&platform=perplexity].median_influence_pct" d={1} /> on Perplexity.
+
+Sources per answer tell the opposite story: a why question gets <Val f="question_types" p="groups[question_type=why&platform=chatgpt].sources_per_answer" d={1} /> sources on ChatGPT, <Val f="question_types" p="groups[question_type=why&platform=google].sources_per_answer" d={1} /> on Google and <Val f="question_types" p="groups[question_type=why&platform=perplexity].sources_per_answer" d={1} /> on Perplexity, the same spread as every other type. The platform sets the count; the question sets how the credit is shared among the pages counted. The [platforms post](/posts/platforms) has the platform side of this.
+
+## How a question is classified
+
+The dataset labelled its prompts with an ordered list of patterns on the lowercase text, and the site check uses the same list so that a typed question lands in the same bucket. A question starting with "how to", "how do", "how can", "how should" or "how would" is how-to. One containing "vs", "versus", "compare", "difference between" or "better ... or" is a comparison. "What are the types of", "what are the main kinds of" and similar openings, or "list", "name" or "give" followed by "types", "examples", "ways" or "methods", make a list question. Then, in order: a question containing "which" is which, one containing "why" is why, one with "what is", "what are", "what does", "what do" or "define" is what-is, and one that opens with "should", "would", "is it" or "do you" and ends with a question mark is opinion. Anything else is other, which is why the other bucket is the largest: a prompt written as a statement, a bare noun phrase or a question in another shape matches nothing.
+
+The order matters at the edges. "How do I compare two loans?" is how-to, not comparison, because the how-to rule runs first. "Which is better, A or B?" is which, not comparison, unless it contains "vs" or "versus". When the site check shows the type it assigned, it is showing which of these rules fired, so a question can be rephrased to land in the type that matches what the page answers.
+
+## Title match, compared between top sources and the rest
+
+The title match the dataset measured is the share of the question's words that appear in the page's title, after both are reduced to lowercase word tokens. Across all answers, the median top source matches <Val f="top_vs_rest" p="groups[platform=all].features.title_question_match.median_top" d={3} mul={100} k="int" /> percent of the question's words in its title, and the median other cited page matches <Val f="top_vs_rest" p="groups[platform=all].features.title_question_match.median_rest" d={3} mul={100} k="int" /> percent: no difference at the median. The title says what the page is about, which is what gets it onto the list; once on the list, the body decides how much of the answer it carries. That is why title match is shown in the checker as context rather than as a check with an effect.
+
+## What the site check does with your question
+
+When you type a question into a site run, the check classifies it with the same rules the dataset used, so "How do I get a loan?" lands in how-to and "APR vs interest rate" in comparison, the same buckets as the numbers above. The overview then shows what the data says about that type: the median influence percentile of pages cited for it, with its interval, and the sources per answer on each platform. Under that it lists the pages on your site whose title shares words with the question, best first, using the title match the dataset measured, which is the share of the question's words that appear in the page's title. The single-page check does the same for one page and shows the title match against the top sources' range.
+
+The title match is the one feature here that you control sentence by sentence. Top sources matched their question's words in the title about as often as the other cited pages did, so it is not an effect on influence; it is a check that the page is about the question at all, which is where a site run starts.
+
 ## What it looks like on a real page
 
 <Example>
@@ -52,6 +90,7 @@ The top-vs-rest difference in words is positive for every question type with eno
 - If your page answers a "why" or "how to" question, the effort pays more in this data: the median cited page is used more. Make sure the title asks the question and the body answers it in order.
 - If your page answers a "what is" question, expect to share credit. A definition in the first sentence still helps (the formats post), and length still helps, but the median cited page is used less.
 - Do not chase citation counts across platforms by question type. The count is set by the platform.
+- Type your real question into the site run. The pages it lists are the ones whose titles say they answer it; if the list is empty, no page on the site claims the question in its title.
 
 <CheckLink>Check your page with its question</CheckLink>
 
@@ -61,6 +100,7 @@ The top-vs-rest difference in words is positive for every question type with eno
 - Groups by question type and platform with fewer than 30 citations are not published, which is why "list" and "opinion" have no top-vs-rest numbers.
 - Influence is text overlap. Answer types that paraphrase more will show more overlap by construction; the gap between why and what-is may be partly that.
 - This is about pages that were cited. It says nothing about which pages get cited for which questions.
+- The questions were written by the dataset's authors in six industry sets, so the mix of types is theirs, not the web's.
 
 ## Outside this dataset
 
@@ -68,12 +108,20 @@ The top-vs-rest difference in words is positive for every question type with eno
 Google describes AI Mode as "particularly helpful for queries where further exploration, reasoning, or complex comparisons are needed" and AI Overviews as helping people "get to the gist of a complicated topic or question". That is a product description, not a measurement, but it points the same way: some question types produce answers that lean on sources, others produce a gist.
 </Outside>
 
+## Terms used here
+
+- Question type: the label a rule list gives a prompt from its wording. The same rules run on a question typed into the site check.
+- Sources per answer: citations divided by distinct answers, per type and platform.
+- Top-source rate: the share of a type's cited pages with text that had the highest influence score in their answer.
+- Title match: the share of the question's words that appear in the page's title, from 0 to 1.
+
 ## Methods
 
-Citations grouped by question type and platform (the question types table). Sources per answer is citations divided by distinct answers. The median influence percentile carries a bootstrap 95% CI. Top-vs-rest differences are differences in medians between number one sources and the other cited pages with text, bootstrap CI, null when either side has fewer than 30 pages.
+Citations grouped by question type and platform (the question types table). Sources per answer is citations divided by distinct answers. The median influence percentile and the top-source rate carry bootstrap 95% CIs. Top-vs-rest differences are differences in medians between number one sources and the other cited pages with text, bootstrap CI, null when either side has fewer than 30 pages.
 
 ## Related
 
 - [What does ChatGPT reward?](/posts/platforms)
 - [How long should a page be?](/posts/length)
 - [What makes the number one source?](/posts/top-source)
+- [Which formats help?](/posts/formats)

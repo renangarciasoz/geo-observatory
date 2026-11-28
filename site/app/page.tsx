@@ -7,7 +7,7 @@ import { JsonLdScript } from "@/components/JsonLd";
 import { Container, Section } from "@/components/layout/Container";
 import { Chip } from "@/components/ui";
 import { platformSummary } from "@/lib/benchmarks";
-import { getNumber } from "@/lib/data";
+import { getEstimate, getNumber } from "@/lib/data";
 import { DATA_FILES } from "@/lib/dataFiles";
 import { PLATFORMS, type PlatformKey } from "@/lib/findings";
 import { website } from "@/lib/jsonld";
@@ -54,6 +54,82 @@ const STEPS = [
 ];
 
 const PLATFORM_ORDER: PlatformKey[] = ["chatgpt", "google", "perplexity"];
+
+const f1 = (v: number) => v.toFixed(1);
+const f2 = (v: number) => v.toFixed(2);
+const int = (v: number) => Math.round(v).toLocaleString("en-US");
+const pctOf = (v: number) => Math.round(v * 100);
+const signed = (v: number, d = 1) => `${v > 0 ? "+" : ""}${v.toFixed(d)}`;
+
+/** One paragraph per post, every number read from the tables (never typed), in the posts' order. */
+function brief(): { slug: string; question: string; body: string }[] {
+  const g = getNumber;
+  const e = getEstimate;
+  return [
+    {
+      slug: "platforms",
+      question: "What does ChatGPT reward?",
+      body: `A citation is a different event on each platform. ChatGPT cites ${f1(g("platform_summary", "[platform=chatgpt].sources_per_answer"))} sources per answer, Google AI Overviews ${f1(g("platform_summary", "[platform=google].sources_per_answer"))} and Perplexity ${f1(g("platform_summary", "[platform=perplexity].sources_per_answer"))}, and the median ChatGPT citation carries an influence score of ${f2(g("platform_summary", "[platform=chatgpt].median_influence"))} against ${f2(g("platform_summary", "[platform=google].median_influence"))} on Google and ${f2(g("platform_summary", "[platform=perplexity].median_influence"))} on Perplexity. A ChatGPT citation usually means the page shaped the answer; a Perplexity citation often means it made the list. Every other number on this site compares pages within one platform first, so the three can be read side by side.`,
+    },
+    {
+      slug: "seo",
+      question: "Does SEO help?",
+      body: `Among cited pages, no. The correlation between Domain Rating and the influence percentile is ${f2(g("dr_correlation", "[platform=chatgpt].cor_dr_influence"))} on ChatGPT, ${f2(g("dr_correlation", "[platform=google].cor_dr_influence"))} on Google and ${f2(g("dr_correlation", "[platform=perplexity].cor_dr_influence"))} on Perplexity, slightly negative on all three. With length, structure, formats, platform and industry held fixed, a Domain Rating point is worth ${signed(g("model_summary", "linear.coefficients[term=domain_rating].estimate"), 3)} percentile points. Authority may get a page onto the list; it does not change how much the answer uses it once there, and the data cannot see the step before.`,
+    },
+    {
+      slug: "length",
+      question: "How long should a page be?",
+      body: `Longer, up to about 2,000 words. Pages under 100 words sit at the ${pctOf(g("length_curve", "[platform=google&length_band=<100].median_pct"))}th influence percentile on Google and pages of 1,000 to 2,000 words at the ${pctOf(g("length_curve", "[platform=google&length_band=1k-2k].median_pct"))}th; ten times more words is worth about ${int(g("model_summary", "linear.coefficients[term=log_words].estimate"))} points in the model, with nothing else close. Past 2,000 words the curve flattens, and on ChatGPT the longest pages sit below the band beneath them. Inside one answer, the number one source is the longer page ${f1(e("top_vs_rest", "groups[platform=all].within_answer.top_is_longer_than_median_of_rest").value)}% of the time.`,
+    },
+    {
+      slug: "formats",
+      question: "Which formats help?",
+      body: `At a fixed length, two of five. A definition sentence is worth ${signed(g("format_effects", "[term=definition].estimate"))} percentile points and a comparison ${signed(g("format_effects", "[term=comparison].estimate"))}. Numbers are ${signed(g("format_effects", "[term=numbers].estimate"))}, how-to steps ${signed(g("format_effects", "[term=howto].estimate"))}, and a Q&A layout ${signed(g("format_effects", "[term=qa format].estimate"))} with an interval that includes zero. Looked at raw, all five formats look good, because the pages that have them are longer; the model takes length out and three of them disappear. The checker asks for the two that remain and never for the others.`,
+    },
+    {
+      slug: "page-types",
+      question: "What kind of page wins?",
+      body: `Cited pages fall into three types. Long reference articles, about ${int(g("page_types", "[cluster=Long reference articles].words"))} words, average the ${pctOf(g("page_types", "[cluster=Long reference articles].influence"))}th influence percentile. Thin pages, about ${int(g("page_types", "[cluster=Thin pages].words"))} words with no headings and the highest median Domain Rating at ${int(g("page_types", "[cluster=Thin pages].dr"))}, average the ${pctOf(g("page_types", "[cluster=Thin pages].influence"))}th. Focused pages from smaller sites, about ${int(g("page_types", "[cluster=Focused, smaller sites].words"))} words with ${f1(g("page_types", "[cluster=Focused, smaller sites].headings"))} headings per 1,000 words and a Domain Rating of ${int(g("page_types", "[cluster=Focused, smaller sites].dr"))}, average the ${pctOf(g("page_types", "[cluster=Focused, smaller sites].influence"))}th, the highest. A big domain does not save a short page.`,
+    },
+    {
+      slug: "question-types",
+      question: "Does the type of question change what gets used?",
+      body: `The platform sets how many sources an answer carries; the question sets how the credit is shared. Pages cited for why questions sit at a median influence percentile of ${f1(e("question_types", "groups[question_type=why&platform=all].median_influence_pct").value)}, pages cited for how-to questions at ${f1(e("question_types", "groups[question_type=how_to&platform=all].median_influence_pct").value)}, and pages cited for what-is questions at ${f1(e("question_types", "groups[question_type=what_is&platform=all].median_influence_pct").value)}, with intervals that do not overlap. A what-is answer is a definition that many pages share; a why answer is an argument paraphrased from the page that made it. The site check classifies a typed question with the dataset's own rules.`,
+    },
+    {
+      slug: "domain-types",
+      question: "Who gets cited?",
+      body: `Commercial sites, which is the dataset's word for ordinary websites, take ${f1(e("domain_types", "groups[domain_type=commercial&platform=all].share_of_citations").value)}% of all citations. Being used is a different ranking: encyclopedia pages with text were the number one source of their answer ${f1(e("domain_types", "groups[domain_type=encyclopedia&platform=all].top_source_rate").value)}% of the time, commercial pages ${f1(e("domain_types", "groups[domain_type=commercial&platform=all].top_source_rate").value)}% and news pages ${f1(e("domain_types", "groups[domain_type=news_media&platform=all].top_source_rate").value)}%. User-content platforms were unreadable ${f1(e("unreadable", "by_domain_type[domain_type=ugc_platform].unreadable").value)}% of the time, so their text almost never reached an answer. The type of page explains the gap better than the rating of the domain does.`,
+    },
+    {
+      slug: "industries",
+      question: "Do these patterns change by industry?",
+      body: `The direction holds across the six labelled industries; the size moves. A definition goes with a ${f2(e("industries", "groups[category=news].format_lift_pct.definition.lift").value)}x higher median influence in news and ${f2(e("industries", "groups[category=commerce].format_lift_pct.definition.lift").value)}x in commerce, the smallest lift. The median cited technology page is ${int(e("industries", "groups[category=technology].median_words").value)} words and the median cited news page ${int(e("industries", "groups[category=news].median_words").value)}, which is why a news page that defines its terms stands out and a technology page that does so is doing what every other page does. The checker uses the industry to narrow the top sources it compares against, when the group is large enough.`,
+    },
+    {
+      slug: "structure",
+      question: "Does structure matter?",
+      body: `A little, for headings; not much for the rest. Inside a length band, the correlation between headings per 1,000 words and the influence percentile is ${f2(g("structure", "metrics[metric=headings_per_1k].within_band_spearman_weighted"))}, small and positive in every band. For lists it is ${f2(g("structure", "metrics[metric=lists].within_band_spearman_weighted"))}, for tables ${f2(g("structure", "metrics[metric=tables].within_band_spearman_weighted"))} and for words per paragraph ${f2(g("structure", "metrics[metric=words_per_paragraph].within_band_spearman_weighted"))}, which is noise around zero. Raw structure counts look impressive because long pages have more of everything; held inside a band, structure is the honest null result, with headings as the one exception.`,
+    },
+    {
+      slug: "unreadable",
+      question: "Why can't 30% of citations be analysed?",
+      body: `${f1(e("unreadable", "by_platform[platform=all].unreadable").value)}% of citations gave the dataset's crawler no usable text: ${f1(e("unreadable", "by_platform[platform=all].fetch_failed").value)}% of all citations failed to fetch, mostly sites blocking an unknown crawler, ${f1(e("unreadable", "by_platform[platform=all].video").value)}% were video pages, and ${f1(e("unreadable", "by_platform[platform=all].empty").value)}% returned HTML with no text in it. The share is similar on every platform. A page that cannot be read cannot have its text in an answer, which is why the checker's seven blocker rules come before everything else and why a blocked page scores 0.`,
+    },
+    {
+      slug: "top-source",
+      question: "What makes the number one source?",
+      body: `Length, and little else that the checker can measure. In the same answer, the number one source is longer than the median of the other cited pages ${f1(e("top_vs_rest", "groups[platform=all].within_answer.top_is_longer_than_median_of_rest").value)}% of the time, and at the median it has ${signed(e("top_vs_rest", "groups[platform=all].features.words.diff").value, 0)} more words. It has more content formats than its neighbours ${f1(e("top_vs_rest", "groups[platform=all].within_answer.top_has_more_formats_than_median_of_rest").value)}% of the time, which is chance, and its Domain Rating differs from theirs by ${signed(e("top_vs_rest", "groups[platform=all].features.domain_rating.diff").value)} points, an interval that includes zero. The checker's targets are built from exactly these pages.`,
+    },
+    {
+      slug: "model",
+      question: "Can the model predict a citation?",
+      body: `No, and the site does not pretend it can. The linear model explains ${pctOf(g("model_summary", "linear.r2"))}% of the variation in influence among cited pages, and the logistic model, set to flag as many pages as there are real top sources, is right ${f1(g("model_summary", "logistic.precision") * 100)}% of the time when it says top source, against a base rate of ${f1(g("model_summary", "logistic.base_rate") * 100)}%. Both only saw pages that were already cited. The readiness score is therefore a weighted tally of the measured effects, shown with its composition, and never a probability.`,
+    },
+  ];
+}
+
+const BRIEF = brief();
 
 export default function HomePage() {
   const posts = getAllPosts();
@@ -158,6 +234,34 @@ export default function HomePage() {
         </Container>
       </Section>
 
+      <Section id="in-brief" className="pt-0" aria-labelledby="brief-heading">
+        <Container width="content">
+          <h2 id="brief-heading" className="text-2xl">
+            The findings, in brief
+          </h2>
+          <p className="mt-3 text-muted">Twelve questions, one paragraph each, every number read from the published tables. The posts have the charts, the intervals and the limits.</p>
+          <div className="mt-6 space-y-5 text-base leading-7">
+            {BRIEF.map((b) => (
+              <article key={b.slug} id={`brief-${b.slug}`} className="scroll-mt-24">
+                <h3 className="text-lg font-semibold">
+                  <Link href={`/posts/${b.slug}`} className="hover:text-accent">
+                    {b.question}
+                  </Link>
+                </h3>
+                <p className="mt-1">{b.body}</p>
+              </article>
+            ))}
+          </div>
+          <p className="mt-6 text-sm text-muted">
+            Terms like influence percentile, top source and length band are defined in the{" "}
+            <Link href="/glossary" className="text-accent underline underline-offset-2">
+              glossary
+            </Link>
+            .
+          </p>
+        </Container>
+      </Section>
+
       <Section className="pt-0" aria-labelledby="how-heading">
         <Container>
           <h2 id="how-heading" className="text-2xl">
@@ -170,6 +274,41 @@ export default function HomePage() {
               </InfoCard>
             ))}
           </ol>
+          <div className="mt-8 grid gap-6 lg:grid-cols-2">
+            <div className="space-y-3 text-base leading-7">
+              <h3 className="text-lg font-semibold">How to read a result</h3>
+              <p>
+                A result has three parts, in the order they matter. Blockers come first: seven facts about the page that stop an AI system from reading or indexing it, each shown with the evidence it
+                rests on and a fix. A page with a blocker scores 0 until it is fixed, because nothing else about it can count while a crawler cannot read it.
+              </p>
+              <p>
+                Data-backed checks come second: page length and the five content formats, the six metrics the dataset measured an effect for. A check fails only when the page is outside the
+                top-source range and the data measured an effect for the change, and every action card says what the effect is, with its interval and the number of pages behind it. Formats with a
+                negative or non-significant effect are never asked for.
+              </p>
+              <p>
+                Everything else is context: where the page sits against the top sources of its length band on headings, paragraphs, lists, links and images, drawn as range bars without a good or bad
+                colour, and a separate block for the things the dataset did not measure at all.
+              </p>
+            </div>
+            <div className="space-y-3 text-base leading-7">
+              <h3 className="text-lg font-semibold">How to read the score</h3>
+              <p>
+                The readiness score is a number from 0 to 100 that says how much of what the top sources measurably do, a page does. Each data-backed check weighs as many points as the data says it can
+                move the influence percentile: length weighs the rise of the length curve up to the band where it flattens, a definition and a comparison weigh their measured effects, the rest weigh
+                nothing. The composition is shown next to the number.
+              </p>
+              <p>
+                It is not a chance of being cited. The dataset only has pages that were already cited, and the model behind the effects explains about a fifth of the variation in how much an answer
+                leans on a page. A site score is the mean over the site&apos;s content pages; utility pages such as privacy, contact, about and index pages are checked for blockers but not scored.
+              </p>
+              <p>
+                <Link href="/methodology#score" className="text-accent underline underline-offset-2">
+                  The formula, on the methodology page
+                </Link>
+              </p>
+            </div>
+          </div>
         </Container>
       </Section>
 

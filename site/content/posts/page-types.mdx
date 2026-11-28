@@ -17,6 +17,8 @@ sources:
     accessed: 2026-11-28
 ---
 
+A page type, on this site, is one of three groups that cited pages fall into when they are sorted by length, structure, formats, authority and title match at once, instead of one feature at a time. The groups are a description, not a verdict, but they carry a finding: the focused page from a smaller site, about <Val f="page_types" p="[cluster=Focused, smaller sites].words" k="int" /> words with a median Domain Rating of <Val f="page_types" p="[cluster=Focused, smaller sites].dr" k="int" />, had the highest average influence of the three, at the <Val f="page_types" p="[cluster=Focused, smaller sites].influence" k="int" mul={100} />th percentile.
+
 ## The question
 
 Instead of one feature at a time, what do whole pages look like? If you sort cited pages into a few types, which type carries the answer?
@@ -35,6 +37,32 @@ The surprise is the third type. It has less than half the words of the reference
 
 The thin page is the cautionary tale. Its Domain Rating is the highest of the three, and its influence is the lowest. A big domain does not save a short, unstructured page.
 
+## Type by type
+
+The long reference article is the page most people picture when they imagine what AI answers cite: a median of <Val f="page_types" p="[cluster=Long reference articles].words" k="int" /> words, <Val f="page_types" p="[cluster=Long reference articles].headings" d={1} /> headings per 1,000 words, a median Domain Rating of <Val f="page_types" p="[cluster=Long reference articles].dr" k="int" />, and most of the five content formats present. Its average influence percentile is <Val f="page_types" p="[cluster=Long reference articles].influence" k="int" mul={100} />. In length it sits in the band where the influence curve flattens, so it gets everything length can give; its headings are sparse for its size, which is typical of long articles with a few big sections.
+
+The thin page has a median of <Val f="page_types" p="[cluster=Thin pages].words" k="int" /> words, no headings at all at the median, few formats, and the highest median Domain Rating of the three at <Val f="page_types" p="[cluster=Thin pages].dr" k="int" />. Its average influence percentile is <Val f="page_types" p="[cluster=Thin pages].influence" k="int" mul={100} />, the lowest. This is the glossary entry, the product blurb, the short landing page on a strong domain: cited because the domain was on the shortlist, used for a clause at most.
+
+The focused page from a smaller site has a median of <Val f="page_types" p="[cluster=Focused, smaller sites].words" k="int" /> words, <Val f="page_types" p="[cluster=Focused, smaller sites].headings" d={1} /> headings per 1,000 words, the most structure of the three by a wide margin, a median Domain Rating of <Val f="page_types" p="[cluster=Focused, smaller sites].dr" k="int" />, the lowest, and a title that matches the question. Its average influence percentile is <Val f="page_types" p="[cluster=Focused, smaller sites].influence" k="int" mul={100} />, the highest. It sits in the 1,000 to 2,000 word band, one step below the plateau on the length curve, and makes up for that with a page shaped exactly like the question.
+
+## Compared with each other
+
+Set side by side, the three types separate on different axes. On length, the reference article has more than twice the words of the focused page, which has more than twice the words of the thin page. On structure, the focused page has about two and a half times the headings per 1,000 words of the reference article, and the thin page has none. On authority, the order reverses: the thin page's median Domain Rating is the highest and the focused page's is barely more than half of it. On influence, the focused page edges the reference article and both sit well above the thin page.
+
+The pattern says two things at once. Length gets a page most of the way: the two types with real length are the two types with real influence. And given enough length, a page that is organised around the question does at least as well as a page that is simply long, from a domain with half the authority. The [SEO post](/posts/seo) measures the authority half of that directly, and the [structure post](/posts/structure) measures the headings half, which on its own is a small effect; what the clustering adds is that the combination describes a real group of pages, not a hypothetical one.
+
+## Compared to the length curve
+
+The three types line up with the length bands from the [length post](/posts/length), which is a useful check that the clustering found something real rather than an artefact of five variables. The thin page's median length puts it in the 100 to 500 word band, where the curve is still steep and the length check fires; the focused page's puts it in the 1,000 to 2,000 band, one step below the plateau; the reference article's puts it in the 2,000 to 5,000 band, where the curve has flattened. Read against the curve alone, the reference article should sit highest. It does not, quite: the focused page edges it. Compared to what the curve predicts from length, the focused page is doing better than its band and the reference article about as well as its band, and the difference between them is the structure and the title match that the clustering also saw.
+
+That is the one place on this site where structure visibly matters, and it matters in combination: a page already long enough to be in the top half of the curve, organised around the question. Structure on its own, inside a band, is the small effect the [structure post](/posts/structure) measures. Length on its own gets a page to the reference article's level. The focused page has enough of both.
+
+## How the checker assigns a type
+
+The checker shows which type your page is closest to, and it does so with two of the five variables: log words and headings per 1,000 words. Each is standardised with the mean and standard deviation of the pages the benchmarks were built on (log words: mean <Val f="benchmarks" p="scale.log_words.mean" d={2} />, standard deviation <Val f="benchmarks" p="scale.log_words.sd" d={2} />; headings per 1,000 words: mean <Val f="benchmarks" p="scale.headings_per_1k.mean" d={2} />, standard deviation <Val f="benchmarks" p="scale.headings_per_1k.sd" d={2} />), and the page is assigned to the nearest of the three cluster centres on those two axes.
+
+The other three variables are left out for different reasons. Domain Rating is not measured by the checker at all, because there is no free source and the data says it is not a lever. The number of formats and the title match are measured, but they move the centres less than length and headings do, and leaving them out keeps the assignment readable: a page can see on the results page why it landed where it did. The cost is that the checker cannot tell a well-structured page on a large domain from one on a small domain, so "focused, smaller sites" describes the shape of the page, not the size of the site. The label is shown with that caveat and with the three profiles next to it.
+
 ## What it looks like on a real page
 
 <Example>
@@ -51,6 +79,7 @@ Type three is a 1,200-word page on a small blog titled "How is a credit score ca
 - If you land on "thin page", the fix is in the length post and the formats post, not in the domain.
 - If you land on "long reference article", you are in the type that is the number one source most often. Keep it current and keep it structured.
 - If you land on "focused, smaller site", you have the type with the highest average influence. Do not lengthen it for its own sake.
+- If you run a strong domain, the thin page is the trap to check for: every short page on a strong domain is in the lowest-influence type, and the domain cannot lift it out.
 
 <CheckLink>See which type your page is closest to</CheckLink>
 
@@ -60,12 +89,20 @@ Type three is a 1,200-word page on a small blog titled "How is a credit score ca
 - The clusters were built on pages with text and a Domain Rating, about half the dataset. Pages without a Domain Rating, often smaller or newer sites, are not in them.
 - The checker's assignment uses two of the five variables. It will put a well-structured page from a large domain into "focused, smaller sites" because it cannot see the domain. The label describes the shape of the page, not the site.
 - Three clusters is a choice. Four would split the reference articles; two would merge the focused pages into them. The qualitative story survives, the exact numbers do not.
+- The average influence of a type is a mean over a wide spread. Plenty of thin pages were used heavily and plenty of focused pages were not; the types describe tendencies.
 
 ## Outside this dataset
 
 <Outside>
 The paper behind the dataset describes high-influence pages as "longer, more structured, semantically aligned, and richer in extractable evidence", which fits both the reference article and the focused page. It does not cluster pages, and it does not report the small-site result; that is this analysis's own cut.
 </Outside>
+
+## Terms used here
+
+- Page type: one of three groups found by clustering cited pages on five features at once. A label for a region of the data, not a category a page declares.
+- Cluster centre: the average of each feature within a type; the checker assigns a page to the nearest centre on two of the features.
+- Standardised: a value expressed in standard deviations from the mean of the benchmark pages, so that words and headings can be compared on one scale.
+- Domain Rating: a 0 to 100 score of a domain's backlink strength from an SEO tool, one value per domain.
 
 ## Methods
 
@@ -76,3 +113,4 @@ k-means, k = 3, 25 random starts, on standardised log words, headings per 1,000 
 - [Does SEO help?](/posts/seo)
 - [How long should a page be?](/posts/length)
 - [Does structure matter?](/posts/structure)
+- [What makes the number one source?](/posts/top-source)

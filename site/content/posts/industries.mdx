@@ -17,6 +17,8 @@ sources:
     accessed: 2026-11-28
 ---
 
+An industry, in this data, is one of the six question sets the dataset's authors designed and labelled: commerce, finance, healthcare, local, news and technology. The label belongs to the question, not to the cited site, so a bank's page cited for a healthcare question counts as healthcare. Across the six, every finding on this site keeps its direction and changes its size: a definition goes with a <CI f="industries" p="groups[category=news].format_lift_pct.definition.lift" d={2} />x higher median influence percentile in news and <CI f="industries" p="groups[category=commerce].format_lift_pct.definition.lift" d={2} />x in commerce.
+
 ## The question
 
 The dataset's questions were designed in six industry sets: commerce, finance, healthcare, local, news and technology. Does the advice change from one to the next?
@@ -39,6 +41,42 @@ Why news? One reading: news pages are short (<Val f="industries" p="groups[categ
 
 About <Val f="industries" p="uncategorized" k="int" /> citations have no industry label, because only the six "A" question sets carry one. They are left out of this post and used everywhere else.
 
+## Industry by industry
+
+Each industry has its own size, its own typical page and its own lifts. The numbers below are for pages with text, platforms pooled.
+
+Commerce has <Val f="industries" p="groups[category=commerce].citations" k="int" /> citations across <Val f="industries" p="groups[category=commerce].answers" k="int" /> answers. The median cited page is <CI f="industries" p="groups[category=commerce].median_words" d={0} /> words long, the longest of the six, and sits at a median influence percentile of <CI f="industries" p="groups[category=commerce].median_influence_pct" d={1} />. <Pct f="industries" p="groups[category=commerce].top_source_rate" d={1} /> of its cited pages led their answer. A definition lifts the median by <CI f="industries" p="groups[category=commerce].format_lift_pct.definition.lift" d={2} />x and a comparison by <CI f="industries" p="groups[category=commerce].format_lift_pct.comparison.lift" d={2} />x, both the smallest lifts in the set. Commerce pages are product and buying guides, long by nature, so having a definition separates one from another less than it does elsewhere.
+
+Finance has <Val f="industries" p="groups[category=finance].citations" k="int" /> citations across <Val f="industries" p="groups[category=finance].answers" k="int" /> answers, a median page of <CI f="industries" p="groups[category=finance].median_words" d={0} /> words, a median influence percentile of <CI f="industries" p="groups[category=finance].median_influence_pct" d={1} /> and a top-source rate of <Pct f="industries" p="groups[category=finance].top_source_rate" d={1} />. A definition lifts the median by <CI f="industries" p="groups[category=finance].format_lift_pct.definition.lift" d={2} />x and a comparison by <CI f="industries" p="groups[category=finance].format_lift_pct.comparison.lift" d={2} />x. Finance questions are often about a term (what an APR is, what an index fund is), so the page that defines it in a sentence has an edge.
+
+Healthcare has <Val f="industries" p="groups[category=healthcare].citations" k="int" /> citations across <Val f="industries" p="groups[category=healthcare].answers" k="int" /> answers, a median page of <CI f="industries" p="groups[category=healthcare].median_words" d={0} /> words, a median influence percentile of <CI f="industries" p="groups[category=healthcare].median_influence_pct" d={1} /> and a top-source rate of <Pct f="industries" p="groups[category=healthcare].top_source_rate" d={1} />, the lowest of the six. A definition lifts the median by <CI f="industries" p="groups[category=healthcare].format_lift_pct.definition.lift" d={2} />x and a comparison by <CI f="industries" p="groups[category=healthcare].format_lift_pct.comparison.lift" d={2} />x. A low top-source rate means the credit is spread across more pages per answer: health answers draw on several sources at once rather than paraphrasing one.
+
+Local has <Val f="industries" p="groups[category=local].citations" k="int" /> citations across <Val f="industries" p="groups[category=local].answers" k="int" /> answers, a median page of <CI f="industries" p="groups[category=local].median_words" d={0} /> words, a median influence percentile of <CI f="industries" p="groups[category=local].median_influence_pct" d={1} /> and a top-source rate of <Pct f="industries" p="groups[category=local].top_source_rate" d={1} />. A definition lifts the median by <CI f="industries" p="groups[category=local].format_lift_pct.definition.lift" d={2} />x and a comparison by <CI f="industries" p="groups[category=local].format_lift_pct.comparison.lift" d={2} />x. Local is the mixed bag of the six, with questions about places and services that have no single term to define.
+
+News has <Val f="industries" p="groups[category=news].citations" k="int" /> citations across <Val f="industries" p="groups[category=news].answers" k="int" /> answers, a median page of <CI f="industries" p="groups[category=news].median_words" d={0} /> words, the shortest, a median influence percentile of <CI f="industries" p="groups[category=news].median_influence_pct" d={1} /> and a top-source rate of <Pct f="industries" p="groups[category=news].top_source_rate" d={1} />. A definition lifts the median by <CI f="industries" p="groups[category=news].format_lift_pct.definition.lift" d={2} />x and a comparison by <CI f="industries" p="groups[category=news].format_lift_pct.comparison.lift" d={2} />x, the largest lifts in the set.
+
+Technology has <Val f="industries" p="groups[category=technology].citations" k="int" /> citations across <Val f="industries" p="groups[category=technology].answers" k="int" /> answers, a median page of <CI f="industries" p="groups[category=technology].median_words" d={0} /> words, a median influence percentile of <CI f="industries" p="groups[category=technology].median_influence_pct" d={1} /> and a top-source rate of <Pct f="industries" p="groups[category=technology].top_source_rate" d={1} />. A definition lifts the median by <CI f="industries" p="groups[category=technology].format_lift_pct.definition.lift" d={2} />x and a comparison by <CI f="industries" p="groups[category=technology].format_lift_pct.comparison.lift" d={2} />x.
+
+## The other three formats, compared
+
+Numbers, how-to steps and Q&A are the formats the model finds worth nothing or slightly less at a fixed length, and the industry lifts show why the raw view is misleading for them. Across all labelled industries, numbers lift the median by <CI f="industries" p="groups[category=all].format_lift_pct.numbers.lift" d={2} />x, how-to steps by <CI f="industries" p="groups[category=all].format_lift_pct.howto.lift" d={2} />x and Q&A by <CI f="industries" p="groups[category=all].format_lift_pct.qa_format.lift" d={2} />x, compared to <CI f="industries" p="groups[category=all].format_lift_pct.definition.lift" d={2} />x for a definition and <CI f="industries" p="groups[category=all].format_lift_pct.comparison.lift" d={2} />x for a comparison. All five are above one, because all five go with longer pages. Only the last two survive once length is held fixed, as the [formats post](/posts/formats) shows. An industry where the numbers lift looks large is an industry where the pages with figures are much longer than the pages without, not one where figures help on their own.
+
+## Which industry is yours
+
+The six labels are the dataset's, and they are broad. Commerce covers questions about buying and comparing products. Finance covers loans, credit, investing, insurance and tax. Healthcare covers conditions, treatments and health services. Local covers places and services in a city. News covers current events and the people and organisations in them. Technology covers software, devices and how they work. A site about cooking, travel, law, education or sport fits none of them, and the checker's "not sure" option exists for that: it compares the page with the top sources of its length band across all industries, which is the larger and steadier group.
+
+Picking the wrong industry does not change the direction of any check, because the rules are the same everywhere. It changes the targets, and only when the matching group is large enough to be used. A healthcare page checked as finance would be compared with finance top sources of its band if that group has at least 30 pages, and with all industries otherwise; in both cases the page would still be asked for the same things. The industry is a lens on the targets, not a different checker.
+
+## Industry and length together
+
+Industry and length are tangled, because the industries differ in how long their cited pages are: from the news median of <CI f="industries" p="groups[category=news].median_words" d={0} /> words to the commerce median of <CI f="industries" p="groups[category=commerce].median_words" d={0} />. A news page of 800 words is above the median for its industry and a commerce page of 800 words is below it. The checker does not use the industry's median, though; it uses the page's own length band and looks one band up, with the industry narrowing the group of top sources it compares against. So the news page and the commerce page of 800 words get the same length target from different groups of top sources, and the industry shows in the quartiles rather than in the rule. The [length post](/posts/length) has the full curve and the band targets.
+
+## What the checker does with this
+
+The checker asks for your industry and compares your page with the top sources of the same industry and length band, when that group has at least 30 pages. When it does not, it falls back to the top sources of the band across all industries and says so on the page, so a target is never built from a handful of pages. The industry changes the targets, not the rules: the length check still looks one band up, and the format checks still ask only for a definition and a comparison.
+
+The site run takes the industry once for the whole site and uses it for every page's targets and for the site's medians against the top sources, which are compared at the site's most common length band. For a site that spans industries, the honest choice is the one most of its pages belong to, or "not sure", which uses all industries.
+
 ## What it looks like on a real page
 
 <Example>
@@ -50,6 +88,7 @@ A finance page on "what is an index fund" and a technology page on "what is a co
 - The checker asks for your industry and compares you with top sources of the same industry and length band, where the group is large enough. When it is not, it says so and uses all industries.
 - In news and finance, the cheap wins are larger: a definition and a comparison move the median more. In technology and commerce, expect the same direction with a smaller effect, and compete on length and depth.
 - Do not read the lifts as causal. They are the gap between pages that have the feature and pages that do not, in that industry.
+- Use the industry's median length as a reality check. A healthcare page half the length of the median cited healthcare page is short for its field whatever the general curve says.
 
 <CheckLink>Check your page with its industry</CheckLink>
 
@@ -59,12 +98,20 @@ A finance page on "what is an index fund" and a technology page on "what is a co
 - Lifts are raw and platforms are pooled. A model per industry would be the right tool, and the groups are not large enough for one with all the controls.
 - The format labels are text patterns; see the formats post for what they match.
 - Only cited pages. Industry may change what gets cited at all; we cannot see that.
+- The label is the question's, not the page's. A page cited across industries is counted in each, with the question's label.
 
 ## Outside this dataset
 
 <Outside>
 The GEO paper (Aggarwal et al.) found that "the efficacy of these strategies varies across domains" in its own benchmark and argued for domain-specific optimisation. This dataset agrees on the variation. It is a different corpus and a different measure, so the specific sizes are not comparable.
 </Outside>
+
+## Terms used here
+
+- Industry: one of the six labelled question sets. The label is on the question, and every page cited for it inherits it.
+- Lift: the median influence percentile of pages with a format divided by the median without it, in one industry, nothing held fixed.
+- Top-source rate: the share of an industry's cited pages with text that had the highest influence score in their answer.
+- Median words: the median length of the industry's cited pages with text, not of its top sources.
 
 ## Methods
 

@@ -1,7 +1,7 @@
 ---
 title: "What our model can and can't tell you"
-question: "Why is there no score?"
-takeaway: "The linear model explains about a fifth of the variation in influence. The logistic model is only a little better than chance at picking the top source. That is why the checker shows a checklist, not a number."
+question: "Can the model predict a citation?"
+takeaway: "The linear model explains about a fifth of the variation in influence. The logistic model is only a little better than chance at picking the top source. The readiness score is built from the measured effects, not from a prediction, and this post is why."
 tags: [model, limitations, score]
 platforms: [all]
 published: 2026-11-28
@@ -17,13 +17,15 @@ sources:
     accessed: 2026-11-28
 ---
 
+A model, on this site, is one of two regressions fit on the cited pages with text and a Domain Rating: a linear model of the influence percentile, and a logistic model of whether a page was the number one source of its answer. Both exist to measure effects, not to predict. The linear model explains <Val f="model_summary" p="linear.r2" k="percent" d={0} mul={100} /> of the variation in influence, and the logistic model, set to flag as many pages as there are real top sources, is right <Val f="model_summary" p="logistic.precision" d={1} mul={100} />% of the time when it says "top source", against a base rate of <Val f="model_summary" p="logistic.base_rate" d={1} mul={100} />%.
+
 ## The question
 
-People ask the checker for a score: a number from 0 to 100 that says how likely a page is to be cited. The data behind the site has two models. Why not use them for that?
+People ask the checker for a score: a number from 0 to 100 that says how likely a page is to be cited. The data behind the site has two models. Why not use them for that? And what is the readiness score the site does show, if not that?
 
 ## The short answer
 
-Because they are not good enough to be a prediction, and they were never fit to predict citation at all. The linear model on the influence percentile has an R squared of <Val f="model_summary" p="linear.r2" d={2} />: about a fifth of the variation in how much an answer leans on a cited page is explained by everything we can measure about the page. The logistic model on being the number one source, at a threshold set to the base rate, has an accuracy of <Val f="model_summary" p="logistic.accuracy" d={1} mul={100} />% and a precision of <Val f="model_summary" p="logistic.precision" d={1} mul={100} />%, against a base rate of <Val f="model_summary" p="logistic.base_rate" d={1} mul={100} />%. And both models only ever saw pages that were already cited.
+Because the models are not good enough to be a prediction, and they were never fit to predict citation at all. The linear model on the influence percentile has an R squared of <Val f="model_summary" p="linear.r2" d={2} />: about a fifth of the variation in how much an answer leans on a cited page is explained by everything we can measure about the page. The logistic model on being the number one source, at a threshold set to the base rate, has an accuracy of <Val f="model_summary" p="logistic.accuracy" d={1} mul={100} />% and a precision of <Val f="model_summary" p="logistic.precision" d={1} mul={100} />%, against a base rate of <Val f="model_summary" p="logistic.base_rate" d={1} mul={100} />%. And both models only ever saw pages that were already cited. The readiness score is something else: a tally of how much of what the top sources measurably do a page does, weighted by the measured effects, and it says so on its face.
 
 ## The data
 
@@ -35,33 +37,67 @@ The logistic model, same predictors, on whether the page was the number one sour
 
 Both models were fit in R for the report and refit in TypeScript for this site with the same specification. The two agree to the third decimal, which is why the site can refresh the numbers without touching the original analysis.
 
+## The linear model, term by term
+
+The coefficients are in influence percentile points, each with the others held fixed, and the chart above shows the page features. The controls are worth reading too, because they say what the model is adjusting for.
+
+Length: <Val f="model_summary" p="linear.coefficients[term=log_words].estimate" d={1} /> points per tenfold increase in words, with an interval from <Val f="model_summary" p="linear.coefficients[term=log_words].lo" d={1} /> to <Val f="model_summary" p="linear.coefficients[term=log_words].hi" d={1} />. Nothing else is on this scale. Headings per 1,000 words: <Val f="model_summary" p="linear.coefficients[term=headings_per_1k].estimate" d={2} /> points per heading, interval <Val f="model_summary" p="linear.coefficients[term=headings_per_1k].lo" d={2} /> to <Val f="model_summary" p="linear.coefficients[term=headings_per_1k].hi" d={2} />, small and clear of zero. Domain Rating: <Val f="model_summary" p="linear.coefficients[term=domain_rating].estimate" d={3} k="signed" /> points per rating point, interval <Val f="model_summary" p="linear.coefficients[term=domain_rating].lo" d={3} /> to <Val f="model_summary" p="linear.coefficients[term=domain_rating].hi" d={3} />, negative and clear of zero.
+
+The five formats: definition <CI f="format_effects" p="[term=definition]" d={1} k="signed" />, comparison <CI f="format_effects" p="[term=comparison]" d={1} k="signed" />, numbers <CI f="format_effects" p="[term=numbers]" d={1} k="signed" />, how-to <CI f="format_effects" p="[term=howto]" d={1} k="signed" />, Q&A <CI f="format_effects" p="[term=qa format]" d={1} k="signed" />. Two positive, two negative, one that includes zero. The [formats post](/posts/formats) reads each of them.
+
+The platform terms are the largest coefficients after length: Google <Val f="model_summary" p="linear.coefficients[term=platform:google].estimate" d={1} k="signed" /> and Perplexity <Val f="model_summary" p="linear.coefficients[term=platform:perplexity].estimate" d={1} k="signed" /> points relative to ChatGPT, the reference level. That is not a finding about the platforms; the response is already a within-platform percentile. It is the model compensating for the mix of pages each platform cites: ChatGPT's cited pages are longer and more often encyclopedic, so at the same length and features a ChatGPT page sits lower in its own platform's ranking than a Google page does in Google's. The industry and domain type terms do the same job. News questions carry <Val f="model_summary" p="linear.coefficients[term=category:news].estimate" d={1} k="signed" /> points relative to commerce, and encyclopedia domains <Val f="model_summary" p="linear.coefficients[term=domain_type:encyclopedia].estimate" d={1} k="signed" /> relative to academic domains, with everything else fixed: an encyclopedia page's advantage, in the raw data, is explained by its length and structure and then some.
+
+## The logistic model, in a table of four numbers
+
+A model that says yes or no can be summarised by what it got right and wrong. With the threshold at the base rate, the logistic model flagged <Val f="model_summary" p="logistic.confusion.tp" k="int" /> real top sources correctly and missed <Val f="model_summary" p="logistic.confusion.fn" k="int" />; it flagged <Val f="model_summary" p="logistic.confusion.fp" k="int" /> pages that were not top sources, and left <Val f="model_summary" p="logistic.confusion.tn" k="int" /> correctly alone. Read as a tool: of every hundred pages it calls a likely top source, about <Val f="model_summary" p="logistic.precision" k="int" mul={100} /> are, compared to about <Val f="model_summary" p="logistic.base_rate" k="int" mul={100} /> if you picked pages at random. It roughly doubles your odds and leaves you wrong most of the time.
+
+Ten times more words multiplies the odds of being the top source by <Val f="model_summary" p="logistic.coefficients[term=log_words].odds_ratio" d={2} />, interval <Val f="model_summary" p="logistic.coefficients[term=log_words].lo" d={2} /> to <Val f="model_summary" p="logistic.coefficients[term=log_words].hi" d={2} /> on the log-odds scale. Domain Rating's odds ratio is <Val f="model_summary" p="logistic.coefficients[term=domain_rating].odds_ratio" d={3} /> per point: nothing. The [top source post](/posts/top-source) has the within-answer view that the logistic model is a summary of.
+
 ## What a score would be
 
 <Example>
 Suppose we built one anyway: take the linear model, plug in a page's length, headings, formats, give it the industry, and read off a predicted percentile. A 1,500-word page with a definition and a comparison and 8 headings per 1,000 words might come out at the 65th percentile. What that number would mean: among pages that were already cited, pages like this one had, on average, that much influence, with four fifths of the variation unexplained. What a reader would hear: "my page has a 65% chance". Those are not the same claim, and the second one is false.
 </Example>
 
-## What the checker shows instead
+## What the checker shows, and what the readiness score is
 
-- A checklist: how many of the seven technical blockers fired, and how many of the six data-backed checks pass. Two counts, no weights.
+The checker shows a checklist and a score, and they are different kinds of number.
+
+- The checklist: how many of the seven technical blockers fired, and how many of the six data-backed checks pass. Two counts, no weights.
 - An action only when the page is outside the top-source range for a metric and the model has a measured effect for that metric, with the effect size and its interval on the card. Today that is length, definitions and comparisons.
 - Everything else as context: where the page sits against the top sources of its length band, without a good or bad colour.
 - A separate, dashed block for the things the dataset did not measure at all.
+- The readiness score, 0 to 100. It is not a prediction from either model. It is a weighted tally of the data-backed checks, where each check weighs as many points as the data says it can move the influence percentile: length weighs the rise of the length curve up to the band where it flattens, a definition and a comparison weigh their coefficients above, and the three formats with no positive effect weigh nothing. A blocker sets it to 0. The composition is shown next to the number so that a reader can see that it is made of the effects in this post and nothing else.
 
-<CheckLink>See the checklist for your page</CheckLink>
+The difference between the score and a predicted percentile is the difference between "how much of what the top sources measurably do, this page does" and "how likely this page is to be used". The first is a description of the page against the evidence. The second would need the models to work far better than they do, and it would need pages that were never cited, which the data does not have.
+
+<CheckLink>See the checklist and the score for your page</CheckLink>
+
+## Compared with how a ranking tool scores
+
+Classic SEO tools produce a page score from a list of factors with weights chosen by the vendor, and the weights are the product. This site does the opposite: the weights are the measured effects, published with their intervals, and the list of factors is only the ones with an effect. That makes the score coarse. Two pages in the same length band with the same two formats get the same number, because the data cannot tell them apart. It also makes it honest: when a page scores 87, the missing points are a comparison the page does not have, and the card says so. A vendor score that puts a page at 87 does not come with a sentence saying what the other thirteen are.
 
 ## What we can't say
 
-- Anything about pages that were never cited. The models describe influence among cited pages. The step before, getting picked, is not in the data. A score built on these models would be silent on the thing people most want to know.
+- Anything about pages that were never cited. The models describe influence among cited pages. The step before, getting picked, is not in the data. A score built on these models would be silent on the thing people most want to know, and the readiness score is silent on it too, on purpose.
 - Anything causal. The coefficients are associations in one snapshot. Making a page longer may or may not change how an answer uses it; the data cannot test the intervention.
 - Anything precise. With R squared around 0.22, a predicted percentile for one page comes with an error band wide enough to cover most of the scale.
 - Anything outside English pages, three platforms and 2026.
+- Anything the platform terms mean about the platforms. They absorb the mix of pages each one cites; the [platforms post](/posts/platforms) is where the platform differences are measured directly.
 
 ## Outside this dataset
 
 <Outside>
 The paper behind the dataset describes its own results as descriptive: the central finding is that citation breadth and citation depth diverge across platforms, and it proposes measuring absorption as a separate outcome. It does not offer a predictive score either. We have not found a published model that predicts AI citation from page features with reported accuracy; if one exists, it is not cited here because we could not verify it.
 </Outside>
+
+## Terms used here
+
+- R squared: the share of the variation in the response that the model explains, from 0 to 1.
+- Coefficient: the model's estimate of a feature's effect with the other features held fixed, in percentile points for the linear model.
+- Odds ratio: in the logistic model, how much the odds of being the top source multiply for one unit of the feature.
+- Precision and sensitivity: of the pages the model flags, the share that are real top sources; of the real top sources, the share the model flags.
+- Base rate: the share of cited pages with text that were the top source of their answer, which is what random guessing achieves.
 
 ## Methods
 
@@ -72,3 +108,4 @@ Both models are refit by the site's research script from the cleaned table: ordi
 - [What makes the number one source?](/posts/top-source)
 - [Which formats help?](/posts/formats)
 - [Does SEO help?](/posts/seo)
+- [How long should a page be?](/posts/length)

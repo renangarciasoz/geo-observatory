@@ -16,6 +16,7 @@ const routes = [
   { path: "/posts", expect: "Posts" },
   { path: "/methodology", expect: "How influence is measured" },
   { path: "/about", expect: "Renan Garcia" },
+  { path: "/glossary", expect: "Influence percentile" },
   { path: "/site", expect: "Check a whole site" },
 ];
 for (const f of readdirSync(path.join(root, "content", "posts")).filter((x) => x.endsWith(".mdx"))) {

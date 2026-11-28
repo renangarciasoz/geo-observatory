@@ -17,6 +17,8 @@ sources:
     accessed: 2026-11-28
 ---
 
+The number one source of an answer is the cited page with the highest influence score, the page the answer leaned on most. Every answer with cited pages has one, and the checker's targets are built from them. Compared with the other pages cited in the same answer, the top source is the longer page in <Pct f="top_vs_rest" p="groups[platform=all].within_answer.top_is_longer_than_median_of_rest" d={1} /> of answers, and on every other feature the checker can measure it looks like its neighbours.
+
 ## The question
 
 Every answer has a number one source: the cited page with the highest influence score. What separates it from the other pages cited in the same answer, on the features the checker can measure?
@@ -37,6 +39,44 @@ The feature table is the across-answer view: medians for all top sources against
 
 The logistic model in the report fits this. Ten times more words multiplies the odds of being the top source by <Val f="model_summary" p="logistic.coefficients[term=log_words].odds_ratio" d={2} />. Domain Rating has an odds ratio of <Val f="model_summary" p="logistic.coefficients[term=domain_rating].odds_ratio" d={3} />. No format is significant at 5% once length is in the model. And the model, with everything in it, has a precision of <Val f="model_summary" p="logistic.precision" d={1} mul={100} />% at the base-rate threshold, against a base rate of <Val f="model_summary" p="logistic.base_rate" d={1} mul={100} />%: better than guessing, far from a predictor.
 
+## Feature by feature
+
+The across-answer table has <Val f="top_vs_rest" p="groups[platform=all].n_top" k="int" /> top sources and <Val f="top_vs_rest" p="groups[platform=all].n_rest" k="int" /> other cited pages, all with text. For each feature, the median on each side and the difference with its interval.
+
+Words: <Val f="top_vs_rest" p="groups[platform=all].features.words.median_top" k="int" /> for the top source compared to <Val f="top_vs_rest" p="groups[platform=all].features.words.median_rest" k="int" /> for the rest, a difference of <CI f="top_vs_rest" p="groups[platform=all].features.words.diff" d={0} k="signed" />. This is the one feature that separates the two groups by a wide margin.
+
+Headings per 1,000 words: <Val f="top_vs_rest" p="groups[platform=all].features.headings_per_1k.median_top" d={1} /> compared to <Val f="top_vs_rest" p="groups[platform=all].features.headings_per_1k.median_rest" d={1} />, a difference of <CI f="top_vs_rest" p="groups[platform=all].features.headings_per_1k.diff" d={2} k="signed" />. Small, and the interval is clear of zero, which is the headings effect from the [structure post](/posts/structure) seen from another angle.
+
+Links: <Val f="top_vs_rest" p="groups[platform=all].features.links.median_top" k="int" /> compared to <Val f="top_vs_rest" p="groups[platform=all].features.links.median_rest" k="int" />, a difference of <CI f="top_vs_rest" p="groups[platform=all].features.links.diff" d={0} k="signed" />. Top sources link out more, which goes with being longer and more complete; the dataset did not export a links effect, so the checker shows links as context only.
+
+Lists: <Val f="top_vs_rest" p="groups[platform=all].features.lists.median_top" k="int" /> compared to <Val f="top_vs_rest" p="groups[platform=all].features.lists.median_rest" k="int" />, a difference of <CI f="top_vs_rest" p="groups[platform=all].features.lists.diff" d={0} k="signed" />. Number of content formats: <Val f="top_vs_rest" p="groups[platform=all].features.n_formats.median_top" k="int" /> compared to <Val f="top_vs_rest" p="groups[platform=all].features.n_formats.median_rest" k="int" />, a difference of <CI f="top_vs_rest" p="groups[platform=all].features.n_formats.diff" d={0} k="signed" />. Title match with the question: <Val f="top_vs_rest" p="groups[platform=all].features.title_question_match.median_top" d={3} /> compared to <Val f="top_vs_rest" p="groups[platform=all].features.title_question_match.median_rest" d={3} />, a difference of <CI f="top_vs_rest" p="groups[platform=all].features.title_question_match.diff" d={3} k="signed" />. Information density, the share of words that are not stop words: <Val f="top_vs_rest" p="groups[platform=all].features.info_density.median_top" d={3} /> compared to <Val f="top_vs_rest" p="groups[platform=all].features.info_density.median_rest" d={3} />, a difference of <CI f="top_vs_rest" p="groups[platform=all].features.info_density.diff" d={3} k="signed" />. Domain Rating: <Val f="top_vs_rest" p="groups[platform=all].features.domain_rating.median_top" d={1} /> compared to <Val f="top_vs_rest" p="groups[platform=all].features.domain_rating.median_rest" d={1} />, a difference of <CI f="top_vs_rest" p="groups[platform=all].features.domain_rating.diff" d={1} k="signed" />. Path depth, how many segments the URL has: <Val f="top_vs_rest" p="groups[platform=all].features.path_depth.median_top" k="int" /> compared to <Val f="top_vs_rest" p="groups[platform=all].features.path_depth.median_rest" k="int" />.
+
+Read down the list, the pattern is one large gap and a row of small ones. The top source is the page that covered more of the question, which shows up as words and, a little, as the headings and links that come with covering more.
+
+## The formats, rate by rate
+
+Top sources have each of the five formats a little more often than the other cited pages. A definition appears in <Pct f="top_vs_rest" p="groups[platform=all].features.has_definition.rate_top" /> of top sources compared to <Pct f="top_vs_rest" p="groups[platform=all].features.has_definition.rate_rest" /> of the rest; a comparison in <Pct f="top_vs_rest" p="groups[platform=all].features.has_comparison.rate_top" /> compared to <Pct f="top_vs_rest" p="groups[platform=all].features.has_comparison.rate_rest" />; numbers in <Pct f="top_vs_rest" p="groups[platform=all].features.has_numbers.rate_top" /> compared to <Pct f="top_vs_rest" p="groups[platform=all].features.has_numbers.rate_rest" />; how-to steps in <Pct f="top_vs_rest" p="groups[platform=all].features.has_howto.rate_top" /> compared to <Pct f="top_vs_rest" p="groups[platform=all].features.has_howto.rate_rest" />; a Q&A layout in <Pct f="top_vs_rest" p="groups[platform=all].features.has_qa_format.rate_top" /> compared to <Pct f="top_vs_rest" p="groups[platform=all].features.has_qa_format.rate_rest" />.
+
+The gaps are real but modest, and they are mostly length again: a longer page has room for more of everything. The within-answer test makes the point sharply. The top source has more formats than the median of its neighbours in <Pct f="top_vs_rest" p="groups[platform=all].within_answer.top_has_more_formats_than_median_of_rest" d={1} /> of answers, which is what a coin would do. The [formats post](/posts/formats) has the model that holds length fixed, where two formats keep a small effect and three do not.
+
+## On each platform
+
+The within-answer comparison covers <Val f="top_vs_rest" p="groups[platform=all].within_answer.answers" k="int" /> answers with a top source and at least two other pages with text: <Val f="top_vs_rest" p="groups[platform=chatgpt].within_answer.answers" k="int" /> on ChatGPT, <Val f="top_vs_rest" p="groups[platform=google].within_answer.answers" k="int" /> on Google and <Val f="top_vs_rest" p="groups[platform=perplexity].within_answer.answers" k="int" /> on Perplexity. The top source is the longer page in <Pct f="top_vs_rest" p="groups[platform=chatgpt].within_answer.top_is_longer_than_median_of_rest" d={1} /> of ChatGPT's answers, <Pct f="top_vs_rest" p="groups[platform=google].within_answer.top_is_longer_than_median_of_rest" d={1} /> of Google's and <Pct f="top_vs_rest" p="groups[platform=perplexity].within_answer.top_is_longer_than_median_of_rest" d={1} /> of Perplexity's. It has more formats than its neighbours in <Pct f="top_vs_rest" p="groups[platform=chatgpt].within_answer.top_has_more_formats_than_median_of_rest" d={1} />, <Pct f="top_vs_rest" p="groups[platform=google].within_answer.top_has_more_formats_than_median_of_rest" d={1} /> and <Pct f="top_vs_rest" p="groups[platform=perplexity].within_answer.top_has_more_formats_than_median_of_rest" d={1} /> of answers respectively.
+
+Across answers, the word gap between the top source and the rest is <CI f="top_vs_rest" p="groups[platform=chatgpt].features.words.diff" d={0} k="signed" /> words on ChatGPT, <CI f="top_vs_rest" p="groups[platform=google].features.words.diff" d={0} k="signed" /> on Google and <CI f="top_vs_rest" p="groups[platform=perplexity].features.words.diff" d={0} k="signed" /> on Perplexity. Google's gap is the largest, which matches its length curve rising the furthest in the [length post](/posts/length). The platforms differ in how far length pays off, and agree that it is the thing that separates the number one source from the pages next to it.
+
+## Why length and not the rest
+
+Two readings fit the gap, and both are worth keeping in mind when reading the checker. The first is about the measure. The influence score is built from how much of the page's wording shows up in the answer and how many of the answer's paragraphs link to it. A page that covers more of the question has more sentences that an answer can draw on, so a complete page scores higher than a partial one by construction, and completeness is what length is a proxy for. The second is about the answer. An AI answer is assembled from the cited pages, and the page that already has the shape of the whole answer, cause by cause or step by step, is the easiest one to assemble from. That page tends to be the longest in its set because it covers the most.
+
+What neither reading supports is the idea that words as such are rewarded. A page padded to twice its length with repetition has no more sentences the answer can use, and on ChatGPT the longest pages sit below the band beneath them. The number one source is the most complete page in its answer; length is how completeness shows up in a count.
+
+## What the checker does with this
+
+The checker's targets are built from exactly this group: the top sources, by length band and industry. When the results page shows "top sources, middle half" on a range bar, that is the first to third quartile of the number one sources in your band, and the median tick is their median. The length check compares your page with the top sources one band up, because the top source is the longer page in its answer, and the format checks ask for the two formats that keep an effect once length is held fixed. The readiness score weighs those same things by their measured effects.
+
+What the checker cannot do is tell you whether your page would be the top source of any particular answer. The logistic model above is the best attempt in the data at that, and it is right about one in six times when it says yes. The checker therefore describes the page against the top sources' profile and stops there.
+
 ## What it looks like on a real page
 
 <Example>
@@ -48,6 +88,7 @@ An answer about "best way to store coffee beans" cites six pages. Five are 400 t
 - If you want to be the page an answer is built from, be the most complete page among the ones it cites. In this data that shows up as length, up to the point where the length curve flattens.
 - Do not expect structure, authority or a format checklist to get you there. They do not separate the top source from the rest in the same answer.
 - The checker's "top sources" benchmarks are built on exactly this group: pages that were number one in their answer, by length band and industry.
+- Think in terms of the answer, not the query. The top source is chosen among pages that were all relevant enough to be cited; what sets it apart is how much of the answer it could supply.
 
 <CheckLink>Compare your page with top sources</CheckLink>
 
@@ -57,12 +98,20 @@ An answer about "best way to store coffee beans" cites six pages. Five are 400 t
 - Only pages with text. In answers where the number one source was unreadable, that answer is not in this comparison.
 - "Top source" is the top by this score. Platforms do not label a primary source; the score does.
 - With a base rate of <Val f="model_summary" p="logistic.base_rate" d={1} mul={100} />%, any feature's ability to pick the top source is limited. Most of what makes a page the top source is not measured here.
+- The medians describe the typical top source. Plenty of answers had a short top source and a long runner-up; the shares above say how often, not always.
 
 ## Outside this dataset
 
 <Outside>
 The paper behind the dataset makes the distinction this post relies on, between being cited (selection) and contributing to the answer (absorption), and argues that GEO "should be measured beyond citation counts, with answer-level absorption treated as a separate outcome". The within-answer comparison here is one way to do that.
 </Outside>
+
+## Terms used here
+
+- Top source: the cited page with the highest influence score in one answer. One per answer.
+- Within answer: a comparison made inside each answer, between its top source and the other pages cited next to it, then counted across answers.
+- Across answers: medians over all top sources against medians over all other cited pages, with the difference and its interval.
+- Base rate: the share of cited pages with text that were the top source of their answer.
 
 ## Methods
 
@@ -73,3 +122,4 @@ Pages with text only. Across answers: median of each feature for top sources and
 - [How long should a page be?](/posts/length)
 - [Does SEO help?](/posts/seo)
 - [What our model can and can't tell you](/posts/model)
+- [Does structure matter?](/posts/structure)

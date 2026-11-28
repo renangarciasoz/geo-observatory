@@ -23,6 +23,8 @@ sources:
     accessed: 2026-11-28
 ---
 
+An unreadable citation is a cited page from which the dataset's crawler got no usable text: the server refused the request, the page was a video with nothing but a footer, or the HTML came back empty of text. <Pct f="unreadable" p="by_platform[platform=all].unreadable" d={1} /> of all citations are in that group, and every page-level finding on this site is about the other <Val f="dataset_overview" p="with_content_share.value" d={1} />%.
+
 ## The question
 
 Every finding on this site is about pages with text. What about the rest? How many cited pages have no text to analyse, and why?
@@ -45,6 +47,34 @@ Video is the second reason, and it is concentrated: Perplexity cites video pages
 
 By domain type, user-content platforms are unreadable <Pct f="unreadable" p="by_domain_type[domain_type=ugc_platform].unreadable" d={1} /> of the time, academic publishing <Pct f="unreadable" p="by_domain_type[domain_type=academic_publishing].unreadable" d={1} />, news media <Pct f="unreadable" p="by_domain_type[domain_type=news_media].unreadable" d={1} />. Encyclopedias are unreadable <Pct f="unreadable" p="by_domain_type[domain_type=encyclopedia].unreadable" d={1} /> of the time and government sites <Pct f="unreadable" p="by_domain_type[domain_type=government].unreadable" d={1} />. The institutions that want to be read are the ones that can be.
 
+## Reason by reason, on each platform
+
+The three reasons do not fall evenly across the platforms. A failed fetch is <Pct f="unreadable" p="by_platform[platform=chatgpt].fetch_failed" d={1} /> of ChatGPT's citations, <Pct f="unreadable" p="by_platform[platform=google].fetch_failed" d={1} /> of Google's and <Pct f="unreadable" p="by_platform[platform=perplexity].fetch_failed" d={1} /> of Perplexity's. A video page is <Pct f="unreadable" p="by_platform[platform=chatgpt].video" d={1} /> of ChatGPT's, <Pct f="unreadable" p="by_platform[platform=google].video" d={1} /> of Google's and <Pct f="unreadable" p="by_platform[platform=perplexity].video" d={1} /> of Perplexity's. An empty page is <Pct f="unreadable" p="by_platform[platform=chatgpt].empty" d={1} /> of ChatGPT's, <Pct f="unreadable" p="by_platform[platform=google].empty" d={1} /> of Google's and <Pct f="unreadable" p="by_platform[platform=perplexity].empty" d={1} /> of Perplexity's.
+
+The totals come out close because the reasons trade off: where one platform cites more video it cites fewer blocked pages. The failed fetch is the dominant reason everywhere, and it is the one a site owner controls. A video page is what it is, and an empty page is a rendering choice, but a 403 is a decision about which crawlers to let in.
+
+## Domain type by domain type
+
+The same three reasons, cut by the kind of site. Commercial sites, which are most of the data, are unreadable <Pct f="unreadable" p="by_domain_type[domain_type=commercial].unreadable" d={1} /> of the time: <Pct f="unreadable" p="by_domain_type[domain_type=commercial].fetch_failed" d={1} /> failed fetches, <Pct f="unreadable" p="by_domain_type[domain_type=commercial].video" d={1} /> video and <Pct f="unreadable" p="by_domain_type[domain_type=commercial].empty" d={1} /> empty. Nonprofits are unreadable <Pct f="unreadable" p="by_domain_type[domain_type=nonprofit].unreadable" d={1} /> of the time, with <Pct f="unreadable" p="by_domain_type[domain_type=nonprofit].fetch_failed" d={1} /> failed fetches. News media is unreadable <Pct f="unreadable" p="by_domain_type[domain_type=news_media].unreadable" d={1} /> of the time, with <Pct f="unreadable" p="by_domain_type[domain_type=news_media].fetch_failed" d={1} /> failed fetches, which is the paywall and bot-protection story. User-content platforms are unreadable <Pct f="unreadable" p="by_domain_type[domain_type=ugc_platform].unreadable" d={1} /> of the time, with <Pct f="unreadable" p="by_domain_type[domain_type=ugc_platform].fetch_failed" d={1} /> failed fetches: forums and social sites that answer every unknown crawler with a wall.
+
+At the other end, encyclopedias are unreadable <Pct f="unreadable" p="by_domain_type[domain_type=encyclopedia].unreadable" d={1} /> of the time and government sites <Pct f="unreadable" p="by_domain_type[domain_type=government].unreadable" d={1} />, with failed fetches at <Pct f="unreadable" p="by_domain_type[domain_type=encyclopedia].fetch_failed" d={1} /> and <Pct f="unreadable" p="by_domain_type[domain_type=government].fetch_failed" d={1} />. Compared to a forum, an encyclopedia is an open door, and that difference is most of why encyclopedia pages lead so many answers in the [domain types post](/posts/domain-types): a page has to be readable before anything else about it can count.
+
+## What the checker tests, and what it cannot
+
+The seven blocker rules in the checker are the unreadable reasons turned into tests on your own page. The HTTP rule catches the failed fetch: a status outside the 200s, or a redirect chain that ends somewhere else. The thin-HTML rule catches the empty page: a server response with almost no text, which is what a page rendered by JavaScript looks like to a plain crawler. The robots.txt rule and the noindex rule catch the cases where a site tells crawlers to stay out, on purpose or by accident. The paywall rule looks for the markup that publishers use to mark gated content. A page that fails those is, for a crawler like the dataset's, in the <Val f="unreadable" p="by_platform[platform=all].unreadable.value" k="int" />% here.
+
+The checker fetches with a transparent user agent that names itself, not a browser's, so sites that block unknown agents block it too; when that happens it says so, with the status code, rather than guessing. What it cannot do is fetch as the platforms do. OpenAI, Google and Anthropic each crawl with their own named agents, and a site can allow those while blocking everything else. The checker reads robots.txt for those names and reports what each would be allowed, which is the closest a third party can get.
+
+Video is the one reason the checker does not test, because there is nothing to test: it refuses video URLs and says why.
+
+## How the checker fetches, compared with the dataset's crawler
+
+The two crawlers are built for different jobs, and the difference matters when reading a blocker. The dataset's crawler wanted to read as many cited pages as possible after the fact, so it presented itself as a desktop browser, retried on errors, and switched to a headless browser when it met a bot challenge. The checker wants to show a site owner what a plain, honest crawler sees, so it does the opposite: one request with a user agent that names this site, no browser, no retries past the redirect limit, a time limit of ten seconds and a size limit of three megabytes per page, up to three redirects, and private or internal addresses refused outright. It reads robots.txt once per host and reports what each named AI crawler would be allowed.
+
+That makes the checker stricter than the dataset's crawler in one way and more honest in another. Stricter, because a site that blocks unknown agents and only lets browsers through will block the checker where the dataset's browser fallback got in; the checker then reports the status it got, and the owner knows that any crawler without a browser disguise sees the same. More honest, because the AI products' own crawlers do not disguise themselves either: they are named, and a site's rules for them are what decide whether the page can be cited. The thin-HTML rule works the same way: it measures the text in the server response, which is what the dataset measured for the empty reason, and what a crawler that does not run JavaScript gets.
+
+What neither crawler can see is the page as the platform saw it when it built the answer. The dataset read each page once, afterwards; the checker reads it now. Between the two, a site may have changed its robots.txt, added bot protection or removed a paywall, and the numbers on this page describe the crawl, not the site's current policy.
+
 ## What it looks like on a real page
 
 <Example>
@@ -56,6 +86,8 @@ A forum thread is cited in an answer about a laptop battery problem. The dataset
 - Check whether your own page is readable by a plain crawler. The blockers block on the results page tests the status code, a noindex tag, the robots.txt rules for the AI crawlers, and whether the server HTML has text. A page that fails those is in the <Val f="unreadable" p="by_platform[platform=all].unreadable.value" k="int" />% here.
 - If your content is on a user-content platform, assume it is in the unreadable group for any text-based measure, including the ones AI products may use to rank sources.
 - If you publish video, the citation can still happen. This site just cannot say anything about it.
+- If your pages render their text with JavaScript, put the text in the server HTML. The empty reason is small overall, but it is the one that a site can fix in a build setting rather than a policy.
+- Decide about crawlers on purpose. A bot-protection default that answers 403 to every unknown agent puts a page in the largest unreadable group; the AI products' own crawlers are named, and a robots.txt can allow them while keeping the rest out.
 
 <CheckLink>Check whether your page can be read</CheckLink>
 
@@ -65,6 +97,7 @@ A forum thread is cited in an answer about a laptop battery problem. The dataset
 - Whether unreadable pages are more or less influential. By construction their measured influence is near zero, because there is no text to match. Their real contribution to answers is unknown.
 - Every page-level finding on this site is about the readable pages, <Val f="dataset_overview" p="with_content_share.value" d={1} />% of citations. If the unreadable pages are different kinds of pages, and by domain type they clearly are, the findings are about a biased sample of citations.
 - The "empty" reason mixes JavaScript-rendered pages with pages that genuinely had no text. The dataset does not distinguish them.
+- The shares are from one crawl at one time. A site that blocked the crawler that week may not block it the next, and the reverse.
 
 ## Outside this dataset
 
@@ -73,6 +106,13 @@ OpenAI documents separate crawlers for search (OAI-SearchBot) and user-triggered
 
 The paper behind the dataset reports 18,151 successfully fetched pages out of 23,745 citation records, the same gap from the other side.
 </Outside>
+
+## Terms used here
+
+- Unreadable: a citation whose page yielded no usable text to the dataset's crawler, for any of the three reasons.
+- Failed fetch: the request did not return a usable page, most often a 403 or 401 from bot protection or a login wall.
+- Video: a page on a video platform where the crawler captured only the site's footer.
+- Empty: the request succeeded but the HTML held no text, which is what a page rendered entirely by JavaScript looks like without a browser.
 
 ## Methods
 

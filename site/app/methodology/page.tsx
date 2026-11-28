@@ -22,6 +22,9 @@ const TOC = [
   ["checker", "How the checker measures your page"],
   ["blockers", "Blockers and the checklist"],
   ["score", "The readiness score"],
+  ["site-run", "How a site run works"],
+  ["honest", "How the numbers stay honest"],
+  ["reuse", "Reusing the data"],
   ["limitations", "Limitations"],
 ];
 
@@ -190,6 +193,80 @@ export default function MethodologyPage() {
               shows what the data says about that type, and lists the pages whose title shares words with it.
             </li>
           </ul>
+        </section>
+
+        <section className="space-y-3">
+          <H2 id="site-run">How a site run works</H2>
+          <p>
+            A site run checks every page of a site the checker can find. The server does the discovery once: it reads robots.txt and the sitemap (or, failing that, the links on the home page), reads
+            llms.txt, and returns the list of same-site page URLs, up to two thousand. Everything after that happens in your browser. It asks the server to check the pages three at a time, each one
+            exactly as a single check would, and every checked page returns the same-site links it contains, which join the queue. That is how the run reaches pages the sitemap left out. A page&apos;s
+            identity ignores the scheme, a leading www and a trailing slash, so one page is checked once, and a page that redirects to one already checked is reported once.
+          </p>
+          <p>
+            The run is saved in your browser, under the site&apos;s host name, after every page. Coming back to the site check shows the saved run instead of checking everything again; an unfinished
+            run can be resumed, and &ldquo;check again&rdquo; starts over. Nothing about the run is stored on our side. The pages are fetched, measured in memory and forgotten, as in a single check.
+          </p>
+          <p>
+            Pages are sorted into content pages and utility pages by their path: privacy, terms, cookie and legal pages, contact and about pages, login, account, cart, checkout and search pages, tag and
+            category listings, pagination, glossaries, and single-segment index pages such as /blog or /posts are utility. Utility pages are checked for blockers (a broken page is broken whatever it is
+            for) but are left out of the site score and the data-backed checks, because an AI answer does not cite a privacy policy for its substance and asking it for a comparison is noise. The list of
+            path rules is short and public, and each utility page says which rule matched. The site score is the mean of the content pages&apos; readiness scores, with a page that could not be fetched
+            counting as 0.
+          </p>
+          <p>
+            If you type a question, it is asked of every page: each page&apos;s title match is measured, the question is classified into the dataset&apos;s question types with the same rules the
+            dataset used, and the overview shows what the data says about that type and which pages&apos; titles share words with it.
+          </p>
+        </section>
+
+        <section className="space-y-3">
+          <H2 id="honest">How the numbers stay honest</H2>
+          <p>
+            No number on this site is typed by hand. The posts, the home page, the key numbers in the margins and the checker&apos;s targets all read from the published tables at build time, so a
+            number cannot drift from the data it describes. An automated test resolves every reference in every post against the tables and fails the build if one does not exist; another scans the prose
+            for a figure with a unit that did not come from a table, allowing only the fixed parameters of the method such as the band boundaries and the confidence level.
+          </p>
+          <p>
+            The tables themselves are aggregates only: medians, quartiles, rates, correlations and coefficients, with bootstrap confidence intervals where they apply. Any group with fewer than 30
+            citations or pages is suppressed and listed as suppressed rather than shown with a wide interval. No row, no cited URL, no page text and no individual domain leaves the analysis; domain types
+            are published, domains are not. The influence score&apos;s own components (link count, link position, paragraph coverage, text overlap) are never used as features of a page, because they
+            are the outcome.
+          </p>
+          <p>
+            A null result is a result. Where the data found nothing, the post says so, in the same place and with the same prominence as a finding: structure barely moves influence inside a length band,
+            Domain Rating has no positive relationship with influence, the Q&amp;A format has no measurable effect. Advice that the dataset did not test is kept in its own block on the results page,
+            labelled as not proven, with no target and no priority. Claims from outside the dataset, such as the vendors&apos; own documentation or the GEO paper, appear only in a labelled box with the
+            source and the date it was read, and never mixed with our numbers.
+          </p>
+          <p>
+            The site also runs its own checker on itself. Every content page on this site is expected to score 100 with no blocker, and a script checks that against the published copy before a release,
+            alongside a check that every page is served as complete HTML without JavaScript.
+          </p>
+        </section>
+
+        <section className="space-y-3">
+          <H2 id="reuse">Reusing the data</H2>
+          <p>
+            The tables listed above are free to reuse under{" "}
+            <a href={DATA_LICENSE_URL} className="underline underline-offset-2">
+              CC BY 4.0
+            </a>
+            . Attribute the source data to GEO Citation Lab, with a link to{" "}
+            <a href={DATA_URL} className="underline underline-offset-2">
+              the dataset
+            </a>
+            , and the aggregates to geo-observatory, with a link to this page. A short form that covers both: &ldquo;Aggregates from geo-observatory, based on GEO Citation Lab (CC BY 4.0)&rdquo;. If you
+            reuse a single number, link the post it comes from so that readers get its interval and its limits with it.
+          </p>
+          <p>
+            Each table has a stable address and a method write-up in the repository, and the repository holds the code that built it, from the cleaning of the raw data to the bootstrap, so a result can
+            be reproduced from the source. Questions about the method and reports of mistakes belong in the{" "}
+            <a href={`${REPO_URL}/issues`} className="underline underline-offset-2">
+              repository issues
+            </a>
+            . The dataset will be refreshed when GEO Citation Lab publishes a new release; the build date above says which release the current numbers come from.
+          </p>
         </section>
 
         <section className="space-y-3">

@@ -17,5 +17,6 @@ export const STATIC_ROUTES: StaticRoute[] = [
   { path: "/posts", files: ["app/posts/page.tsx", "content/posts"], expect: "Posts" },
   { path: "/methodology", files: ["app/methodology/page.tsx"], expect: "How influence is measured" },
   { path: "/about", files: ["app/about/page.tsx"], expect: "Renan Garcia" },
+  { path: "/glossary", files: ["app/glossary/page.tsx"], expect: "Influence percentile" },
   { path: "/site", files: ["app/site/page.tsx", "components/site/SiteClient.tsx"], expect: "Check a whole site" },
 ];

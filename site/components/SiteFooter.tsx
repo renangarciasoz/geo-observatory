@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/site", label: "Site check" },
   { href: "/methodology", label: "Methodology" },
   { href: "/methodology#data", label: "Data" },
+  { href: "/glossary", label: "Glossary" },
   { href: "/about", label: "About" },
 ];
 

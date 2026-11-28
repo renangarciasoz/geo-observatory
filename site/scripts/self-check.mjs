@@ -16,10 +16,11 @@ if (!base.startsWith("http")) {
 }
 const min = Number(process.env.SELF_CHECK_MIN ?? 100);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const routes = ["/", "/posts", "/methodology", "/about", "/site"];
+const routes = ["/", "/posts", "/methodology", "/about", "/glossary", "/site"];
 for (const f of readdirSync(path.join(root, "content", "posts")).filter((x) => x.endsWith(".mdx")).sort()) routes.push(`/posts/${f.replace(/\.mdx$/, "")}`);
 
-const UTILITY = new Set(["/posts", "/site"]);
+// Same rule as lib/pageKinds.ts: index, about and glossary pages are checked for blockers but not scored.
+const UTILITY = new Set(["/posts", "/site", "/about", "/glossary"]);
 const rows = [];
 for (const route of routes) {
   const target = `${base}${route}`;

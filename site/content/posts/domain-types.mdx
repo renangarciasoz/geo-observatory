@@ -17,6 +17,8 @@ sources:
     accessed: 2026-11-28
 ---
 
+A domain type is the dataset's label for the kind of site a cited page lives on: encyclopedia, academic, government, nonprofit, news media, user-content platform, research, academic publishing, a named tech company, or commercial for everything else. The types answer two different questions, who gets cited and who gets used, and the answers do not match. Commercial sites take <Pct f="domain_types" p="groups[domain_type=commercial&platform=all].share_of_citations" d={1} /> of all citations, while encyclopedia pages with text were the number one source of their answer <Pct f="domain_types" p="groups[domain_type=encyclopedia&platform=all].top_source_rate" /> of the time, the highest rate of any type.
+
 ## The question
 
 Which kinds of sites do AI answers cite, and which kinds do they actually use? Is it mostly big publishers and Wikipedia, or the long tail?
@@ -39,7 +41,41 @@ Top-source rates are computed on pages with text, so the groups are smaller than
 
 The third chart is the one that explains a lot of the second. User-content platforms, the forums and social sites, were unreadable in <Pct f="unreadable" p="by_domain_type[domain_type=ugc_platform].unreadable" d={1} /> of cases: the fetch failed or the page had no server-side text. News media was unreadable <Pct f="unreadable" p="by_domain_type[domain_type=news_media].unreadable" d={1} /> of the time, often paywalls and bot protection. Encyclopedias were readable almost always. A page that cannot be read cannot have its text in the answer, so its measured influence is low by construction.
 
-The per-platform cut, in the data file, shows the same ordering on each platform with one notable difference from the report: ChatGPT cites encyclopedias far more often than the other two.
+## Type by type
+
+Each type has four numbers: how many citations it got, how high its readable pages sit on the influence percentile, how often one of them was the number one source, and how often its pages could not be read at all.
+
+Commercial sites got <Val f="domain_types" p="groups[domain_type=commercial&platform=all].citations" k="int" /> citations, with <Val f="domain_types" p="groups[domain_type=commercial&platform=all].n_with_content" k="int" /> readable pages. Their median influence percentile is <CI f="domain_types" p="groups[domain_type=commercial&platform=all].median_influence_pct" d={1} />, their top-source rate <Pct f="domain_types" p="groups[domain_type=commercial&platform=all].top_source_rate" />, and <Pct f="domain_types" p="groups[domain_type=commercial&platform=all].unreadable_share" /> of their citations had no readable text. This is the category most site owners are in, and its numbers are close to the overall numbers because it is most of the data.
+
+Encyclopedias got <Val f="domain_types" p="groups[domain_type=encyclopedia&platform=all].citations" k="int" /> citations, a small share, but their readable pages sit at a median of <CI f="domain_types" p="groups[domain_type=encyclopedia&platform=all].median_influence_pct" d={1} /> and lead their answer <Pct f="domain_types" p="groups[domain_type=encyclopedia&platform=all].top_source_rate" /> of the time. Only <Pct f="domain_types" p="groups[domain_type=encyclopedia&platform=all].unreadable_share" /> of their citations were unreadable. An encyclopedia entry is long, defines its subject in the first sentence, is structured with headings, and is on exactly the topic asked, which is the profile every post on this site describes as the one that gets used.
+
+News media got <Val f="domain_types" p="groups[domain_type=news_media&platform=all].citations" k="int" /> citations. The readable ones sit at a median of <CI f="domain_types" p="groups[domain_type=news_media&platform=all].median_influence_pct" d={1} />, lead their answer <Pct f="domain_types" p="groups[domain_type=news_media&platform=all].top_source_rate" /> of the time, and <Pct f="domain_types" p="groups[domain_type=news_media&platform=all].unreadable_share" /> of the citations were unreadable. A news page is often about the event around a question rather than the question itself, and a large share of them sit behind registration walls or bot protection.
+
+Nonprofits got <Val f="domain_types" p="groups[domain_type=nonprofit&platform=all].citations" k="int" /> citations, a median of <CI f="domain_types" p="groups[domain_type=nonprofit&platform=all].median_influence_pct" d={1} />, a top-source rate of <Pct f="domain_types" p="groups[domain_type=nonprofit&platform=all].top_source_rate" /> and an unreadable share of <Pct f="domain_types" p="groups[domain_type=nonprofit&platform=all].unreadable_share" />. Government sites got <Val f="domain_types" p="groups[domain_type=government&platform=all].citations" k="int" /> citations, a median of <CI f="domain_types" p="groups[domain_type=government&platform=all].median_influence_pct" d={1} />, a top-source rate of <Pct f="domain_types" p="groups[domain_type=government&platform=all].top_source_rate" /> and an unreadable share of <Pct f="domain_types" p="groups[domain_type=government&platform=all].unreadable_share" />. Academic sites got <Val f="domain_types" p="groups[domain_type=academic&platform=all].citations" k="int" /> citations, a median of <CI f="domain_types" p="groups[domain_type=academic&platform=all].median_influence_pct" d={1} />, a top-source rate of <Pct f="domain_types" p="groups[domain_type=academic&platform=all].top_source_rate" /> and an unreadable share of <Pct f="domain_types" p="groups[domain_type=academic&platform=all].unreadable_share" />.
+
+User-content platforms got <Val f="domain_types" p="groups[domain_type=ugc_platform&platform=all].citations" k="int" /> citations and were unreadable <Pct f="domain_types" p="groups[domain_type=ugc_platform&platform=all].unreadable_share" /> of the time, so their top-source rate is not published: too few readable pages to count. The three small institutional types, research sites with <Val f="domain_types" p="groups[domain_type=research&platform=all].citations" k="int" /> citations, academic publishing with <Val f="domain_types" p="groups[domain_type=academic_publishing&platform=all].citations" k="int" /> and the named tech companies with <Val f="domain_types" p="groups[domain_type=tech_corporate&platform=all].citations" k="int" />, are published pooled across platforms only, and some of their per-platform cuts fall under the 30-citation floor.
+
+## On each platform
+
+The ranking of types is similar on the three platforms; the sizes move. Encyclopedia pages are <Pct f="domain_types" p="groups[domain_type=encyclopedia&platform=chatgpt].share_of_citations" d={1} /> of ChatGPT's citations, compared to <Pct f="domain_types" p="groups[domain_type=encyclopedia&platform=google].share_of_citations" d={1} /> of Google's and <Pct f="domain_types" p="groups[domain_type=encyclopedia&platform=perplexity].share_of_citations" d={1} /> of Perplexity's. Commercial sites are <Pct f="domain_types" p="groups[domain_type=commercial&platform=chatgpt].share_of_citations" d={1} /> of ChatGPT's citations, <Pct f="domain_types" p="groups[domain_type=commercial&platform=google].share_of_citations" d={1} /> of Google's and <Pct f="domain_types" p="groups[domain_type=commercial&platform=perplexity].share_of_citations" d={1} /> of Perplexity's. News media is <Pct f="domain_types" p="groups[domain_type=news_media&platform=chatgpt].share_of_citations" d={1} /> on ChatGPT, <Pct f="domain_types" p="groups[domain_type=news_media&platform=google].share_of_citations" d={1} /> on Google and <Pct f="domain_types" p="groups[domain_type=news_media&platform=perplexity].share_of_citations" d={1} /> on Perplexity.
+
+The readable encyclopedia pages sit at a median of <CI f="domain_types" p="groups[domain_type=encyclopedia&platform=chatgpt].median_influence_pct" d={1} /> on ChatGPT, <CI f="domain_types" p="groups[domain_type=encyclopedia&platform=google].median_influence_pct" d={1} /> on Google and <CI f="domain_types" p="groups[domain_type=encyclopedia&platform=perplexity].median_influence_pct" d={1} /> on Perplexity; commercial pages at <CI f="domain_types" p="groups[domain_type=commercial&platform=chatgpt].median_influence_pct" d={1} />, <CI f="domain_types" p="groups[domain_type=commercial&platform=google].median_influence_pct" d={1} /> and <CI f="domain_types" p="groups[domain_type=commercial&platform=perplexity].median_influence_pct" d={1} />. The percentile is computed within each platform, so these are comparable across the three rows even though the raw influence scores are not.
+
+## How the types are assigned
+
+The label comes from a short, ordered rule list in the dataset's pipeline, applied to the hostname and nothing else. A host containing "wikipedia" is an encyclopedia. A host ending in .edu or containing ".ac." or "library" is academic. A .gov host is government. A .org host is a nonprofit. A host containing "research" is research. A few named companies are tech corporate, a few named publishers are academic publishing, and a list of forums and social networks is the user-content platform type. A host with "news" in it is news media. Whatever matches none of those is commercial.
+
+Two consequences follow. First, the order matters: a .org host with "news" in it is a nonprofit, because that rule runs first, and a university press on a .edu host is academic rather than academic publishing. Second, the leftover category is large and mixed. "Commercial" holds company sites, personal blogs, product reviews, software documentation, recipe sites and everything else without an institutional suffix. The share it takes says that AI answers are built mostly from ordinary websites; it does not say those websites sell anything. Anyone who runs a site that is not a wiki, a university, a government, a charity, a newsroom or a forum is in this group, and the group's numbers are the baseline for the rest of this site.
+
+## Compared with Domain Rating
+
+Domain type and Domain Rating are both properties of the site rather than the page, and they tell opposite stories. The [SEO post](/posts/seo) shows that a higher Domain Rating goes with slightly lower influence among cited pages, on every platform. Domain type, by contrast, separates the groups clearly: an encyclopedia page leads its answer several times as often as a news page. The difference between the two is what they describe. Domain Rating describes how many sites link to the domain. Domain type describes what kind of page the domain tends to publish: how long, how structured, how directly on the question, and whether a crawler can read it at all. The second is what the influence measure responds to, and it is the page, not the domain, that carries it. A commercial page written like an encyclopedia entry is measured like one.
+
+## What the checker does with this
+
+The checker does not label your domain's type, and it does not need to. The reasons an encyclopedia page gets used are all things the checker measures on the page itself: length against the top sources of its band, a definition and a comparison, headings, and whether the server HTML carries the text. A commercial page with those properties is in the same position as the encyclopedia page, and a news page with them is in the same position too. What the checker does test, through its seven blocker rules, is the thing that holds news and user-content pages back here: whether a plain crawler gets the page at all. A 403, a login wall, a page that is empty until JavaScript runs, each shows up as a blocker with the evidence.
+
+The site run groups a site's pages by status, so a publisher can see at once how many of its pages a plain crawler could not read, which is the number this post says matters most for news and forums.
 
 ## What it looks like on a real page
 
@@ -54,6 +90,7 @@ The citation list says five sources. The text of the answer came from two.
 - If you run a commercial site, the field is yours: most citations go to regular sites. The question is whether the answer uses you, and that is the length, definition and comparison story from the other posts.
 - If your content lives on a user-content platform, understand that in this data it almost never contributed text. The citation shows; the content does not.
 - If you publish news behind a wall, the crawler often got the wall. The blockers block in the checker shows whether that is happening to a given page.
+- If you want to be used the way an encyclopedia page is used, write the page the way an encyclopedia page is written: the subject defined in the first sentence, the whole question covered, headings that follow the question, and nothing between the crawler and the text.
 
 <CheckLink />
 
@@ -63,6 +100,7 @@ The citation list says five sources. The text of the answer came from two.
 - The dataset cannot say why a platform picks an encyclopedia page over a commercial one. Only what happens after.
 - The unreadable share depends on the dataset's crawler, which used a browser user agent and a Playwright fallback. A different crawler, or the platforms' own crawlers, might read more.
 - Groups under 30 citations are not published; the "research" type on ChatGPT is one.
+- The median influence of a type is the median of its readable pages. For user-content platforms and news media, where a large share is unreadable, the readable pages may not be typical of the type.
 
 ## Outside this dataset
 
@@ -70,12 +108,20 @@ The citation list says five sources. The text of the answer came from two.
 The paper behind the dataset reports 21,143 valid search-layer citations and 18,151 successfully fetched pages out of 23,745 citation records, which is the same readability gap seen here from the other side. It does not break citations down by domain type; that is this analysis's cut.
 </Outside>
 
+## Terms used here
+
+- Domain type: the dataset's label for a cited domain, from a rule list on the hostname. Commercial is the leftover category.
+- Share of citations: the type's citations divided by all citations on the platform, counting readable and unreadable pages alike.
+- Top-source rate: among the type's readable pages, the share that had the highest influence score in their answer.
+- Unreadable share: the type's citations whose page had no usable text, for any reason.
+
 ## Methods
 
-Citations grouped by domain type and platform (the domain types table). Share of citations is the group's count over the platform's total, no CI. Top-source rate and unreadable share carry bootstrap 95% CIs. Unreadable reasons by domain type from the unreadable pages table. Groups under 30 citations are suppressed and listed.
+Citations grouped by domain type and platform (the domain types table). Share of citations is the group's count over the platform's total, no CI. Median influence percentile, top-source rate and unreadable share carry bootstrap 95% CIs. Unreadable reasons by domain type from the unreadable pages table. Groups under 30 citations are suppressed and listed.
 
 ## Related
 
 - [The 30% we can't read](/posts/unreadable)
 - [What does ChatGPT reward?](/posts/platforms)
 - [Does SEO help?](/posts/seo)
+- [What kind of page wins?](/posts/page-types)

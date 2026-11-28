@@ -7,7 +7,7 @@ platforms: [all]
 published: 2026-11-28
 updated: 2026-11-28
 order: 9
-data: [structure, model_summary]
+data: [structure, model_summary, top_vs_rest]
 sources:
   - title: "GEO Citation Lab, dataset and pipeline (GitHub)"
     url: "https://github.com/yaojingang/GEOLab"
@@ -16,6 +16,8 @@ sources:
     url: "https://developers.google.com/search/docs/appearance/ai-features"
     accessed: 2026-11-28
 ---
+
+Structure, in this data, is a set of counts on a page's main content: headings per 1,000 words, lists, tables, words per paragraph and sentence length. Measured the honest way, inside a length band so that long pages are not compared with short ones, structure barely moves influence. The one metric that survives is headings per 1,000 words, with a within-band Spearman correlation of <Val f="structure" p="metrics[metric=headings_per_1k].within_band_spearman_weighted" d={2} /> on a scale where 1 is a perfect relationship. The rest sit near zero.
 
 ## The question
 
@@ -37,6 +39,32 @@ Headings per 1,000 words is the one that survives. The band correlations run fro
 
 Words per paragraph is the clearest null: a correlation of <Val f="structure" p="metrics[metric=words_per_paragraph].within_band_spearman_weighted" d={2} /> overall, positive in the shortest band and slightly negative in the longest, which is what noise around zero looks like. Tables are <Val f="structure" p="metrics[metric=tables].within_band_spearman_weighted" d={2} />: a page with three tables is not used more than a page with none of the same length. Lists sit in between, with a small positive link in the middle bands and nothing at the ends.
 
+## Metric by metric, band by band
+
+Headings per 1,000 words is the only metric with a consistent sign. Its correlation is <CI f="structure" p="metrics[metric=headings_per_1k].bands[length_band=100-500].spearman" d={2} /> for pages of 100 to 500 words (<Val f="structure" p="metrics[metric=headings_per_1k].bands[length_band=100-500].n" k="int" /> pages), <CI f="structure" p="metrics[metric=headings_per_1k].bands[length_band=500-1k].spearman" d={2} /> at 500 to 1,000 words, <CI f="structure" p="metrics[metric=headings_per_1k].bands[length_band=1k-2k].spearman" d={2} /> at 1,000 to 2,000, <CI f="structure" p="metrics[metric=headings_per_1k].bands[length_band=2k-5k].spearman" d={2} /> at 2,000 to 5,000 and <CI f="structure" p="metrics[metric=headings_per_1k].bands[length_band=5k+].spearman" d={2} /> above 5,000 words. The metric is not defined for pages under 100 words, where one heading would be ten per thousand, so that band is left out. Every interval is above zero, and none reaches a value that would be called moderate.
+
+Lists have a weighted correlation of <Val f="structure" p="metrics[metric=lists].within_band_spearman_weighted" d={2} />, with the band values at <CI f="structure" p="metrics[metric=lists].bands[length_band=500-1k].spearman" d={2} /> for 500 to 1,000 words, <CI f="structure" p="metrics[metric=lists].bands[length_band=1k-2k].spearman" d={2} /> for 1,000 to 2,000 and <CI f="structure" p="metrics[metric=lists].bands[length_band=2k-5k].spearman" d={2} /> for 2,000 to 5,000. Tables have a weighted correlation of <Val f="structure" p="metrics[metric=tables].within_band_spearman_weighted" d={2} />, with <CI f="structure" p="metrics[metric=tables].bands[length_band=1k-2k].spearman" d={2} /> at 1,000 to 2,000 words and <CI f="structure" p="metrics[metric=tables].bands[length_band=2k-5k].spearman" d={2} /> at 2,000 to 5,000. Words per paragraph sit at <CI f="structure" p="metrics[metric=words_per_paragraph].bands[length_band=100-500].spearman" d={2} /> in the shortest band and <CI f="structure" p="metrics[metric=words_per_paragraph].bands[length_band=5k+].spearman" d={2} /> in the longest. Sentence length is <CI f="structure" p="metrics[metric=sentence_length].bands[length_band=1k-2k].spearman" d={2} /> at 1,000 to 2,000 words.
+
+## Compared with length
+
+The scale of these effects is clearest next to the length effect in the same model. Ten times more words is worth about <Val f="model_summary" p="linear.coefficients[term=log_words].estimate" k="int" /> percentile points; one more heading per 1,000 words is worth <Val f="model_summary" p="linear.coefficients[term=headings_per_1k].estimate" d={2} /> points, so a page would need to add dozens of headings per thousand words to match one step up the length curve, which no real page does. A definition is worth <Val f="model_summary" p="linear.coefficients[term=cit_has_definition].estimate" d={1} /> points, which is more than the headings a typical page could add. The order of effort the data suggests is length first, the two formats second, headings third, and nothing for the rest.
+
+## The number one source, compared with the rest
+
+The within-answer comparison in the [top source post](/posts/top-source) gives the same answer from the other side. The median top source has <Val f="top_vs_rest" p="groups[platform=all].features.headings_per_1k.median_top" d={1} /> headings per 1,000 words, compared to <Val f="top_vs_rest" p="groups[platform=all].features.headings_per_1k.median_rest" d={1} /> for the other cited pages, a difference of <CI f="top_vs_rest" p="groups[platform=all].features.headings_per_1k.diff" d={2} k="signed" />, small and clear of zero. For lists the median is <Val f="top_vs_rest" p="groups[platform=all].features.lists.median_top" k="int" /> for top sources and <Val f="top_vs_rest" p="groups[platform=all].features.lists.median_rest" k="int" /> for the rest. The top source is the longer page far more often than it is the more structured page.
+
+## How the counts are made
+
+Every structure count is taken on the main content block, after the extractor has removed the navigation, header, footer, sidebars and scripts, so the numbers describe the article and not the template around it. Headings are the heading tags from level one to six inside that block, and headings per 1,000 words divides their count by the word count and multiplies by a thousand. Lists are the ordered and unordered list elements, counted as lists rather than items, so a ten-item list and a two-item list each count once; list items are counted separately and shown on the results page. Tables are table elements. Words per paragraph is the word count divided by the number of paragraph elements, and sentence length is the average number of words between sentence-ending punctuation marks.
+
+The dataset measured its pages with the same definitions on the same kind of extraction, which is why the checker's numbers can sit next to the top sources' quartiles on one bar. Two things follow for anyone reading their own numbers. A page that renders its headings as styled paragraphs rather than heading tags has zero headings per 1,000 words here, whatever it looks like on screen, and the dataset would have counted it the same way. And a page whose main content the extractor cannot find falls back to the whole page, with the navigation counted in; the checker says so with a warning when that happens, because the counts are then higher than they should be and the comparison is weaker.
+
+## What the checker shows
+
+Headings per 1,000 words, paragraphs, words per paragraph, lists, tables, images and links all appear on the results page in the neutral comparison block, as range bars against the top sources of your length band, without a good or bad colour. None of them is an action, because the report did not export an effect for them as a standalone target, and the data-backed checks are reserved for metrics with one. The site run shows the same metrics as site-wide medians against the top sources of the site's most common band.
+
+Structure is also not in the readiness score, for the same reason: the score weighs only the effects the data measured, and headings per 1,000 words is in the model but was not exported as a check. When it is, it joins with its coefficient as the weight, which, on the numbers above, would be worth a point or two for a well-structured page. That is the honest size of it.
+
 ## What it looks like on a real page
 
 <Example>
@@ -49,6 +77,7 @@ Two 1,500-word pages on "how to change a bike tyre". One is seven paragraphs und
 - Do not add tables or bullet lists for the checker. There is nothing in this data to reward them.
 - Do not chase a paragraph length. Short paragraphs, long paragraphs: no link with influence at a fixed length.
 - Structure is not an action on the results page, because its effect is small and was not exported from the report's model as a standalone target. It stays in "how your page compares".
+- Write the headings for the question. The pages that lead their answer are organised around the question asked, which shows up as headings per 1,000 words and as title match, and the first is the only one of the two the data rewards.
 
 <CheckLink />
 
@@ -58,6 +87,7 @@ Two 1,500-word pages on "how to change a bike tyre". One is seven paragraphs und
 - The structure counts come from the readability-extracted main content, which drops navigation and sidebars. A table in a sidebar is not counted. That is the right call for text influence, and it means the counts are lower than a view-source count.
 - A null correlation does not prove that tables do nothing. It says that in these pages, with this influence measure, tables did not go with higher influence. A table that holds the exact figure an answer quotes would show up as text overlap; the count of tables does not capture that.
 - The influence measure rewards paraphrasable prose. A format that an answer uses without quoting, like a comparison table it converts into a sentence, is at a disadvantage in the measure.
+- Headings are counted, not read. A page with ten headings that say nothing scores the same on this metric as one with ten headings that follow the question.
 
 ## Outside this dataset
 
@@ -65,12 +95,20 @@ Two 1,500-word pages on "how to change a bike tyre". One is seven paragraphs und
 Google's AI features guidance lists "making sure that important content is available in textual form" among its SEO fundamentals, and asks that structured data "matches the visible text", but it does not recommend any particular page structure for AI Overviews. Nothing we found in the vendor documentation makes a claim about headings, lists or tables and AI citations.
 </Outside>
 
+## Terms used here
+
+- Spearman correlation: a rank correlation from -1 to 1; it asks whether pages with more of the metric tend to have more influence, without assuming a straight line.
+- Within band: computed separately for each length band, then averaged with the bands weighted by their number of pages.
+- Headings per 1,000 words: all heading tags in the main content, divided by the word count, times a thousand. Undefined under 100 words.
+- Null result: a measured effect that is not distinguishable from zero. On this site it is reported like any other finding.
+
 ## Methods
 
-For each metric and each length band, Spearman's rho between the metric and the influence percentile on pages with text, with a bootstrap 95% CI (400 resamples), and the median influence percentile by tertile of the metric. The weighted figure averages the band correlations by n (the structure table). Headings per 1,000 words is not defined under 100 words, so that band is suppressed for it. The model coefficient is from the refit in the model summary.
+For each metric and each length band, Spearman's rho between the metric and the influence percentile on pages with text, with a bootstrap 95% CI (400 resamples), and the median influence percentile by tertile of the metric. The weighted figure averages the band correlations by n (the structure table). Headings per 1,000 words is not defined under 100 words, so that band is suppressed for it. The model coefficient is from the refit in the model summary. The top-versus-rest medians are from the top source versus the rest table.
 
 ## Related
 
 - [How long should a page be?](/posts/length)
 - [What kind of page wins?](/posts/page-types)
 - [What our model can and can't tell you](/posts/model)
+- [What makes the number one source?](/posts/top-source)

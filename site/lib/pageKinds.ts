@@ -1,7 +1,8 @@
 /**
  * Content pages against utility pages (ADR 0023). A privacy policy, a
- * contact page or a blog index is not something an AI answer cites for its
- * substance, so asking it for a comparison or 2,000 words is noise. These
+ * contact page, an about page, a glossary or a blog index is not something an
+ * AI answer cites for its substance, so asking it for a comparison or 2,000
+ * words is noise. These
  * pages are still checked for blockers (a 404 is a 404) and still listed,
  * but they stay out of the site score and the data-backed check counts.
  *
@@ -38,6 +39,9 @@ const UTILITY_SEGMENTS = [
   "unsubscribe",
   "contact",
   "contact-us",
+  "about",
+  "about-us",
+  "glossary",
   "login",
   "log-in",
   "signin",
