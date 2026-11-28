@@ -112,6 +112,17 @@ Keys: `question` to `prompt`, and `domain` to `引用域名`, within platform.
 
 Domain Rating is a property of the domain, so a join on (platform, domain) with one value per domain is enough. 1,191 features rows have a `question` that does not appear as a `prompt` in any SEO file.
 
+## Research aggregates (2026-11-28)
+
+`site/scripts/research/build.ts` reads `data/processed/geo_features.csv` (the cleaned table from the R analysis, 23,337 rows, 76 columns) and writes eight JSON files to `data/public`; the method for each is in `data/public/README.md`. Rules: bootstrap 95% CIs with a fixed seed for every rate, median or difference; groups under 30 suppressed and listed; influence compared as the within-platform percentile; the influence score's components never used as features; counts and statistics only, no domains or text.
+
+Things worth knowing when reading those files:
+
+- 31% of citations have no usable text: 24% failed to fetch (mostly 403 and 401), 4.3% are video pages, 2.7% fetched but came back empty. User-content platforms are unreadable almost entirely (99.8%), academic publishing more than half.
+- The refit of the report's two models reproduces the R numbers exactly (n 11,602, R-squared 0.218, base rate 0.109, accuracy 0.627, precision 0.171), so the TypeScript OLS and IRLS can stand in for the R output in later refreshes.
+- Structure within a length band is weak: headings per 1,000 words has a Spearman rho around 0.18 with the influence percentile, lists around 0.13, tables around 0.04, words per paragraph around 0. Report these as weak or null.
+- Within the same answer, the top source is longer than the median of the other cited pages in 72% of answers (95% CI 70 to 75), but has more formats in only 53% (CI 50 to 55), which is chance level.
+
 ## Known issues to handle in cleaning
 
 1. `influence_score = 0.20 * min(ref_count / 3, 1) + 0.15 * (1 - first_position_ratio) + 0.20 * paragraph_coverage_ratio + 0.25 * tfidf_cosine + 0.20 * (bigram_overlap + trigram_overlap) / 2`. Confirmed in `reference/pipeline/citation_features.py` (weights at line 377) and documented in `reference/pipeline/analyze_influence.py` (line 476). The component columns `ref_count`, `first_position_ratio`, `covered_paragraphs`, `total_answer_paragraphs`, `paragraph_coverage_ratio`, `tfidf_cosine`, `bigram_overlap`, `trigram_overlap` must not be used as predictors. `emb_answer_cit_cosine` is not in the formula but measures the same thing (answer to page similarity); treat it with care.

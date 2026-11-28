@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "source": "GEO Citation Lab (CC BY 4.0), data/processed/geo_features.csv after cleaning (analysis/class_project.R)",
+    "rows": 23337,
+    "seed": 20261128,
+    "bootstrap_reps": 1000,
+    "ci": "percentile bootstrap, 95%",
+    "min_group_size": 30,
+    "generated_at": "2026-11-28",
+    "script": "site/scripts/research/build.ts"
+  },
+  "citations": 23337,
+  "answers": 1751,
+  "questions": 703,
+  "platforms": 3,
+  "domains": 6511,
+  "domain_types": 10,
+  "industries": 6,
+  "with_content": 16113,
+  "with_content_share": {
+    "value": 69,
+    "lo": null,
+    "hi": null
+  },
+  "top_sources": 1498,
+  "median_words_with_content": 760,
+  "length_bands": [
+    "<100",
+    "100-500",
+    "500-1k",
+    "1k-2k",
+    "2k-5k",
+    "5k+"
+  ]
+}

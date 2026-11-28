@@ -1,0 +1,353 @@
+{
+  "meta": {
+    "source": "GEO Citation Lab (CC BY 4.0), data/processed/geo_features.csv after cleaning (analysis/class_project.R)",
+    "rows": 23337,
+    "seed": 20261128,
+    "bootstrap_reps": 1000,
+    "ci": "percentile bootstrap, 95%",
+    "min_group_size": 30,
+    "generated_at": "2026-11-28",
+    "script": "site/scripts/research/build.ts"
+  },
+  "by_platform": [
+    {
+      "platform": "all",
+      "n": 23337,
+      "unreadable": {
+        "value": 31,
+        "lo": 30.4,
+        "hi": 31.6
+      },
+      "fetch_failed": {
+        "value": 24,
+        "lo": 23.4,
+        "hi": 24.5
+      },
+      "video": {
+        "value": 4.3,
+        "lo": 4,
+        "hi": 4.6
+      },
+      "empty": {
+        "value": 2.7,
+        "lo": 2.5,
+        "hi": 2.9
+      }
+    },
+    {
+      "platform": "chatgpt",
+      "n": 4421,
+      "unreadable": {
+        "value": 28.1,
+        "lo": 26.7,
+        "hi": 29.5
+      },
+      "fetch_failed": {
+        "value": 26.5,
+        "lo": 25.2,
+        "hi": 27.9
+      },
+      "video": {
+        "value": 0.2,
+        "lo": 0.1,
+        "hi": 0.3
+      },
+      "empty": {
+        "value": 1.4,
+        "lo": 1.1,
+        "hi": 1.8
+      }
+    },
+    {
+      "platform": "google",
+      "n": 8388,
+      "unreadable": {
+        "value": 31.1,
+        "lo": 30.1,
+        "hi": 32.2
+      },
+      "fetch_failed": {
+        "value": 24.9,
+        "lo": 24,
+        "hi": 25.9
+      },
+      "video": {
+        "value": 3.6,
+        "lo": 3.2,
+        "hi": 4
+      },
+      "empty": {
+        "value": 2.6,
+        "lo": 2.3,
+        "hi": 2.9
+      }
+    },
+    {
+      "platform": "perplexity",
+      "n": 10528,
+      "unreadable": {
+        "value": 32,
+        "lo": 31.1,
+        "hi": 32.9
+      },
+      "fetch_failed": {
+        "value": 22.2,
+        "lo": 21.3,
+        "hi": 23
+      },
+      "video": {
+        "value": 6.5,
+        "lo": 6.1,
+        "hi": 7
+      },
+      "empty": {
+        "value": 3.4,
+        "lo": 3,
+        "hi": 3.7
+      }
+    }
+  ],
+  "by_domain_type": [
+    {
+      "domain_type": "commercial",
+      "n": 14894,
+      "unreadable": {
+        "value": 32.7,
+        "lo": 31.9,
+        "hi": 33.4
+      },
+      "fetch_failed": {
+        "value": 22.8,
+        "lo": 22.1,
+        "hi": 23.4
+      },
+      "video": {
+        "value": 6.7,
+        "lo": 6.3,
+        "hi": 7.1
+      },
+      "empty": {
+        "value": 3.2,
+        "lo": 2.9,
+        "hi": 3.5
+      }
+    },
+    {
+      "domain_type": "nonprofit",
+      "n": 2592,
+      "unreadable": {
+        "value": 24.7,
+        "lo": 23,
+        "hi": 26.4
+      },
+      "fetch_failed": {
+        "value": 23.6,
+        "lo": 22.1,
+        "hi": 25.3
+      },
+      "video": {
+        "value": 0,
+        "lo": 0,
+        "hi": 0
+      },
+      "empty": {
+        "value": 1,
+        "lo": 0.7,
+        "hi": 1.5
+      }
+    },
+    {
+      "domain_type": "news_media",
+      "n": 2114,
+      "unreadable": {
+        "value": 34.3,
+        "lo": 32.3,
+        "hi": 36.4
+      },
+      "fetch_failed": {
+        "value": 30,
+        "lo": 28.1,
+        "hi": 32.1
+      },
+      "video": {
+        "value": 0,
+        "lo": 0,
+        "hi": 0
+      },
+      "empty": {
+        "value": 4.4,
+        "lo": 3.5,
+        "hi": 5.2
+      }
+    },
+    {
+      "domain_type": "academic",
+      "n": 1173,
+      "unreadable": {
+        "value": 14,
+        "lo": 12,
+        "hi": 16
+      },
+      "fetch_failed": {
+        "value": 13.1,
+        "lo": 11.1,
+        "hi": 15
+      },
+      "video": {
+        "value": 0,
+        "lo": 0,
+        "hi": 0
+      },
+      "empty": {
+        "value": 0.9,
+        "lo": 0.3,
+        "hi": 1.4
+      }
+    },
+    {
+      "domain_type": "government",
+      "n": 968,
+      "unreadable": {
+        "value": 10.2,
+        "lo": 8.3,
+        "hi": 12.3
+      },
+      "fetch_failed": {
+        "value": 8.4,
+        "lo": 6.6,
+        "hi": 10.1
+      },
+      "video": {
+        "value": 0,
+        "lo": 0,
+        "hi": 0
+      },
+      "empty": {
+        "value": 1.9,
+        "lo": 1,
+        "hi": 2.8
+      }
+    },
+    {
+      "domain_type": "ugc_platform",
+      "n": 554,
+      "unreadable": {
+        "value": 99.8,
+        "lo": 99.5,
+        "hi": 100
+      },
+      "fetch_failed": {
+        "value": 99.8,
+        "lo": 99.5,
+        "hi": 100
+      },
+      "video": {
+        "value": 0,
+        "lo": 0,
+        "hi": 0
+      },
+      "empty": {
+        "value": 0,
+        "lo": 0,
+        "hi": 0
+      }
+    },
+    {
+      "domain_type": "encyclopedia",
+      "n": 534,
+      "unreadable": {
+        "value": 2.6,
+        "lo": 1.3,
+        "hi": 4.1
+      },
+      "fetch_failed": {
+        "value": 2.1,
+        "lo": 0.9,
+        "hi": 3.6
+      },
+      "video": {
+        "value": 0,
+        "lo": 0,
+        "hi": 0
+      },
+      "empty": {
+        "value": 0.6,
+        "lo": 0,
+        "hi": 1.3
+      }
+    },
+    {
+      "domain_type": "academic_publishing",
+      "n": 202,
+      "unreadable": {
+        "value": 57.4,
+        "lo": 50.5,
+        "hi": 63.9
+      },
+      "fetch_failed": {
+        "value": 57.4,
+        "lo": 50.5,
+        "hi": 63.9
+      },
+      "video": {
+        "value": 0,
+        "lo": 0,
+        "hi": 0
+      },
+      "empty": {
+        "value": 0,
+        "lo": 0,
+        "hi": 0
+      }
+    },
+    {
+      "domain_type": "tech_corporate",
+      "n": 180,
+      "unreadable": {
+        "value": 4.4,
+        "lo": 1.7,
+        "hi": 7.8
+      },
+      "fetch_failed": {
+        "value": 0,
+        "lo": 0,
+        "hi": 0
+      },
+      "video": {
+        "value": 0,
+        "lo": 0,
+        "hi": 0
+      },
+      "empty": {
+        "value": 4.4,
+        "lo": 1.7,
+        "hi": 7.8
+      }
+    },
+    {
+      "domain_type": "research",
+      "n": 126,
+      "unreadable": {
+        "value": 31,
+        "lo": 23,
+        "hi": 39.7
+      },
+      "fetch_failed": {
+        "value": 31,
+        "lo": 23,
+        "hi": 39.7
+      },
+      "video": {
+        "value": 0,
+        "lo": 0,
+        "hi": 0
+      },
+      "empty": {
+        "value": 0,
+        "lo": 0,
+        "hi": 0
+      }
+    }
+  ],
+  "suppressed": []
+}

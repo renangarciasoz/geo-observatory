@@ -1,0 +1,731 @@
+{
+  "meta": {
+    "source": "GEO Citation Lab (CC BY 4.0), data/processed/geo_features.csv after cleaning (analysis/class_project.R)",
+    "rows": 23337,
+    "seed": 20261128,
+    "bootstrap_reps": 1000,
+    "ci": "percentile bootstrap, 95%",
+    "min_group_size": 30,
+    "generated_at": "2026-11-28",
+    "script": "site/scripts/research/build.ts"
+  },
+  "groups": [
+    {
+      "platform": "all",
+      "n_top": 1498,
+      "n_rest": 14615,
+      "features": {
+        "words": {
+          "median_top": 1346,
+          "median_rest": 710,
+          "diff": {
+            "value": 636,
+            "lo": 520,
+            "hi": 741.5
+          },
+          "n_top": 1498,
+          "n_rest": 14615
+        },
+        "headings_per_1k": {
+          "median_top": 5.494,
+          "median_rest": 4.31,
+          "diff": {
+            "value": 1.183,
+            "lo": 0.811,
+            "hi": 1.685
+          },
+          "n_top": 1342,
+          "n_rest": 11258
+        },
+        "n_formats": {
+          "median_top": 2,
+          "median_rest": 2,
+          "diff": {
+            "value": 0,
+            "lo": 0,
+            "hi": 0
+          },
+          "n_top": 1498,
+          "n_rest": 14615
+        },
+        "title_question_match": {
+          "median_top": 0.125,
+          "median_rest": 0.125,
+          "diff": {
+            "value": 0,
+            "lo": 0,
+            "hi": 0.018
+          },
+          "n_top": 1498,
+          "n_rest": 14615
+        },
+        "info_density": {
+          "median_top": 0.651,
+          "median_rest": 0.643,
+          "diff": {
+            "value": 0.008,
+            "lo": 0.006,
+            "hi": 0.012
+          },
+          "n_top": 1498,
+          "n_rest": 14615
+        },
+        "links": {
+          "median_top": 8,
+          "median_rest": 2,
+          "diff": {
+            "value": 6,
+            "lo": 4,
+            "hi": 7
+          },
+          "n_top": 1498,
+          "n_rest": 14615
+        },
+        "lists": {
+          "median_top": 0,
+          "median_rest": 0,
+          "diff": {
+            "value": 0,
+            "lo": 0,
+            "hi": 1
+          },
+          "n_top": 1498,
+          "n_rest": 14615
+        },
+        "domain_rating": {
+          "median_top": 51.5,
+          "median_rest": 51.9,
+          "diff": {
+            "value": -0.4,
+            "lo": -1.7,
+            "hi": 0.4
+          },
+          "n_top": 1413,
+          "n_rest": 13419
+        },
+        "path_depth": {
+          "median_top": 2,
+          "median_rest": 2,
+          "diff": {
+            "value": 0,
+            "lo": 0,
+            "hi": 0
+          },
+          "n_top": 1498,
+          "n_rest": 14615
+        },
+        "has_numbers": {
+          "rate_top": {
+            "value": 77.5,
+            "lo": 75.4,
+            "hi": 79.6
+          },
+          "rate_rest": {
+            "value": 67.2,
+            "lo": 66.4,
+            "hi": 67.9
+          }
+        },
+        "has_definition": {
+          "rate_top": {
+            "value": 66.1,
+            "lo": 63.8,
+            "hi": 68.6
+          },
+          "rate_rest": {
+            "value": 49.6,
+            "lo": 48.8,
+            "hi": 50.4
+          }
+        },
+        "has_howto": {
+          "rate_top": {
+            "value": 35.2,
+            "lo": 32.6,
+            "hi": 37.7
+          },
+          "rate_rest": {
+            "value": 24.2,
+            "lo": 23.6,
+            "hi": 25
+          }
+        },
+        "has_comparison": {
+          "rate_top": {
+            "value": 35.4,
+            "lo": 33,
+            "hi": 37.8
+          },
+          "rate_rest": {
+            "value": 23.4,
+            "lo": 22.8,
+            "hi": 24.1
+          }
+        },
+        "has_qa_format": {
+          "rate_top": {
+            "value": 5,
+            "lo": 4,
+            "hi": 6.1
+          },
+          "rate_rest": {
+            "value": 4.7,
+            "lo": 4.4,
+            "hi": 5.1
+          }
+        }
+      },
+      "within_answer": {
+        "answers": 1422,
+        "top_is_longer_than_median_of_rest": {
+          "value": 72.4,
+          "lo": 70,
+          "hi": 74.7
+        },
+        "top_has_more_formats_than_median_of_rest": {
+          "value": 52.6,
+          "lo": 50,
+          "hi": 55.3
+        }
+      }
+    },
+    {
+      "platform": "chatgpt",
+      "n_top": 513,
+      "n_rest": 2667,
+      "features": {
+        "words": {
+          "median_top": 1152,
+          "median_rest": 729,
+          "diff": {
+            "value": 423,
+            "lo": 251,
+            "hi": 588
+          },
+          "n_top": 513,
+          "n_rest": 2667
+        },
+        "headings_per_1k": {
+          "median_top": 4.126,
+          "median_rest": 2.981,
+          "diff": {
+            "value": 1.145,
+            "lo": 0.693,
+            "hi": 1.941
+          },
+          "n_top": 466,
+          "n_rest": 2189
+        },
+        "n_formats": {
+          "median_top": 2,
+          "median_rest": 2,
+          "diff": {
+            "value": 0,
+            "lo": 0,
+            "hi": 0
+          },
+          "n_top": 513,
+          "n_rest": 2667
+        },
+        "title_question_match": {
+          "median_top": 0.125,
+          "median_rest": 0.111,
+          "diff": {
+            "value": 0.014,
+            "lo": 0,
+            "hi": 0.025
+          },
+          "n_top": 513,
+          "n_rest": 2667
+        },
+        "info_density": {
+          "median_top": 0.642,
+          "median_rest": 0.64,
+          "diff": {
+            "value": 0.002,
+            "lo": -0.005,
+            "hi": 0.009
+          },
+          "n_top": 513,
+          "n_rest": 2667
+        },
+        "links": {
+          "median_top": 7,
+          "median_rest": 5,
+          "diff": {
+            "value": 2,
+            "lo": 1,
+            "hi": 4
+          },
+          "n_top": 513,
+          "n_rest": 2667
+        },
+        "lists": {
+          "median_top": 0,
+          "median_rest": 0,
+          "diff": {
+            "value": 0,
+            "lo": 0,
+            "hi": 0
+          },
+          "n_top": 513,
+          "n_rest": 2667
+        },
+        "domain_rating": {
+          "median_top": 56.6,
+          "median_rest": 59.5,
+          "diff": {
+            "value": -2.9,
+            "lo": -6.7,
+            "hi": 0
+          },
+          "n_top": 507,
+          "n_rest": 2607
+        },
+        "path_depth": {
+          "median_top": 2,
+          "median_rest": 2,
+          "diff": {
+            "value": 0,
+            "lo": 0,
+            "hi": 0
+          },
+          "n_top": 513,
+          "n_rest": 2667
+        },
+        "has_numbers": {
+          "rate_top": {
+            "value": 77.2,
+            "lo": 73.1,
+            "hi": 80.7
+          },
+          "rate_rest": {
+            "value": 75.5,
+            "lo": 73.9,
+            "hi": 77.2
+          }
+        },
+        "has_definition": {
+          "rate_top": {
+            "value": 62.8,
+            "lo": 58.3,
+            "hi": 67.1
+          },
+          "rate_rest": {
+            "value": 49.2,
+            "lo": 47.3,
+            "hi": 51.1
+          }
+        },
+        "has_howto": {
+          "rate_top": {
+            "value": 34.5,
+            "lo": 30.6,
+            "hi": 38.6
+          },
+          "rate_rest": {
+            "value": 24.2,
+            "lo": 22.8,
+            "hi": 25.9
+          }
+        },
+        "has_comparison": {
+          "rate_top": {
+            "value": 32,
+            "lo": 27.9,
+            "hi": 35.9
+          },
+          "rate_rest": {
+            "value": 25.6,
+            "lo": 24,
+            "hi": 27.3
+          }
+        },
+        "has_qa_format": {
+          "rate_top": {
+            "value": 4.1,
+            "lo": 2.5,
+            "hi": 5.8
+          },
+          "rate_rest": {
+            "value": 2.5,
+            "lo": 1.9,
+            "hi": 3.1
+          }
+        }
+      },
+      "within_answer": {
+        "answers": 464,
+        "top_is_longer_than_median_of_rest": {
+          "value": 64,
+          "lo": 59.7,
+          "hi": 68.3
+        },
+        "top_has_more_formats_than_median_of_rest": {
+          "value": 46.1,
+          "lo": 41.6,
+          "hi": 50.9
+        }
+      }
+    },
+    {
+      "platform": "google",
+      "n_top": 493,
+      "n_rest": 5284,
+      "features": {
+        "words": {
+          "median_top": 1735,
+          "median_rest": 785,
+          "diff": {
+            "value": 950,
+            "lo": 705,
+            "hi": 1087
+          },
+          "n_top": 493,
+          "n_rest": 5284
+        },
+        "headings_per_1k": {
+          "median_top": 5.968,
+          "median_rest": 4.749,
+          "diff": {
+            "value": 1.219,
+            "lo": 0.545,
+            "hi": 1.924
+          },
+          "n_top": 458,
+          "n_rest": 4232
+        },
+        "n_formats": {
+          "median_top": 2,
+          "median_rest": 2,
+          "diff": {
+            "value": 0,
+            "lo": 0,
+            "hi": 1
+          },
+          "n_top": 493,
+          "n_rest": 5284
+        },
+        "title_question_match": {
+          "median_top": 0.125,
+          "median_rest": 0.125,
+          "diff": {
+            "value": 0,
+            "lo": 0,
+            "hi": 0.018
+          },
+          "n_top": 493,
+          "n_rest": 5284
+        },
+        "info_density": {
+          "median_top": 0.653,
+          "median_rest": 0.646,
+          "diff": {
+            "value": 0.007,
+            "lo": 0.003,
+            "hi": 0.012
+          },
+          "n_top": 493,
+          "n_rest": 5284
+        },
+        "links": {
+          "median_top": 10,
+          "median_rest": 3,
+          "diff": {
+            "value": 7,
+            "lo": 5,
+            "hi": 9
+          },
+          "n_top": 493,
+          "n_rest": 5284
+        },
+        "lists": {
+          "median_top": 1,
+          "median_rest": 0,
+          "diff": {
+            "value": 1,
+            "lo": 0,
+            "hi": 1
+          },
+          "n_top": 493,
+          "n_rest": 5284
+        },
+        "domain_rating": {
+          "median_top": 47.4,
+          "median_rest": 51.2,
+          "diff": {
+            "value": -3.8,
+            "lo": -8.3,
+            "hi": 0.4
+          },
+          "n_top": 450,
+          "n_rest": 4832
+        },
+        "path_depth": {
+          "median_top": 2,
+          "median_rest": 2,
+          "diff": {
+            "value": 0,
+            "lo": 0,
+            "hi": 0
+          },
+          "n_top": 493,
+          "n_rest": 5284
+        },
+        "has_numbers": {
+          "rate_top": {
+            "value": 82.4,
+            "lo": 78.7,
+            "hi": 85.6
+          },
+          "rate_rest": {
+            "value": 69.2,
+            "lo": 67.9,
+            "hi": 70.4
+          }
+        },
+        "has_definition": {
+          "rate_top": {
+            "value": 72.8,
+            "lo": 69,
+            "hi": 76.7
+          },
+          "rate_rest": {
+            "value": 51.9,
+            "lo": 50.6,
+            "hi": 53.4
+          }
+        },
+        "has_howto": {
+          "rate_top": {
+            "value": 39.8,
+            "lo": 35.7,
+            "hi": 44
+          },
+          "rate_rest": {
+            "value": 23.7,
+            "lo": 22.6,
+            "hi": 24.8
+          }
+        },
+        "has_comparison": {
+          "rate_top": {
+            "value": 38.7,
+            "lo": 34.3,
+            "hi": 43
+          },
+          "rate_rest": {
+            "value": 25.1,
+            "lo": 23.9,
+            "hi": 26.3
+          }
+        },
+        "has_qa_format": {
+          "rate_top": {
+            "value": 6.1,
+            "lo": 4.3,
+            "hi": 8.1
+          },
+          "rate_rest": {
+            "value": 5.1,
+            "lo": 4.5,
+            "hi": 5.7
+          }
+        }
+      },
+      "within_answer": {
+        "answers": 467,
+        "top_is_longer_than_median_of_rest": {
+          "value": 80.7,
+          "lo": 76.9,
+          "hi": 83.9
+        },
+        "top_has_more_formats_than_median_of_rest": {
+          "value": 60,
+          "lo": 55.5,
+          "hi": 64.5
+        }
+      }
+    },
+    {
+      "platform": "perplexity",
+      "n_top": 492,
+      "n_rest": 6664,
+      "features": {
+        "words": {
+          "median_top": 1192,
+          "median_rest": 626,
+          "diff": {
+            "value": 566,
+            "lo": 451,
+            "hi": 732.5
+          },
+          "n_top": 492,
+          "n_rest": 6664
+        },
+        "headings_per_1k": {
+          "median_top": 6.259,
+          "median_rest": 4.623,
+          "diff": {
+            "value": 1.636,
+            "lo": 1.158,
+            "hi": 2.263
+          },
+          "n_top": 418,
+          "n_rest": 4837
+        },
+        "n_formats": {
+          "median_top": 2,
+          "median_rest": 1,
+          "diff": {
+            "value": 1,
+            "lo": 1,
+            "hi": 1
+          },
+          "n_top": 492,
+          "n_rest": 6664
+        },
+        "title_question_match": {
+          "median_top": 0.143,
+          "median_rest": 0.143,
+          "diff": {
+            "value": 0,
+            "lo": 0,
+            "hi": 0.042
+          },
+          "n_top": 492,
+          "n_rest": 6664
+        },
+        "info_density": {
+          "median_top": 0.658,
+          "median_rest": 0.642,
+          "diff": {
+            "value": 0.016,
+            "lo": 0.012,
+            "hi": 0.021
+          },
+          "n_top": 492,
+          "n_rest": 6664
+        },
+        "links": {
+          "median_top": 6,
+          "median_rest": 2,
+          "diff": {
+            "value": 4,
+            "lo": 2,
+            "hi": 5.5
+          },
+          "n_top": 492,
+          "n_rest": 6664
+        },
+        "lists": {
+          "median_top": 0,
+          "median_rest": 0,
+          "diff": {
+            "value": 0,
+            "lo": 0,
+            "hi": 1
+          },
+          "n_top": 492,
+          "n_rest": 6664
+        },
+        "domain_rating": {
+          "median_top": 48.8,
+          "median_rest": 50.4,
+          "diff": {
+            "value": -1.6,
+            "lo": -5,
+            "hi": 1.2
+          },
+          "n_top": 456,
+          "n_rest": 5980
+        },
+        "path_depth": {
+          "median_top": 2,
+          "median_rest": 2,
+          "diff": {
+            "value": 0,
+            "lo": 0,
+            "hi": 0
+          },
+          "n_top": 492,
+          "n_rest": 6664
+        },
+        "has_numbers": {
+          "rate_top": {
+            "value": 73,
+            "lo": 68.9,
+            "hi": 76.8
+          },
+          "rate_rest": {
+            "value": 62.3,
+            "lo": 61.1,
+            "hi": 63.5
+          }
+        },
+        "has_definition": {
+          "rate_top": {
+            "value": 62.8,
+            "lo": 58.5,
+            "hi": 67.1
+          },
+          "rate_rest": {
+            "value": 47.9,
+            "lo": 46.7,
+            "hi": 49.1
+          }
+        },
+        "has_howto": {
+          "rate_top": {
+            "value": 31.5,
+            "lo": 27.6,
+            "hi": 35.6
+          },
+          "rate_rest": {
+            "value": 24.7,
+            "lo": 23.7,
+            "hi": 25.7
+          }
+        },
+        "has_comparison": {
+          "rate_top": {
+            "value": 35.8,
+            "lo": 31.7,
+            "hi": 39.8
+          },
+          "rate_rest": {
+            "value": 21.2,
+            "lo": 20.2,
+            "hi": 22.1
+          }
+        },
+        "has_qa_format": {
+          "rate_top": {
+            "value": 4.9,
+            "lo": 3,
+            "hi": 6.9
+          },
+          "rate_rest": {
+            "value": 5.3,
+            "lo": 4.8,
+            "hi": 5.8
+          }
+        }
+      },
+      "within_answer": {
+        "answers": 491,
+        "top_is_longer_than_median_of_rest": {
+          "value": 72.5,
+          "lo": 68.2,
+          "hi": 76.4
+        },
+        "top_has_more_formats_than_median_of_rest": {
+          "value": 51.7,
+          "lo": 47.5,
+          "hi": 56.2
+        }
+      }
+    }
+  ],
+  "note": "Pages with text only. Features are the ones the checker can measure; influence score components are excluded (ADR 0002)."
+}

@@ -1,0 +1,996 @@
+{
+  "meta": {
+    "source": "GEO Citation Lab (CC BY 4.0), data/processed/geo_features.csv after cleaning (analysis/class_project.R)",
+    "rows": 23337,
+    "seed": 20261128,
+    "bootstrap_reps": 1000,
+    "ci": "percentile bootstrap, 95%",
+    "min_group_size": 30,
+    "generated_at": "2026-11-28",
+    "script": "site/scripts/research/build.ts"
+  },
+  "metrics": [
+    {
+      "metric": "headings_per_1k",
+      "column": "headings_per_1k",
+      "within_band_spearman_weighted": 0.179,
+      "bands": [
+        {
+          "length_band": "100-500",
+          "n": 2836,
+          "spearman": {
+            "value": 0.149,
+            "lo": 0.116,
+            "hi": 0.184
+          },
+          "tertiles": [
+            {
+              "label": "mid",
+              "n": 1887,
+              "median_influence_pct": {
+                "value": 53.5,
+                "lo": 52.3,
+                "hi": 54.8
+              }
+            },
+            {
+              "label": "high",
+              "n": 949,
+              "median_influence_pct": {
+                "value": 58.7,
+                "lo": 57.2,
+                "hi": 60.6
+              }
+            }
+          ]
+        },
+        {
+          "length_band": "500-1k",
+          "n": 3052,
+          "spearman": {
+            "value": 0.182,
+            "lo": 0.15,
+            "hi": 0.216
+          },
+          "tertiles": [
+            {
+              "label": "low",
+              "n": 1017,
+              "median_influence_pct": {
+                "value": 58.5,
+                "lo": 56.7,
+                "hi": 60.3
+              }
+            },
+            {
+              "label": "mid",
+              "n": 1017,
+              "median_influence_pct": {
+                "value": 67.2,
+                "lo": 65.8,
+                "hi": 68.7
+              }
+            },
+            {
+              "label": "high",
+              "n": 1018,
+              "median_influence_pct": {
+                "value": 69.7,
+                "lo": 67.9,
+                "hi": 71.3
+              }
+            }
+          ]
+        },
+        {
+          "length_band": "1k-2k",
+          "n": 3300,
+          "spearman": {
+            "value": 0.167,
+            "lo": 0.13,
+            "hi": 0.2
+          },
+          "tertiles": [
+            {
+              "label": "low",
+              "n": 1100,
+              "median_influence_pct": {
+                "value": 68.2,
+                "lo": 66.9,
+                "hi": 69.8
+              }
+            },
+            {
+              "label": "mid",
+              "n": 1093,
+              "median_influence_pct": {
+                "value": 71.2,
+                "lo": 69.9,
+                "hi": 72.4
+              }
+            },
+            {
+              "label": "high",
+              "n": 1107,
+              "median_influence_pct": {
+                "value": 76.4,
+                "lo": 75.2,
+                "hi": 77.6
+              }
+            }
+          ]
+        },
+        {
+          "length_band": "2k-5k",
+          "n": 2442,
+          "spearman": {
+            "value": 0.201,
+            "lo": 0.164,
+            "hi": 0.243
+          },
+          "tertiles": [
+            {
+              "label": "low",
+              "n": 813,
+              "median_influence_pct": {
+                "value": 70.9,
+                "lo": 69.1,
+                "hi": 72.5
+              }
+            },
+            {
+              "label": "mid",
+              "n": 815,
+              "median_influence_pct": {
+                "value": 77.7,
+                "lo": 76.2,
+                "hi": 79.6
+              }
+            },
+            {
+              "label": "high",
+              "n": 814,
+              "median_influence_pct": {
+                "value": 80.9,
+                "lo": 79.1,
+                "hi": 81.9
+              }
+            }
+          ]
+        },
+        {
+          "length_band": "5k+",
+          "n": 964,
+          "spearman": {
+            "value": 0.246,
+            "lo": 0.179,
+            "hi": 0.309
+          },
+          "tertiles": [
+            {
+              "label": "low",
+              "n": 321,
+              "median_influence_pct": {
+                "value": 75.3,
+                "lo": 72.1,
+                "hi": 78.4
+              }
+            },
+            {
+              "label": "mid",
+              "n": 317,
+              "median_influence_pct": {
+                "value": 77,
+                "lo": 74.7,
+                "hi": 80.2
+              }
+            },
+            {
+              "label": "high",
+              "n": 326,
+              "median_influence_pct": {
+                "value": 85.8,
+                "lo": 84.5,
+                "hi": 88.6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "metric": "lists",
+      "column": "cit_list_count",
+      "within_band_spearman_weighted": 0.125,
+      "bands": [
+        {
+          "length_band": "<100",
+          "n": 3519,
+          "spearman": {
+            "value": 0.031,
+            "lo": -0.004,
+            "hi": 0.063
+          },
+          "tertiles": [
+            {
+              "label": "high",
+              "n": 3519,
+              "median_influence_pct": {
+                "value": 37.1,
+                "lo": 36.6,
+                "hi": 37.7
+              }
+            }
+          ]
+        },
+        {
+          "length_band": "100-500",
+          "n": 2836,
+          "spearman": {
+            "value": 0.129,
+            "lo": 0.091,
+            "hi": 0.167
+          },
+          "tertiles": [
+            {
+              "label": "high",
+              "n": 2836,
+              "median_influence_pct": {
+                "value": 55.2,
+                "lo": 54.3,
+                "hi": 56.2
+              }
+            }
+          ]
+        },
+        {
+          "length_band": "500-1k",
+          "n": 3052,
+          "spearman": {
+            "value": 0.161,
+            "lo": 0.128,
+            "hi": 0.196
+          },
+          "tertiles": [
+            {
+              "label": "mid",
+              "n": 1948,
+              "median_influence_pct": {
+                "value": 62,
+                "lo": 60.8,
+                "hi": 63.6
+              }
+            },
+            {
+              "label": "high",
+              "n": 1104,
+              "median_influence_pct": {
+                "value": 69.2,
+                "lo": 68,
+                "hi": 70.9
+              }
+            }
+          ]
+        },
+        {
+          "length_band": "1k-2k",
+          "n": 3300,
+          "spearman": {
+            "value": 0.183,
+            "lo": 0.151,
+            "hi": 0.214
+          },
+          "tertiles": [
+            {
+              "label": "mid",
+              "n": 1946,
+              "median_influence_pct": {
+                "value": 69,
+                "lo": 67.9,
+                "hi": 70.3
+              }
+            },
+            {
+              "label": "high",
+              "n": 1354,
+              "median_influence_pct": {
+                "value": 76.4,
+                "lo": 74.9,
+                "hi": 77.2
+              }
+            }
+          ]
+        },
+        {
+          "length_band": "2k-5k",
+          "n": 2442,
+          "spearman": {
+            "value": 0.182,
+            "lo": 0.142,
+            "hi": 0.214
+          },
+          "tertiles": [
+            {
+              "label": "low",
+              "n": 679,
+              "median_influence_pct": {
+                "value": 72,
+                "lo": 70.2,
+                "hi": 73.2
+              }
+            },
+            {
+              "label": "mid",
+              "n": 907,
+              "median_influence_pct": {
+                "value": 75.8,
+                "lo": 73.6,
+                "hi": 77.3
+              }
+            },
+            {
+              "label": "high",
+              "n": 856,
+              "median_influence_pct": {
+                "value": 80.9,
+                "lo": 79.5,
+                "hi": 81.9
+              }
+            }
+          ]
+        },
+        {
+          "length_band": "5k+",
+          "n": 964,
+          "spearman": {
+            "value": -0.001,
+            "lo": -0.06,
+            "hi": 0.062
+          },
+          "tertiles": [
+            {
+              "label": "low",
+              "n": 258,
+              "median_influence_pct": {
+                "value": 80.3,
+                "lo": 75.5,
+                "hi": 84.1
+              }
+            },
+            {
+              "label": "mid",
+              "n": 382,
+              "median_influence_pct": {
+                "value": 77.4,
+                "lo": 75.8,
+                "hi": 80.8
+              }
+            },
+            {
+              "label": "high",
+              "n": 324,
+              "median_influence_pct": {
+                "value": 83,
+                "lo": 79.4,
+                "hi": 84.8
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "metric": "tables",
+      "column": "cit_table_count",
+      "within_band_spearman_weighted": 0.038,
+      "bands": [
+        {
+          "length_band": "<100",
+          "n": 3519,
+          "spearman": {
+            "value": 0.022,
+            "lo": -0.009,
+            "hi": 0.047
+          },
+          "tertiles": [
+            {
+              "label": "high",
+              "n": 3519,
+              "median_influence_pct": {
+                "value": 37.1,
+                "lo": 36.6,
+                "hi": 37.7
+              }
+            }
+          ]
+        },
+        {
+          "length_band": "100-500",
+          "n": 2836,
+          "spearman": {
+            "value": 0.042,
+            "lo": 0.008,
+            "hi": 0.082
+          },
+          "tertiles": [
+            {
+              "label": "high",
+              "n": 2836,
+              "median_influence_pct": {
+                "value": 55.2,
+                "lo": 54.3,
+                "hi": 56.2
+              }
+            }
+          ]
+        },
+        {
+          "length_band": "500-1k",
+          "n": 3052,
+          "spearman": {
+            "value": 0.063,
+            "lo": 0.026,
+            "hi": 0.102
+          },
+          "tertiles": [
+            {
+              "label": "high",
+              "n": 3052,
+              "median_influence_pct": {
+                "value": 65.1,
+                "lo": 64,
+                "hi": 66.4
+              }
+            }
+          ]
+        },
+        {
+          "length_band": "1k-2k",
+          "n": 3300,
+          "spearman": {
+            "value": 0.026,
+            "lo": -0.013,
+            "hi": 0.059
+          },
+          "tertiles": [
+            {
+              "label": "high",
+              "n": 3300,
+              "median_influence_pct": {
+                "value": 71.9,
+                "lo": 71.1,
+                "hi": 72.7
+              }
+            }
+          ]
+        },
+        {
+          "length_band": "2k-5k",
+          "n": 2442,
+          "spearman": {
+            "value": 0.073,
+            "lo": 0.034,
+            "hi": 0.112
+          },
+          "tertiles": [
+            {
+              "label": "high",
+              "n": 2442,
+              "median_influence_pct": {
+                "value": 76.6,
+                "lo": 75.8,
+                "hi": 77.7
+              }
+            }
+          ]
+        },
+        {
+          "length_band": "5k+",
+          "n": 964,
+          "spearman": {
+            "value": -0.047,
+            "lo": -0.111,
+            "hi": 0.016
+          },
+          "tertiles": [
+            {
+              "label": "mid",
+              "n": 626,
+              "median_influence_pct": {
+                "value": 80.1,
+                "lo": 77.5,
+                "hi": 82
+              }
+            },
+            {
+              "label": "high",
+              "n": 338,
+              "median_influence_pct": {
+                "value": 80,
+                "lo": 76.2,
+                "hi": 82.5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "metric": "words_per_paragraph",
+      "column": "cit_avg_para_words",
+      "within_band_spearman_weighted": 0.003,
+      "bands": [
+        {
+          "length_band": "<100",
+          "n": 3519,
+          "spearman": {
+            "value": 0.169,
+            "lo": 0.137,
+            "hi": 0.204
+          },
+          "tertiles": [
+            {
+              "label": "low",
+              "n": 1152,
+              "median_influence_pct": {
+                "value": 33.2,
+                "lo": 31.9,
+                "hi": 34.4
+              }
+            },
+            {
+              "label": "mid",
+              "n": 1181,
+              "median_influence_pct": {
+                "value": 37.6,
+                "lo": 36.8,
+                "hi": 38.5
+              }
+            },
+            {
+              "label": "high",
+              "n": 1186,
+              "median_influence_pct": {
+                "value": 39.6,
+                "lo": 38.7,
+                "hi": 40.6
+              }
+            }
+          ]
+        },
+        {
+          "length_band": "100-500",
+          "n": 2836,
+          "spearman": {
+            "value": -0.05,
+            "lo": -0.089,
+            "hi": -0.014
+          },
+          "tertiles": [
+            {
+              "label": "low",
+              "n": 941,
+              "median_influence_pct": {
+                "value": 55.4,
+                "lo": 54.2,
+                "hi": 56.7
+              }
+            },
+            {
+              "label": "mid",
+              "n": 945,
+              "median_influence_pct": {
+                "value": 56.4,
+                "lo": 54.8,
+                "hi": 58.1
+              }
+            },
+            {
+              "label": "high",
+              "n": 950,
+              "median_influence_pct": {
+                "value": 53.5,
+                "lo": 52.3,
+                "hi": 55.4
+              }
+            }
+          ]
+        },
+        {
+          "length_band": "500-1k",
+          "n": 3052,
+          "spearman": {
+            "value": 0,
+            "lo": -0.034,
+            "hi": 0.042
+          },
+          "tertiles": [
+            {
+              "label": "low",
+              "n": 1005,
+              "median_influence_pct": {
+                "value": 62.8,
+                "lo": 60.8,
+                "hi": 64.8
+              }
+            },
+            {
+              "label": "mid",
+              "n": 1028,
+              "median_influence_pct": {
+                "value": 67.9,
+                "lo": 65.5,
+                "hi": 69.4
+              }
+            },
+            {
+              "label": "high",
+              "n": 1019,
+              "median_influence_pct": {
+                "value": 65.2,
+                "lo": 63.6,
+                "hi": 66.9
+              }
+            }
+          ]
+        },
+        {
+          "length_band": "1k-2k",
+          "n": 3300,
+          "spearman": {
+            "value": -0.015,
+            "lo": -0.052,
+            "hi": 0.022
+          },
+          "tertiles": [
+            {
+              "label": "low",
+              "n": 1096,
+              "median_influence_pct": {
+                "value": 71.9,
+                "lo": 70.5,
+                "hi": 73.1
+              }
+            },
+            {
+              "label": "mid",
+              "n": 1097,
+              "median_influence_pct": {
+                "value": 72.4,
+                "lo": 70.9,
+                "hi": 74.1
+              }
+            },
+            {
+              "label": "high",
+              "n": 1107,
+              "median_influence_pct": {
+                "value": 71.4,
+                "lo": 69.9,
+                "hi": 72.7
+              }
+            }
+          ]
+        },
+        {
+          "length_band": "2k-5k",
+          "n": 2442,
+          "spearman": {
+            "value": -0.092,
+            "lo": -0.133,
+            "hi": -0.056
+          },
+          "tertiles": [
+            {
+              "label": "low",
+              "n": 809,
+              "median_influence_pct": {
+                "value": 77.8,
+                "lo": 76.6,
+                "hi": 79.1
+              }
+            },
+            {
+              "label": "mid",
+              "n": 819,
+              "median_influence_pct": {
+                "value": 79.7,
+                "lo": 78.3,
+                "hi": 81.3
+              }
+            },
+            {
+              "label": "high",
+              "n": 814,
+              "median_influence_pct": {
+                "value": 72.7,
+                "lo": 71.3,
+                "hi": 74
+              }
+            }
+          ]
+        },
+        {
+          "length_band": "5k+",
+          "n": 964,
+          "spearman": {
+            "value": -0.134,
+            "lo": -0.196,
+            "hi": -0.079
+          },
+          "tertiles": [
+            {
+              "label": "low",
+              "n": 319,
+              "median_influence_pct": {
+                "value": 83.4,
+                "lo": 79.3,
+                "hi": 84.9
+              }
+            },
+            {
+              "label": "mid",
+              "n": 322,
+              "median_influence_pct": {
+                "value": 83.6,
+                "lo": 80.5,
+                "hi": 86.4
+              }
+            },
+            {
+              "label": "high",
+              "n": 323,
+              "median_influence_pct": {
+                "value": 75.4,
+                "lo": 73.6,
+                "hi": 77.4
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "metric": "sentence_length",
+      "column": "cit_avg_sentence_length",
+      "within_band_spearman_weighted": 0.076,
+      "bands": [
+        {
+          "length_band": "<100",
+          "n": 3504,
+          "spearman": {
+            "value": 0.222,
+            "lo": 0.188,
+            "hi": 0.255
+          },
+          "tertiles": [
+            {
+              "label": "low",
+              "n": 1108,
+              "median_influence_pct": {
+                "value": 31.7,
+                "lo": 30.7,
+                "hi": 32.7
+              }
+            },
+            {
+              "label": "mid",
+              "n": 1181,
+              "median_influence_pct": {
+                "value": 38.4,
+                "lo": 37.4,
+                "hi": 39.4
+              }
+            },
+            {
+              "label": "high",
+              "n": 1215,
+              "median_influence_pct": {
+                "value": 40.2,
+                "lo": 39.1,
+                "hi": 41.3
+              }
+            }
+          ]
+        },
+        {
+          "length_band": "100-500",
+          "n": 2820,
+          "spearman": {
+            "value": 0.096,
+            "lo": 0.057,
+            "hi": 0.134
+          },
+          "tertiles": [
+            {
+              "label": "low",
+              "n": 937,
+              "median_influence_pct": {
+                "value": 52.3,
+                "lo": 51,
+                "hi": 53.7
+              }
+            },
+            {
+              "label": "mid",
+              "n": 929,
+              "median_influence_pct": {
+                "value": 57.2,
+                "lo": 56.2,
+                "hi": 59.1
+              }
+            },
+            {
+              "label": "high",
+              "n": 954,
+              "median_influence_pct": {
+                "value": 56.1,
+                "lo": 54.9,
+                "hi": 58
+              }
+            }
+          ]
+        },
+        {
+          "length_band": "500-1k",
+          "n": 3043,
+          "spearman": {
+            "value": -0.009,
+            "lo": -0.046,
+            "hi": 0.029
+          },
+          "tertiles": [
+            {
+              "label": "low",
+              "n": 1014,
+              "median_influence_pct": {
+                "value": 63.1,
+                "lo": 61.9,
+                "hi": 64.9
+              }
+            },
+            {
+              "label": "mid",
+              "n": 1005,
+              "median_influence_pct": {
+                "value": 67.4,
+                "lo": 65.3,
+                "hi": 69
+              }
+            },
+            {
+              "label": "high",
+              "n": 1024,
+              "median_influence_pct": {
+                "value": 65.3,
+                "lo": 63.6,
+                "hi": 67
+              }
+            }
+          ]
+        },
+        {
+          "length_band": "1k-2k",
+          "n": 3293,
+          "spearman": {
+            "value": 0.001,
+            "lo": -0.033,
+            "hi": 0.038
+          },
+          "tertiles": [
+            {
+              "label": "low",
+              "n": 1082,
+              "median_influence_pct": {
+                "value": 71.1,
+                "lo": 69.5,
+                "hi": 72.4
+              }
+            },
+            {
+              "label": "mid",
+              "n": 1088,
+              "median_influence_pct": {
+                "value": 74.3,
+                "lo": 72.2,
+                "hi": 75.5
+              }
+            },
+            {
+              "label": "high",
+              "n": 1123,
+              "median_influence_pct": {
+                "value": 70.8,
+                "lo": 69.4,
+                "hi": 72.4
+              }
+            }
+          ]
+        },
+        {
+          "length_band": "2k-5k",
+          "n": 2437,
+          "spearman": {
+            "value": -0.025,
+            "lo": -0.071,
+            "hi": 0.014
+          },
+          "tertiles": [
+            {
+              "label": "low",
+              "n": 792,
+              "median_influence_pct": {
+                "value": 76.4,
+                "lo": 75.2,
+                "hi": 77.6
+              }
+            },
+            {
+              "label": "mid",
+              "n": 826,
+              "median_influence_pct": {
+                "value": 79.2,
+                "lo": 77,
+                "hi": 80.7
+              }
+            },
+            {
+              "label": "high",
+              "n": 819,
+              "median_influence_pct": {
+                "value": 74.9,
+                "lo": 73,
+                "hi": 77
+              }
+            }
+          ]
+        },
+        {
+          "length_band": "5k+",
+          "n": 961,
+          "spearman": {
+            "value": 0.267,
+            "lo": 0.209,
+            "hi": 0.328
+          },
+          "tertiles": [
+            {
+              "label": "low",
+              "n": 319,
+              "median_influence_pct": {
+                "value": 72.1,
+                "lo": 68.8,
+                "hi": 75.9
+              }
+            },
+            {
+              "label": "mid",
+              "n": 317,
+              "median_influence_pct": {
+                "value": 82.6,
+                "lo": 79.2,
+                "hi": 84.9
+              }
+            },
+            {
+              "label": "high",
+              "n": 325,
+              "median_influence_pct": {
+                "value": 83.9,
+                "lo": 80.8,
+                "hi": 85.2
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "suppressed": [
+    {
+      "group": "headings_per_1k/<100",
+      "n": 6
+    }
+  ],
+  "note": "Spearman rho between the metric and the influence percentile inside each length band, so page length cannot drive it. Tertiles split each band by the metric."
+}

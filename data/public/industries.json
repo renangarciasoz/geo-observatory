@@ -1,0 +1,492 @@
+{
+  "meta": {
+    "source": "GEO Citation Lab (CC BY 4.0), data/processed/geo_features.csv after cleaning (analysis/class_project.R)",
+    "rows": 23337,
+    "seed": 20261128,
+    "bootstrap_reps": 1000,
+    "ci": "percentile bootstrap, 95%",
+    "min_group_size": 30,
+    "generated_at": "2026-11-28",
+    "script": "site/scripts/research/build.ts"
+  },
+  "groups": [
+    {
+      "category": "all",
+      "citations": 17023,
+      "answers": 1253,
+      "top_source_rate": {
+        "value": 9.2,
+        "lo": 8.7,
+        "hi": 9.7
+      },
+      "median_words": {
+        "value": 759,
+        "lo": 736,
+        "hi": 779
+      },
+      "median_influence_pct": {
+        "value": 52.4,
+        "lo": 51.7,
+        "hi": 53.2
+      },
+      "format_lift_pct": {
+        "numbers": {
+          "n_with": 8217,
+          "n_without": 3866,
+          "lift": {
+            "value": 1.315,
+            "lo": 1.275,
+            "hi": 1.349
+          }
+        },
+        "definition": {
+          "n_with": 6178,
+          "n_without": 5905,
+          "lift": {
+            "value": 1.457,
+            "lo": 1.431,
+            "hi": 1.482
+          }
+        },
+        "howto": {
+          "n_with": 2987,
+          "n_without": 9096,
+          "lift": {
+            "value": 1.246,
+            "lo": 1.222,
+            "hi": 1.271
+          }
+        },
+        "comparison": {
+          "n_with": 3041,
+          "n_without": 9042,
+          "lift": {
+            "value": 1.305,
+            "lo": 1.285,
+            "hi": 1.33
+          }
+        },
+        "qa_format": {
+          "n_with": 577,
+          "n_without": 11506,
+          "lift": {
+            "value": 1.1,
+            "lo": 1.04,
+            "hi": 1.125
+          }
+        }
+      },
+      "n_with_content": 12083
+    },
+    {
+      "category": "commerce",
+      "citations": 2769,
+      "answers": 211,
+      "top_source_rate": {
+        "value": 9.7,
+        "lo": 8.4,
+        "hi": 11.1
+      },
+      "median_words": {
+        "value": 1018,
+        "lo": 964,
+        "hi": 1072
+      },
+      "median_influence_pct": {
+        "value": 53.4,
+        "lo": 52,
+        "hi": 54.7
+      },
+      "format_lift_pct": {
+        "numbers": {
+          "n_with": 1477,
+          "n_without": 547,
+          "lift": {
+            "value": 1.219,
+            "lo": 1.146,
+            "hi": 1.269
+          }
+        },
+        "definition": {
+          "n_with": 1198,
+          "n_without": 826,
+          "lift": {
+            "value": 1.319,
+            "lo": 1.269,
+            "hi": 1.371
+          }
+        },
+        "howto": {
+          "n_with": 514,
+          "n_without": 1510,
+          "lift": {
+            "value": 1.1,
+            "lo": 1.063,
+            "hi": 1.146
+          }
+        },
+        "comparison": {
+          "n_with": 532,
+          "n_without": 1492,
+          "lift": {
+            "value": 1.122,
+            "lo": 1.076,
+            "hi": 1.165
+          }
+        },
+        "qa_format": {
+          "n_with": 68,
+          "n_without": 1956,
+          "lift": {
+            "value": 1.054,
+            "lo": 0.935,
+            "hi": 1.147
+          }
+        }
+      },
+      "n_with_content": 2024
+    },
+    {
+      "category": "finance",
+      "citations": 2745,
+      "answers": 203,
+      "top_source_rate": {
+        "value": 10.4,
+        "lo": 8.8,
+        "hi": 11.8
+      },
+      "median_words": {
+        "value": 674,
+        "lo": 629,
+        "hi": 700
+      },
+      "median_influence_pct": {
+        "value": 45.6,
+        "lo": 43.6,
+        "hi": 47
+      },
+      "format_lift_pct": {
+        "numbers": {
+          "n_with": 1164,
+          "n_without": 491,
+          "lift": {
+            "value": 1.284,
+            "lo": 1.215,
+            "hi": 1.355
+          }
+        },
+        "definition": {
+          "n_with": 815,
+          "n_without": 840,
+          "lift": {
+            "value": 1.416,
+            "lo": 1.369,
+            "hi": 1.486
+          }
+        },
+        "howto": {
+          "n_with": 303,
+          "n_without": 1352,
+          "lift": {
+            "value": 1.318,
+            "lo": 1.258,
+            "hi": 1.383
+          }
+        },
+        "comparison": {
+          "n_with": 446,
+          "n_without": 1209,
+          "lift": {
+            "value": 1.406,
+            "lo": 1.337,
+            "hi": 1.466
+          }
+        },
+        "qa_format": {
+          "n_with": 84,
+          "n_without": 1571,
+          "lift": {
+            "value": 1.207,
+            "lo": 0.994,
+            "hi": 1.285
+          }
+        }
+      },
+      "n_with_content": 1655
+    },
+    {
+      "category": "healthcare",
+      "citations": 3123,
+      "answers": 214,
+      "top_source_rate": {
+        "value": 8.5,
+        "lo": 7.4,
+        "hi": 9.7
+      },
+      "median_words": {
+        "value": 813,
+        "lo": 740,
+        "hi": 891
+      },
+      "median_influence_pct": {
+        "value": 55.4,
+        "lo": 53.8,
+        "hi": 57.5
+      },
+      "format_lift_pct": {
+        "numbers": {
+          "n_with": 1614,
+          "n_without": 661,
+          "lift": {
+            "value": 1.324,
+            "lo": 1.254,
+            "hi": 1.434
+          }
+        },
+        "definition": {
+          "n_with": 1136,
+          "n_without": 1139,
+          "lift": {
+            "value": 1.41,
+            "lo": 1.356,
+            "hi": 1.466
+          }
+        },
+        "howto": {
+          "n_with": 488,
+          "n_without": 1787,
+          "lift": {
+            "value": 1.203,
+            "lo": 1.148,
+            "hi": 1.241
+          }
+        },
+        "comparison": {
+          "n_with": 565,
+          "n_without": 1710,
+          "lift": {
+            "value": 1.252,
+            "lo": 1.208,
+            "hi": 1.293
+          }
+        },
+        "qa_format": {
+          "n_with": 79,
+          "n_without": 2196,
+          "lift": {
+            "value": 1.156,
+            "lo": 1.07,
+            "hi": 1.257
+          }
+        }
+      },
+      "n_with_content": 2275
+    },
+    {
+      "category": "local",
+      "citations": 2836,
+      "answers": 211,
+      "top_source_rate": {
+        "value": 8.8,
+        "lo": 7.5,
+        "hi": 10.1
+      },
+      "median_words": {
+        "value": 622,
+        "lo": 575,
+        "hi": 667
+      },
+      "median_influence_pct": {
+        "value": 52.2,
+        "lo": 50.6,
+        "hi": 54.5
+      },
+      "format_lift_pct": {
+        "numbers": {
+          "n_with": 1291,
+          "n_without": 766,
+          "lift": {
+            "value": 1.126,
+            "lo": 1.064,
+            "hi": 1.194
+          }
+        },
+        "definition": {
+          "n_with": 1004,
+          "n_without": 1053,
+          "lift": {
+            "value": 1.385,
+            "lo": 1.313,
+            "hi": 1.444
+          }
+        },
+        "howto": {
+          "n_with": 454,
+          "n_without": 1603,
+          "lift": {
+            "value": 1.128,
+            "lo": 1.059,
+            "hi": 1.188
+          }
+        },
+        "comparison": {
+          "n_with": 433,
+          "n_without": 1624,
+          "lift": {
+            "value": 1.204,
+            "lo": 1.15,
+            "hi": 1.252
+          }
+        },
+        "qa_format": {
+          "n_with": 109,
+          "n_without": 1948,
+          "lift": {
+            "value": 1.117,
+            "lo": 0.992,
+            "hi": 1.173
+          }
+        }
+      },
+      "n_with_content": 2057
+    },
+    {
+      "category": "news",
+      "citations": 2774,
+      "answers": 210,
+      "top_source_rate": {
+        "value": 9,
+        "lo": 7.8,
+        "hi": 10.3
+      },
+      "median_words": {
+        "value": 520,
+        "lo": 456,
+        "hi": 581
+      },
+      "median_influence_pct": {
+        "value": 45.4,
+        "lo": 43.7,
+        "hi": 47
+      },
+      "format_lift_pct": {
+        "numbers": {
+          "n_with": 1180,
+          "n_without": 858,
+          "lift": {
+            "value": 1.653,
+            "lo": 1.563,
+            "hi": 1.737
+          }
+        },
+        "definition": {
+          "n_with": 813,
+          "n_without": 1225,
+          "lift": {
+            "value": 1.723,
+            "lo": 1.64,
+            "hi": 1.8
+          }
+        },
+        "howto": {
+          "n_with": 488,
+          "n_without": 1550,
+          "lift": {
+            "value": 1.533,
+            "lo": 1.444,
+            "hi": 1.597
+          }
+        },
+        "comparison": {
+          "n_with": 351,
+          "n_without": 1687,
+          "lift": {
+            "value": 1.601,
+            "lo": 1.511,
+            "hi": 1.668
+          }
+        },
+        "qa_format": {
+          "n_with": 150,
+          "n_without": 1888,
+          "lift": {
+            "value": 0.859,
+            "lo": 0.762,
+            "hi": 1.047
+          }
+        }
+      },
+      "n_with_content": 2038
+    },
+    {
+      "category": "technology",
+      "citations": 2776,
+      "answers": 204,
+      "top_source_rate": {
+        "value": 9.3,
+        "lo": 8.2,
+        "hi": 10.6
+      },
+      "median_words": {
+        "value": 1092,
+        "lo": 987,
+        "hi": 1155
+      },
+      "median_influence_pct": {
+        "value": 64,
+        "lo": 62.3,
+        "hi": 66.1
+      },
+      "format_lift_pct": {
+        "numbers": {
+          "n_with": 1491,
+          "n_without": 543,
+          "lift": {
+            "value": 1.265,
+            "lo": 1.193,
+            "hi": 1.32
+          }
+        },
+        "definition": {
+          "n_with": 1212,
+          "n_without": 822,
+          "lift": {
+            "value": 1.406,
+            "lo": 1.349,
+            "hi": 1.464
+          }
+        },
+        "howto": {
+          "n_with": 740,
+          "n_without": 1294,
+          "lift": {
+            "value": 1.221,
+            "lo": 1.17,
+            "hi": 1.258
+          }
+        },
+        "comparison": {
+          "n_with": 714,
+          "n_without": 1320,
+          "lift": {
+            "value": 1.264,
+            "lo": 1.216,
+            "hi": 1.306
+          }
+        },
+        "qa_format": {
+          "n_with": 87,
+          "n_without": 1947,
+          "lift": {
+            "value": 1.086,
+            "lo": 1.039,
+            "hi": 1.126
+          }
+        }
+      },
+      "n_with_content": 2034
+    }
+  ],
+  "suppressed": [],
+  "uncategorized": 6314
+}

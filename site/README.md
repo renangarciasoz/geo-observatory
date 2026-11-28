@@ -44,6 +44,7 @@ lib/
 public/data/            copies of data/public/*.json (refreshed by the prebuild step)
 tests/                  vitest, with HTML fixtures
 scripts/copy-data.mjs   prebuild: copies ../data/public/*.json here
+scripts/research/       the research aggregates: stats.ts (bootstrap, OLS, IRLS), aggregates.ts, build.ts (ADR 0021)
 ```
 
 ## Run locally
@@ -80,6 +81,12 @@ Rebuild the benchmarks after the R analysis changes (reads `data/processed/geo_f
 
 ```bash
 npm run build:benchmarks
+```
+
+Rebuild the research aggregates (same input, writes eight JSON files to `data/public` and copies them here; about 50 seconds; method in `data/public/README.md`, ADR 0021):
+
+```bash
+npm run build:research
 ```
 
 Optional cross-check of the feature port against the original Python functions (writes `tests/fixtures/expected.json`, which the test suite picks up):

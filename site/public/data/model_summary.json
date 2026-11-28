@@ -1,0 +1,473 @@
+{
+  "meta": {
+    "source": "GEO Citation Lab (CC BY 4.0), data/processed/geo_features.csv after cleaning (analysis/class_project.R)",
+    "rows": 23337,
+    "seed": 20261128,
+    "bootstrap_reps": 1000,
+    "ci": "percentile bootstrap, 95%",
+    "min_group_size": 30,
+    "generated_at": "2026-11-28",
+    "script": "site/scripts/research/build.ts"
+  },
+  "specification": {
+    "formula": "log_words + domain_rating + headings_per_1k + cit_has_numbers + cit_has_definition + cit_has_howto + cit_has_comparison + cit_has_qa_format + platform + category + domain_type",
+    "rows": "pages with text and a Domain Rating, headings_per_1k not NA (100+ words)",
+    "reference_levels": {
+      "platform": "chatgpt",
+      "category": "commerce",
+      "domain_type": "academic"
+    },
+    "note": "Same predictors as analysis/class_project.R section 7, refit here in TypeScript (OLS and IRLS). Influence percentile is in points (0 to 100). Reference levels are alphabetical, as in R."
+  },
+  "n": 11602,
+  "linear": {
+    "response": "influence_pct (points)",
+    "r2": 0.218,
+    "adj_r2": 0.217,
+    "coefficients": [
+      {
+        "term": "(Intercept)",
+        "estimate": 16.134,
+        "se": 1.815,
+        "lo": 12.576,
+        "hi": 19.691,
+        "p": 0
+      },
+      {
+        "term": "log_words",
+        "estimate": 13.085,
+        "se": 0.54,
+        "lo": 12.027,
+        "hi": 14.144,
+        "p": 0
+      },
+      {
+        "term": "domain_rating",
+        "estimate": -0.033,
+        "se": 0.009,
+        "lo": -0.051,
+        "hi": -0.016,
+        "p": 0.0002
+      },
+      {
+        "term": "headings_per_1k",
+        "estimate": 0.335,
+        "se": 0.029,
+        "lo": 0.278,
+        "hi": 0.391,
+        "p": 0
+      },
+      {
+        "term": "cit_has_numbers",
+        "estimate": -2.131,
+        "se": 0.462,
+        "lo": -3.037,
+        "hi": -1.225,
+        "p": 0
+      },
+      {
+        "term": "cit_has_definition",
+        "estimate": 2.399,
+        "se": 0.425,
+        "lo": 1.566,
+        "hi": 3.231,
+        "p": 0
+      },
+      {
+        "term": "cit_has_howto",
+        "estimate": -0.861,
+        "se": 0.418,
+        "lo": -1.68,
+        "hi": -0.042,
+        "p": 0.0394
+      },
+      {
+        "term": "cit_has_comparison",
+        "estimate": 2.505,
+        "se": 0.408,
+        "lo": 1.706,
+        "hi": 3.305,
+        "p": 0
+      },
+      {
+        "term": "cit_has_qa_format",
+        "estimate": 0.857,
+        "se": 0.809,
+        "lo": -0.729,
+        "hi": 2.442,
+        "p": 0.2897
+      },
+      {
+        "term": "platform:google",
+        "estimate": 10.476,
+        "se": 0.473,
+        "lo": 9.548,
+        "hi": 11.403,
+        "p": 0
+      },
+      {
+        "term": "platform:perplexity",
+        "estimate": 9.593,
+        "se": 0.467,
+        "lo": 8.677,
+        "hi": 10.508,
+        "p": 0
+      },
+      {
+        "term": "category:finance",
+        "estimate": 3.461,
+        "se": 0.694,
+        "lo": 2.102,
+        "hi": 4.821,
+        "p": 0
+      },
+      {
+        "term": "category:healthcare",
+        "estimate": 6.211,
+        "se": 0.665,
+        "lo": 4.908,
+        "hi": 7.515,
+        "p": 0
+      },
+      {
+        "term": "category:local",
+        "estimate": 4.349,
+        "se": 0.678,
+        "lo": 3.021,
+        "hi": 5.677,
+        "p": 0
+      },
+      {
+        "term": "category:news",
+        "estimate": 5.725,
+        "se": 0.727,
+        "lo": 4.3,
+        "hi": 7.149,
+        "p": 0
+      },
+      {
+        "term": "category:technology",
+        "estimate": 9.381,
+        "se": 0.652,
+        "lo": 8.103,
+        "hi": 10.659,
+        "p": 0
+      },
+      {
+        "term": "category:Uncategorized",
+        "estimate": 0.245,
+        "se": 0.571,
+        "lo": -0.875,
+        "hi": 1.365,
+        "p": 0.6676
+      },
+      {
+        "term": "domain_type:academic_publishing",
+        "estimate": -11.159,
+        "se": 2.232,
+        "lo": -15.533,
+        "hi": -6.785,
+        "p": 0
+      },
+      {
+        "term": "domain_type:commercial",
+        "estimate": -0.546,
+        "se": 0.783,
+        "lo": -2.082,
+        "hi": 0.989,
+        "p": 0.4854
+      },
+      {
+        "term": "domain_type:encyclopedia",
+        "estimate": -8.129,
+        "se": 1.166,
+        "lo": -10.413,
+        "hi": -5.844,
+        "p": 0
+      },
+      {
+        "term": "domain_type:government",
+        "estimate": -4.603,
+        "se": 1.101,
+        "lo": -6.761,
+        "hi": -2.446,
+        "p": 0
+      },
+      {
+        "term": "domain_type:news_media",
+        "estimate": -1.887,
+        "se": 1.162,
+        "lo": -4.166,
+        "hi": 0.391,
+        "p": 0.1045
+      },
+      {
+        "term": "domain_type:nonprofit",
+        "estimate": -2.163,
+        "se": 0.892,
+        "lo": -3.911,
+        "hi": -0.414,
+        "p": 0.0154
+      },
+      {
+        "term": "domain_type:research",
+        "estimate": 2.08,
+        "se": 2.345,
+        "lo": -2.515,
+        "hi": 6.675,
+        "p": 0.375
+      },
+      {
+        "term": "domain_type:tech_corporate",
+        "estimate": 0.337,
+        "se": 1.835,
+        "lo": -3.26,
+        "hi": 3.933,
+        "p": 0.8545
+      }
+    ]
+  },
+  "logistic": {
+    "response": "is_top_source",
+    "base_rate": 0.1091,
+    "null_deviance": 7997.7,
+    "deviance": 7580.2,
+    "threshold": "base rate",
+    "accuracy": 0.627,
+    "sensitivity": 0.627,
+    "precision": 0.171,
+    "confusion": {
+      "tp": 794,
+      "fp": 3857,
+      "fn": 472,
+      "tn": 6479
+    },
+    "coefficients": [
+      {
+        "term": "(Intercept)",
+        "estimate": -4.8433,
+        "se": 0.3432,
+        "lo": -5.5159,
+        "hi": -4.1707,
+        "p": 0,
+        "odds_ratio": 0.008
+      },
+      {
+        "term": "log_words",
+        "estimate": 1.0436,
+        "se": 0.0979,
+        "lo": 0.8517,
+        "hi": 1.2355,
+        "p": 0,
+        "odds_ratio": 2.839
+      },
+      {
+        "term": "domain_rating",
+        "estimate": -0.0018,
+        "se": 0.0016,
+        "lo": -0.005,
+        "hi": 0.0014,
+        "p": 0.266,
+        "odds_ratio": 0.998
+      },
+      {
+        "term": "headings_per_1k",
+        "estimate": 0.0124,
+        "se": 0.0048,
+        "lo": 0.003,
+        "hi": 0.0218,
+        "p": 0.0099,
+        "odds_ratio": 1.012
+      },
+      {
+        "term": "cit_has_numbers",
+        "estimate": -0.1679,
+        "se": 0.0871,
+        "lo": -0.3387,
+        "hi": 0.0028,
+        "p": 0.0539,
+        "odds_ratio": 0.845
+      },
+      {
+        "term": "cit_has_definition",
+        "estimate": 0.0132,
+        "se": 0.0795,
+        "lo": -0.1426,
+        "hi": 0.1689,
+        "p": 0.8683,
+        "odds_ratio": 1.013
+      },
+      {
+        "term": "cit_has_howto",
+        "estimate": -0.0003,
+        "se": 0.0724,
+        "lo": -0.1422,
+        "hi": 0.1417,
+        "p": 0.9972,
+        "odds_ratio": 1
+      },
+      {
+        "term": "cit_has_comparison",
+        "estimate": 0.0448,
+        "se": 0.0705,
+        "lo": -0.0934,
+        "hi": 0.1831,
+        "p": 0.5252,
+        "odds_ratio": 1.046
+      },
+      {
+        "term": "cit_has_qa_format",
+        "estimate": 0.2395,
+        "se": 0.1381,
+        "lo": -0.0312,
+        "hi": 0.5101,
+        "p": 0.0828,
+        "odds_ratio": 1.271
+      },
+      {
+        "term": "platform:google",
+        "estimate": -0.8025,
+        "se": 0.0773,
+        "lo": -0.9541,
+        "hi": -0.651,
+        "p": 0,
+        "odds_ratio": 0.448
+      },
+      {
+        "term": "platform:perplexity",
+        "estimate": -1.0096,
+        "se": 0.0786,
+        "lo": -1.1636,
+        "hi": -0.8555,
+        "p": 0,
+        "odds_ratio": 0.364
+      },
+      {
+        "term": "category:finance",
+        "estimate": 0.3534,
+        "se": 0.1211,
+        "lo": 0.116,
+        "hi": 0.5909,
+        "p": 0.0035,
+        "odds_ratio": 1.424
+      },
+      {
+        "term": "category:healthcare",
+        "estimate": 0.0675,
+        "se": 0.1218,
+        "lo": -0.1713,
+        "hi": 0.3063,
+        "p": 0.5796,
+        "odds_ratio": 1.07
+      },
+      {
+        "term": "category:local",
+        "estimate": 0.0253,
+        "se": 0.1262,
+        "lo": -0.222,
+        "hi": 0.2727,
+        "p": 0.8409,
+        "odds_ratio": 1.026
+      },
+      {
+        "term": "category:news",
+        "estimate": 0.1905,
+        "se": 0.1271,
+        "lo": -0.0586,
+        "hi": 0.4396,
+        "p": 0.1339,
+        "odds_ratio": 1.21
+      },
+      {
+        "term": "category:technology",
+        "estimate": -0.0367,
+        "se": 0.1169,
+        "lo": -0.2659,
+        "hi": 0.1924,
+        "p": 0.7535,
+        "odds_ratio": 0.964
+      },
+      {
+        "term": "category:Uncategorized",
+        "estimate": 0.0489,
+        "se": 0.1023,
+        "lo": -0.1516,
+        "hi": 0.2493,
+        "p": 0.6329,
+        "odds_ratio": 1.05
+      },
+      {
+        "term": "domain_type:academic_publishing",
+        "estimate": -0.7056,
+        "se": 0.5422,
+        "lo": -1.7682,
+        "hi": 0.357,
+        "p": 0.1931,
+        "odds_ratio": 0.494
+      },
+      {
+        "term": "domain_type:commercial",
+        "estimate": 0.2575,
+        "se": 0.1531,
+        "lo": -0.0426,
+        "hi": 0.5577,
+        "p": 0.0926,
+        "odds_ratio": 1.294
+      },
+      {
+        "term": "domain_type:encyclopedia",
+        "estimate": -0.3297,
+        "se": 0.2076,
+        "lo": -0.7366,
+        "hi": 0.0772,
+        "p": 0.1123,
+        "odds_ratio": 0.719
+      },
+      {
+        "term": "domain_type:government",
+        "estimate": 0.0128,
+        "se": 0.2083,
+        "lo": -0.3954,
+        "hi": 0.4211,
+        "p": 0.9508,
+        "odds_ratio": 1.013
+      },
+      {
+        "term": "domain_type:news_media",
+        "estimate": 0.5082,
+        "se": 0.2081,
+        "lo": 0.1003,
+        "hi": 0.916,
+        "p": 0.0146,
+        "odds_ratio": 1.662
+      },
+      {
+        "term": "domain_type:nonprofit",
+        "estimate": 0.0186,
+        "se": 0.175,
+        "lo": -0.3244,
+        "hi": 0.3615,
+        "p": 0.9156,
+        "odds_ratio": 1.019
+      },
+      {
+        "term": "domain_type:research",
+        "estimate": -0.6642,
+        "se": 0.6157,
+        "lo": -1.8711,
+        "hi": 0.5426,
+        "p": 0.2807,
+        "odds_ratio": 0.515
+      },
+      {
+        "term": "domain_type:tech_corporate",
+        "estimate": -0.0782,
+        "se": 0.4294,
+        "lo": -0.9198,
+        "hi": 0.7634,
+        "p": 0.8556,
+        "odds_ratio": 0.925
+      }
+    ]
+  }
+}

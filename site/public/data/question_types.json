@@ -1,0 +1,1151 @@
+{
+  "meta": {
+    "source": "GEO Citation Lab (CC BY 4.0), data/processed/geo_features.csv after cleaning (analysis/class_project.R)",
+    "rows": 23337,
+    "seed": 20261128,
+    "bootstrap_reps": 1000,
+    "ci": "percentile bootstrap, 95%",
+    "min_group_size": 30,
+    "generated_at": "2026-11-28",
+    "script": "site/scripts/research/build.ts"
+  },
+  "groups": [
+    {
+      "question_type": "list",
+      "platform": "all",
+      "citations": 384,
+      "answers": 27,
+      "sources_per_answer": 14.22,
+      "median_influence_pct": {
+        "value": 62.1,
+        "lo": 57,
+        "hi": 65.1
+      },
+      "top_source_rate": {
+        "value": 9.6,
+        "lo": 6.4,
+        "hi": 13.1
+      },
+      "top_vs_rest": {
+        "n_top": 27,
+        "n_rest": 255,
+        "words": null,
+        "headings_per_1k": null,
+        "n_formats": null,
+        "title_question_match": null
+      }
+    },
+    {
+      "question_type": "list",
+      "platform": "chatgpt",
+      "citations": 41,
+      "answers": 9,
+      "sources_per_answer": 4.56,
+      "median_influence_pct": {
+        "value": 79,
+        "lo": 61,
+        "hi": 87.6
+      },
+      "top_source_rate": {
+        "value": 26.5,
+        "lo": 11.8,
+        "hi": 44.1
+      },
+      "top_vs_rest": {
+        "n_top": 9,
+        "n_rest": 25,
+        "words": null,
+        "headings_per_1k": null,
+        "n_formats": null,
+        "title_question_match": null
+      }
+    },
+    {
+      "question_type": "list",
+      "platform": "google",
+      "citations": 198,
+      "answers": 9,
+      "sources_per_answer": 22,
+      "median_influence_pct": {
+        "value": 57.2,
+        "lo": 48.8,
+        "hi": 62.7
+      },
+      "top_source_rate": {
+        "value": 6.2,
+        "lo": 2.7,
+        "hi": 10.3
+      },
+      "top_vs_rest": {
+        "n_top": 9,
+        "n_rest": 137,
+        "words": null,
+        "headings_per_1k": null,
+        "n_formats": null,
+        "title_question_match": null
+      }
+    },
+    {
+      "question_type": "list",
+      "platform": "perplexity",
+      "citations": 145,
+      "answers": 9,
+      "sources_per_answer": 16.11,
+      "median_influence_pct": {
+        "value": 64.2,
+        "lo": 59.5,
+        "hi": 69.7
+      },
+      "top_source_rate": {
+        "value": 8.8,
+        "lo": 3.9,
+        "hi": 14.7
+      },
+      "top_vs_rest": {
+        "n_top": 9,
+        "n_rest": 93,
+        "words": null,
+        "headings_per_1k": null,
+        "n_formats": null,
+        "title_question_match": null
+      }
+    },
+    {
+      "question_type": "which",
+      "platform": "all",
+      "citations": 2709,
+      "answers": 213,
+      "sources_per_answer": 12.72,
+      "median_influence_pct": {
+        "value": 51.3,
+        "lo": 49.6,
+        "hi": 52.8
+      },
+      "top_source_rate": {
+        "value": 10.1,
+        "lo": 8.8,
+        "hi": 11.5
+      },
+      "top_vs_rest": {
+        "n_top": 188,
+        "n_rest": 1671,
+        "words": {
+          "value": 396,
+          "lo": 56,
+          "hi": 649
+        },
+        "headings_per_1k": {
+          "value": 0.59,
+          "lo": -1.22,
+          "hi": 2
+        },
+        "n_formats": {
+          "value": 0,
+          "lo": 0,
+          "hi": 1
+        },
+        "title_question_match": {
+          "value": 0.01,
+          "lo": -0.01,
+          "hi": 0.02
+        }
+      }
+    },
+    {
+      "question_type": "which",
+      "platform": "chatgpt",
+      "citations": 411,
+      "answers": 72,
+      "sources_per_answer": 5.71,
+      "median_influence_pct": {
+        "value": 58.1,
+        "lo": 50.5,
+        "hi": 62.6
+      },
+      "top_source_rate": {
+        "value": 20.7,
+        "lo": 16,
+        "hi": 25.7
+      },
+      "top_vs_rest": {
+        "n_top": 62,
+        "n_rest": 238,
+        "words": {
+          "value": 271,
+          "lo": -88,
+          "hi": 708
+        },
+        "headings_per_1k": {
+          "value": 0.65,
+          "lo": -1.21,
+          "hi": 2.65
+        },
+        "n_formats": {
+          "value": 0,
+          "lo": 0,
+          "hi": 1
+        },
+        "title_question_match": {
+          "value": 0,
+          "lo": -0.09,
+          "hi": 0.03
+        }
+      }
+    },
+    {
+      "question_type": "which",
+      "platform": "google",
+      "citations": 974,
+      "answers": 67,
+      "sources_per_answer": 14.54,
+      "median_influence_pct": {
+        "value": 50.5,
+        "lo": 47.5,
+        "hi": 52.6
+      },
+      "top_source_rate": {
+        "value": 9.2,
+        "lo": 7,
+        "hi": 11.3
+      },
+      "top_vs_rest": {
+        "n_top": 61,
+        "n_rest": 600,
+        "words": {
+          "value": 658.5,
+          "lo": 407.5,
+          "hi": 1158
+        },
+        "headings_per_1k": {
+          "value": 0.98,
+          "lo": -1.44,
+          "hi": 2.35
+        },
+        "n_formats": {
+          "value": 1,
+          "lo": 0,
+          "hi": 1
+        },
+        "title_question_match": {
+          "value": 0.02,
+          "lo": 0,
+          "hi": 0.05
+        }
+      }
+    },
+    {
+      "question_type": "which",
+      "platform": "perplexity",
+      "citations": 1324,
+      "answers": 74,
+      "sources_per_answer": 17.89,
+      "median_influence_pct": {
+        "value": 51.2,
+        "lo": 48.8,
+        "hi": 52.8
+      },
+      "top_source_rate": {
+        "value": 7.2,
+        "lo": 5.3,
+        "hi": 9
+      },
+      "top_vs_rest": {
+        "n_top": 65,
+        "n_rest": 833,
+        "words": {
+          "value": 105,
+          "lo": -254,
+          "hi": 595
+        },
+        "headings_per_1k": {
+          "value": 1.92,
+          "lo": -1.83,
+          "hi": 3.06
+        },
+        "n_formats": {
+          "value": 0,
+          "lo": 0,
+          "hi": 1
+        },
+        "title_question_match": {
+          "value": 0.01,
+          "lo": -0.02,
+          "hi": 0.06
+        }
+      }
+    },
+    {
+      "question_type": "what_is",
+      "platform": "all",
+      "citations": 4754,
+      "answers": 349,
+      "sources_per_answer": 13.62,
+      "median_influence_pct": {
+        "value": 43.4,
+        "lo": 42,
+        "hi": 44.5
+      },
+      "top_source_rate": {
+        "value": 9.2,
+        "lo": 8.2,
+        "hi": 10.2
+      },
+      "top_vs_rest": {
+        "n_top": 295,
+        "n_rest": 2929,
+        "words": {
+          "value": 693,
+          "lo": 507,
+          "hi": 889
+        },
+        "headings_per_1k": {
+          "value": 1.13,
+          "lo": -0.31,
+          "hi": 2.13
+        },
+        "n_formats": {
+          "value": 1,
+          "lo": 1,
+          "hi": 1
+        },
+        "title_question_match": {
+          "value": 0,
+          "lo": 0,
+          "hi": 0.02
+        }
+      }
+    },
+    {
+      "question_type": "what_is",
+      "platform": "chatgpt",
+      "citations": 1001,
+      "answers": 118,
+      "sources_per_answer": 8.48,
+      "median_influence_pct": {
+        "value": 47,
+        "lo": 43.4,
+        "hi": 50.8
+      },
+      "top_source_rate": {
+        "value": 13.4,
+        "lo": 11.1,
+        "hi": 16.1
+      },
+      "top_vs_rest": {
+        "n_top": 100,
+        "n_rest": 647,
+        "words": {
+          "value": 427.5,
+          "lo": 83,
+          "hi": 641.5
+        },
+        "headings_per_1k": {
+          "value": 1.3,
+          "lo": 0.2,
+          "hi": 3.08
+        },
+        "n_formats": {
+          "value": 0,
+          "lo": 0,
+          "hi": 1
+        },
+        "title_question_match": {
+          "value": 0.01,
+          "lo": -0.01,
+          "hi": 0.04
+        }
+      }
+    },
+    {
+      "question_type": "what_is",
+      "platform": "google",
+      "citations": 1684,
+      "answers": 112,
+      "sources_per_answer": 15.04,
+      "median_influence_pct": {
+        "value": 42.9,
+        "lo": 40.3,
+        "hi": 44.7
+      },
+      "top_source_rate": {
+        "value": 8.8,
+        "lo": 7.2,
+        "hi": 10.6
+      },
+      "top_vs_rest": {
+        "n_top": 98,
+        "n_rest": 1014,
+        "words": {
+          "value": 899.5,
+          "lo": 559.5,
+          "hi": 1518.5
+        },
+        "headings_per_1k": {
+          "value": 1.34,
+          "lo": -0.45,
+          "hi": 3.03
+        },
+        "n_formats": {
+          "value": 1,
+          "lo": 1,
+          "hi": 2
+        },
+        "title_question_match": {
+          "value": 0,
+          "lo": -0.01,
+          "hi": 0.03
+        }
+      }
+    },
+    {
+      "question_type": "what_is",
+      "platform": "perplexity",
+      "citations": 2069,
+      "answers": 119,
+      "sources_per_answer": 17.39,
+      "median_influence_pct": {
+        "value": 42.3,
+        "lo": 40.7,
+        "hi": 44
+      },
+      "top_source_rate": {
+        "value": 7.1,
+        "lo": 5.7,
+        "hi": 8.6
+      },
+      "top_vs_rest": {
+        "n_top": 97,
+        "n_rest": 1268,
+        "words": {
+          "value": 766,
+          "lo": 411,
+          "hi": 1071
+        },
+        "headings_per_1k": {
+          "value": 0.94,
+          "lo": -1.07,
+          "hi": 2.8
+        },
+        "n_formats": {
+          "value": 1,
+          "lo": 0,
+          "hi": 1
+        },
+        "title_question_match": {
+          "value": 0,
+          "lo": -0.02,
+          "hi": 0.08
+        }
+      }
+    },
+    {
+      "question_type": "other",
+      "platform": "all",
+      "citations": 7465,
+      "answers": 554,
+      "sources_per_answer": 13.47,
+      "median_influence_pct": {
+        "value": 48,
+        "lo": 46.9,
+        "hi": 49.1
+      },
+      "top_source_rate": {
+        "value": 8.8,
+        "lo": 8,
+        "hi": 9.5
+      },
+      "top_vs_rest": {
+        "n_top": 447,
+        "n_rest": 4645,
+        "words": {
+          "value": 780,
+          "lo": 549,
+          "hi": 1067
+        },
+        "headings_per_1k": {
+          "value": 1.11,
+          "lo": 0.21,
+          "hi": 1.91
+        },
+        "n_formats": {
+          "value": 1,
+          "lo": 0,
+          "hi": 1
+        },
+        "title_question_match": {
+          "value": 0,
+          "lo": -0.01,
+          "hi": 0.02
+        }
+      }
+    },
+    {
+      "question_type": "other",
+      "platform": "chatgpt",
+      "citations": 1655,
+      "answers": 189,
+      "sources_per_answer": 8.76,
+      "median_influence_pct": {
+        "value": 46.7,
+        "lo": 44.2,
+        "hi": 48.8
+      },
+      "top_source_rate": {
+        "value": 14.1,
+        "lo": 12.2,
+        "hi": 16.2
+      },
+      "top_vs_rest": {
+        "n_top": 164,
+        "n_rest": 1001,
+        "words": {
+          "value": 564,
+          "lo": 315,
+          "hi": 897.5
+        },
+        "headings_per_1k": {
+          "value": 0.96,
+          "lo": -0.19,
+          "hi": 2.5
+        },
+        "n_formats": {
+          "value": 1,
+          "lo": 0,
+          "hi": 1
+        },
+        "title_question_match": {
+          "value": 0.01,
+          "lo": -0.09,
+          "hi": 0.05
+        }
+      }
+    },
+    {
+      "question_type": "other",
+      "platform": "google",
+      "citations": 2544,
+      "answers": 173,
+      "sources_per_answer": 14.71,
+      "median_influence_pct": {
+        "value": 47,
+        "lo": 45,
+        "hi": 49.1
+      },
+      "top_source_rate": {
+        "value": 8.5,
+        "lo": 7.2,
+        "hi": 9.8
+      },
+      "top_vs_rest": {
+        "n_top": 145,
+        "n_rest": 1564,
+        "words": {
+          "value": 1097.5,
+          "lo": 599.5,
+          "hi": 1453
+        },
+        "headings_per_1k": {
+          "value": 0.8,
+          "lo": -0.97,
+          "hi": 2.12
+        },
+        "n_formats": {
+          "value": 0,
+          "lo": 0,
+          "hi": 1
+        },
+        "title_question_match": {
+          "value": 0,
+          "lo": -0.04,
+          "hi": 0.03
+        }
+      }
+    },
+    {
+      "question_type": "other",
+      "platform": "perplexity",
+      "citations": 3266,
+      "answers": 192,
+      "sources_per_answer": 17.01,
+      "median_influence_pct": {
+        "value": 49.4,
+        "lo": 47.7,
+        "hi": 51
+      },
+      "top_source_rate": {
+        "value": 6.2,
+        "lo": 5.3,
+        "hi": 7.3
+      },
+      "top_vs_rest": {
+        "n_top": 138,
+        "n_rest": 2080,
+        "words": {
+          "value": 674,
+          "lo": 414,
+          "hi": 1258
+        },
+        "headings_per_1k": {
+          "value": 1.75,
+          "lo": 0.3,
+          "hi": 2.52
+        },
+        "n_formats": {
+          "value": 1,
+          "lo": 1,
+          "hi": 1
+        },
+        "title_question_match": {
+          "value": 0,
+          "lo": -0.02,
+          "hi": 0.04
+        }
+      }
+    },
+    {
+      "question_type": "comparison",
+      "platform": "all",
+      "citations": 2280,
+      "answers": 172,
+      "sources_per_answer": 13.26,
+      "median_influence_pct": {
+        "value": 53.7,
+        "lo": 52,
+        "hi": 56.6
+      },
+      "top_source_rate": {
+        "value": 9.7,
+        "lo": 8.4,
+        "hi": 11.2
+      },
+      "top_vs_rest": {
+        "n_top": 152,
+        "n_rest": 1407,
+        "words": {
+          "value": 764.5,
+          "lo": 484,
+          "hi": 1142
+        },
+        "headings_per_1k": {
+          "value": 0.8,
+          "lo": -0.21,
+          "hi": 2.19
+        },
+        "n_formats": {
+          "value": 1,
+          "lo": 0,
+          "hi": 1
+        },
+        "title_question_match": {
+          "value": 0,
+          "lo": -0.04,
+          "hi": 0.08
+        }
+      }
+    },
+    {
+      "question_type": "comparison",
+      "platform": "chatgpt",
+      "citations": 400,
+      "answers": 59,
+      "sources_per_answer": 6.78,
+      "median_influence_pct": {
+        "value": 55.5,
+        "lo": 51.3,
+        "hi": 62.2
+      },
+      "top_source_rate": {
+        "value": 17.6,
+        "lo": 13.3,
+        "hi": 22.2
+      },
+      "top_vs_rest": {
+        "n_top": 49,
+        "n_rest": 230,
+        "words": {
+          "value": 621.5,
+          "lo": 212.5,
+          "hi": 1235
+        },
+        "headings_per_1k": {
+          "value": 1.66,
+          "lo": -0.89,
+          "hi": 4.81
+        },
+        "n_formats": {
+          "value": 1,
+          "lo": 0,
+          "hi": 1
+        },
+        "title_question_match": {
+          "value": 0.02,
+          "lo": -0.02,
+          "hi": 0.13
+        }
+      }
+    },
+    {
+      "question_type": "comparison",
+      "platform": "google",
+      "citations": 809,
+      "answers": 53,
+      "sources_per_answer": 15.26,
+      "median_influence_pct": {
+        "value": 56.8,
+        "lo": 52.7,
+        "hi": 62
+      },
+      "top_source_rate": {
+        "value": 8.8,
+        "lo": 6.5,
+        "hi": 11.3
+      },
+      "top_vs_rest": {
+        "n_top": 49,
+        "n_rest": 508,
+        "words": {
+          "value": 799.5,
+          "lo": 326,
+          "hi": 1583.5
+        },
+        "headings_per_1k": {
+          "value": -0.22,
+          "lo": -1.66,
+          "hi": 1.82
+        },
+        "n_formats": {
+          "value": 1,
+          "lo": 0,
+          "hi": 2
+        },
+        "title_question_match": {
+          "value": 0,
+          "lo": -0.05,
+          "hi": 0.1
+        }
+      }
+    },
+    {
+      "question_type": "comparison",
+      "platform": "perplexity",
+      "citations": 1071,
+      "answers": 60,
+      "sources_per_answer": 17.85,
+      "median_influence_pct": {
+        "value": 50.7,
+        "lo": 47.1,
+        "hi": 53.7
+      },
+      "top_source_rate": {
+        "value": 7.5,
+        "lo": 5.8,
+        "hi": 9.4
+      },
+      "top_vs_rest": {
+        "n_top": 54,
+        "n_rest": 669,
+        "words": {
+          "value": 869,
+          "lo": 390.5,
+          "hi": 1692
+        },
+        "headings_per_1k": {
+          "value": 1.21,
+          "lo": -1.15,
+          "hi": 3.13
+        },
+        "n_formats": {
+          "value": 0.5,
+          "lo": 0,
+          "hi": 2
+        },
+        "title_question_match": {
+          "value": -0.03,
+          "lo": -0.08,
+          "hi": 0.09
+        }
+      }
+    },
+    {
+      "question_type": "how_to",
+      "platform": "all",
+      "citations": 760,
+      "answers": 52,
+      "sources_per_answer": 14.62,
+      "median_influence_pct": {
+        "value": 55.1,
+        "lo": 50.4,
+        "hi": 59.6
+      },
+      "top_source_rate": {
+        "value": 8.8,
+        "lo": 6.3,
+        "hi": 11.4
+      },
+      "top_vs_rest": {
+        "n_top": 45,
+        "n_rest": 466,
+        "words": {
+          "value": 364,
+          "lo": 137,
+          "hi": 1078.5
+        },
+        "headings_per_1k": {
+          "value": 1.24,
+          "lo": -1.31,
+          "hi": 4.47
+        },
+        "n_formats": {
+          "value": 1,
+          "lo": 0,
+          "hi": 1
+        },
+        "title_question_match": {
+          "value": 0,
+          "lo": -0.02,
+          "hi": 0.05
+        }
+      }
+    },
+    {
+      "question_type": "how_to",
+      "platform": "chatgpt",
+      "citations": 136,
+      "answers": 18,
+      "sources_per_answer": 7.56,
+      "median_influence_pct": {
+        "value": 46.1,
+        "lo": 40.2,
+        "hi": 53.7
+      },
+      "top_source_rate": {
+        "value": 15.1,
+        "lo": 8.1,
+        "hi": 23.3
+      },
+      "top_vs_rest": {
+        "n_top": 13,
+        "n_rest": 73,
+        "words": null,
+        "headings_per_1k": null,
+        "n_formats": null,
+        "title_question_match": null
+      }
+    },
+    {
+      "question_type": "how_to",
+      "platform": "google",
+      "citations": 294,
+      "answers": 16,
+      "sources_per_answer": 18.38,
+      "median_influence_pct": {
+        "value": 57.8,
+        "lo": 50.7,
+        "hi": 65.8
+      },
+      "top_source_rate": {
+        "value": 7.5,
+        "lo": 4,
+        "hi": 11.4
+      },
+      "top_vs_rest": {
+        "n_top": 15,
+        "n_rest": 186,
+        "words": null,
+        "headings_per_1k": null,
+        "n_formats": null,
+        "title_question_match": null
+      }
+    },
+    {
+      "question_type": "how_to",
+      "platform": "perplexity",
+      "citations": 330,
+      "answers": 18,
+      "sources_per_answer": 18.33,
+      "median_influence_pct": {
+        "value": 57,
+        "lo": 50.5,
+        "hi": 62.7
+      },
+      "top_source_rate": {
+        "value": 7.6,
+        "lo": 4,
+        "hi": 11.2
+      },
+      "top_vs_rest": {
+        "n_top": 17,
+        "n_rest": 207,
+        "words": null,
+        "headings_per_1k": null,
+        "n_formats": null,
+        "title_question_match": null
+      }
+    },
+    {
+      "question_type": "why",
+      "platform": "all",
+      "citations": 4709,
+      "answers": 361,
+      "sources_per_answer": 13.04,
+      "median_influence_pct": {
+        "value": 56.7,
+        "lo": 55.6,
+        "hi": 58.3
+      },
+      "top_source_rate": {
+        "value": 9.5,
+        "lo": 8.5,
+        "hi": 10.5
+      },
+      "top_vs_rest": {
+        "n_top": 324,
+        "n_rest": 3098,
+        "words": {
+          "value": 499.5,
+          "lo": 304,
+          "hi": 704.5
+        },
+        "headings_per_1k": {
+          "value": 1.95,
+          "lo": 1.44,
+          "hi": 2.79
+        },
+        "n_formats": {
+          "value": 0,
+          "lo": 0,
+          "hi": 0
+        },
+        "title_question_match": {
+          "value": 0.02,
+          "lo": 0.02,
+          "hi": 0.05
+        }
+      }
+    },
+    {
+      "question_type": "why",
+      "platform": "chatgpt",
+      "citations": 711,
+      "answers": 121,
+      "sources_per_answer": 5.88,
+      "median_influence_pct": {
+        "value": 54.8,
+        "lo": 51.2,
+        "hi": 57.2
+      },
+      "top_source_rate": {
+        "value": 20.7,
+        "lo": 17.3,
+        "hi": 24.3
+      },
+      "top_vs_rest": {
+        "n_top": 109,
+        "n_rest": 417,
+        "words": {
+          "value": 0,
+          "lo": -265,
+          "hi": 439
+        },
+        "headings_per_1k": {
+          "value": 1.96,
+          "lo": 0.87,
+          "hi": 3.65
+        },
+        "n_formats": {
+          "value": 0,
+          "lo": 0,
+          "hi": 0
+        },
+        "title_question_match": {
+          "value": 0.04,
+          "lo": 0.02,
+          "hi": 0.1
+        }
+      }
+    },
+    {
+      "question_type": "why",
+      "platform": "google",
+      "citations": 1797,
+      "answers": 117,
+      "sources_per_answer": 15.36,
+      "median_influence_pct": {
+        "value": 58.7,
+        "lo": 56.4,
+        "hi": 60.6
+      },
+      "top_source_rate": {
+        "value": 8.1,
+        "lo": 6.7,
+        "hi": 9.6
+      },
+      "top_vs_rest": {
+        "n_top": 109,
+        "n_rest": 1234,
+        "words": {
+          "value": 946.5,
+          "lo": 506.5,
+          "hi": 1106
+        },
+        "headings_per_1k": {
+          "value": 2.55,
+          "lo": 1.2,
+          "hi": 3.36
+        },
+        "n_formats": {
+          "value": 0,
+          "lo": 0,
+          "hi": 0
+        },
+        "title_question_match": {
+          "value": 0,
+          "lo": 0,
+          "hi": 0.03
+        }
+      }
+    },
+    {
+      "question_type": "why",
+      "platform": "perplexity",
+      "citations": 2201,
+      "answers": 123,
+      "sources_per_answer": 17.89,
+      "median_influence_pct": {
+        "value": 56.4,
+        "lo": 54.7,
+        "hi": 58.6
+      },
+      "top_source_rate": {
+        "value": 6.8,
+        "lo": 5.6,
+        "hi": 8.2
+      },
+      "top_vs_rest": {
+        "n_top": 106,
+        "n_rest": 1447,
+        "words": {
+          "value": 374,
+          "lo": 257.5,
+          "hi": 875
+        },
+        "headings_per_1k": {
+          "value": 1.97,
+          "lo": 0.94,
+          "hi": 3.15
+        },
+        "n_formats": {
+          "value": 0,
+          "lo": 0,
+          "hi": 0
+        },
+        "title_question_match": {
+          "value": 0.03,
+          "lo": 0,
+          "hi": 0.11
+        }
+      }
+    },
+    {
+      "question_type": "opinion",
+      "platform": "all",
+      "citations": 276,
+      "answers": 23,
+      "sources_per_answer": 12,
+      "median_influence_pct": {
+        "value": 38.6,
+        "lo": 34.8,
+        "hi": 43
+      },
+      "top_source_rate": {
+        "value": 12.2,
+        "lo": 7.3,
+        "hi": 17.7
+      },
+      "top_vs_rest": {
+        "n_top": 20,
+        "n_rest": 144,
+        "words": null,
+        "headings_per_1k": null,
+        "n_formats": null,
+        "title_question_match": null
+      }
+    },
+    {
+      "question_type": "opinion",
+      "platform": "chatgpt",
+      "citations": 66,
+      "answers": 8,
+      "sources_per_answer": 8.25,
+      "median_influence_pct": {
+        "value": 35.6,
+        "lo": 28,
+        "hi": 47.7
+      },
+      "top_source_rate": {
+        "value": 16.3,
+        "lo": 7,
+        "hi": 27.9
+      },
+      "top_vs_rest": {
+        "n_top": 7,
+        "n_rest": 36,
+        "words": null,
+        "headings_per_1k": null,
+        "n_formats": null,
+        "title_question_match": null
+      }
+    },
+    {
+      "question_type": "opinion",
+      "platform": "google",
+      "citations": 88,
+      "answers": 8,
+      "sources_per_answer": 11,
+      "median_influence_pct": {
+        "value": 30.3,
+        "lo": 0,
+        "hi": 42.9
+      },
+      "top_source_rate": {
+        "value": 14.6,
+        "lo": 4.2,
+        "hi": 22.9
+      },
+      "top_vs_rest": {
+        "n_top": 7,
+        "n_rest": 41,
+        "words": null,
+        "headings_per_1k": null,
+        "n_formats": null,
+        "title_question_match": null
+      }
+    },
+    {
+      "question_type": "opinion",
+      "platform": "perplexity",
+      "citations": 122,
+      "answers": 7,
+      "sources_per_answer": 17.43,
+      "median_influence_pct": {
+        "value": 42.9,
+        "lo": 38.9,
+        "hi": 46.5
+      },
+      "top_source_rate": {
+        "value": 8.2,
+        "lo": 2.7,
+        "hi": 15.1
+      },
+      "top_vs_rest": {
+        "n_top": 6,
+        "n_rest": 67,
+        "words": null,
+        "headings_per_1k": null,
+        "n_formats": null,
+        "title_question_match": null
+      }
+    }
+  ],
+  "suppressed": []
+}

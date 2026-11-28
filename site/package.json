@@ -14,7 +14,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "screenshots": "node scripts/screenshots.mjs",
-    "build:benchmarks": "node ../scripts/build_benchmarks.ts"
+    "build:benchmarks": "node ../scripts/build_benchmarks.ts",
+    "build:research": "node scripts/research/build.ts"
   },
   "dependencies": {
     "@mozilla/readability": "^0.6.0",
