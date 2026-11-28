@@ -1,0 +1,155 @@
+# Backlog
+
+Grouped by area. Each item: why (the finding behind it), acceptance criteria, label, size (S under a day, M a few days, L a week or more). No GitHub issues yet; the gh CLI isn't set up in the working environment.
+
+## Analysis
+
+### Models per platform
+
+Why: the pooled model uses platform as a control, and the format effects on ChatGPT were much smaller than on Google and Perplexity in the raw comparison (section 5). A single coefficient hides that.
+
+Acceptance: one linear and one logistic model per platform, same predictors as the pooled models; a table of coefficients side by side; `format_effects.json` gains a `platform` column or a sibling file; the formats page shows the split.
+
+Label: analysis. Size: S.
+
+### Length x format interaction
+
+Why: formats looked huge in the raw comparison and small in the model, because pages with a definition are about eight times longer. The question "does a definition help more on a short page?" is still open.
+
+Acceptance: interaction terms between `log_words` and each format flag; a plot of predicted influence by length with and without each format; written conclusion in the report.
+
+Label: analysis. Size: S.
+
+### Results by question type
+
+Why: `question_type` (what_is, why, how_to, comparison, list, which, opinion, other) was only used as a control. A how-to page should matter more for how-to questions; the data can check that.
+
+Acceptance: format effects by question type; a heatmap like the industry one; note on the "other" bucket (a third of questions).
+
+Label: analysis. Size: M.
+
+### Semantic features as a second layer
+
+Why: `emb_answer_cit_cosine` and `emb_question_cit_cosine` were left out of the baseline because they measure answer similarity (ADR 0002). `emb_question_cit_cosine` only needs the question and the page, so it is a fair predictor of relevance.
+
+Acceptance: a second model that adds `emb_question_cit_cosine` and the LLM labels (`llm_relevance_score`, `llm_content_quality`); comparison of R-squared with the baseline; a clear note that the baseline stays the headline.
+
+Label: analysis. Size: M.
+
+### Better model for the bounded 0 to 1 response
+
+Why: `influence_pct` is bounded, and the linear model's diagnostics show it (predictions above 1, shrinking spread near the ceiling). Keep linear as the baseline for readability.
+
+Acceptance: a beta regression or a GLM with a logit link on `influence_pct`; coefficient signs and sizes compared with the linear model; report says whether any conclusion changes.
+
+Label: analysis. Size: M.
+
+### Export cluster centroids from R
+
+Why: the checker assigns a page type by nearest centroid on two of the five clustering variables, standardised with the benchmark scale (an approximation). Exporting the real centroids and scaling lets the checker assign the type exactly.
+
+Acceptance: `data/public/page_type_centroids.json` with the five scaled centroids per cluster and the mean and sd used for scaling; `site/lib/compare.ts` uses them when present, with Domain Rating treated as missing (mean) since the checker can't measure it; tests updated.
+
+Label: analysis, site. Size: S.
+
+## Collector
+
+### Weekly collector
+
+Why: the dataset is one snapshot from one lab. The project's point is to track how citation behaviour changes.
+
+Acceptance: a Python collector in `collector/` that sends a fixed question set to the ChatGPT, Perplexity and Gemini APIs weekly, stores the answer, the cited URLs and the model name and version for every call, runs on a schedule (GitHub Actions), and writes aggregates to `data/public/snapshots/`; raw answers stay out of git; provider terms reviewed before anything is published.
+
+Label: collector. Size: L.
+
+### Headless browser fetch and a fetch-failure metric
+
+Why: a quarter of cited pages blocked the dataset's crawler. A collector that can't read those pages measures the wrong population.
+
+Acceptance: Playwright fallback for pages that fail or return a bot challenge, with the same feature extraction; a published metric "share of cited pages we could read" per platform per week.
+
+Label: collector. Size: M.
+
+### Store non-cited candidates
+
+Why: the dataset only has cited pages, so it can't say why a page gets cited (ADR 0005 limitations, methodology). The top 10 organic results for each question are a natural control group.
+
+Acceptance: for each question, store the top 10 search results (domain and URL, from a search API with acceptable terms) next to the cited pages; a first analysis of cited vs not cited on the same page features.
+
+Label: collector. Size: L.
+
+### YouTube and Reddit presence metric
+
+Why: YouTube was the most cited domain and had to be dropped from the text analysis; Reddit and other user-content platforms were cited a lot too. Their share is a finding on its own.
+
+Acceptance: a weekly share of citations to video and user-content platforms per platform and per industry, published as an aggregate.
+
+Label: collector. Size: S.
+
+### API vs consumer UI comparison
+
+Why: the dataset came from the consumer products. Collecting through APIs may cite differently (different models, no personalisation, different search layer).
+
+Acceptance: a one-off run of the same questions through the consumer UIs (manual or browser automation) for one week; a comparison of sources per answer and domain mix; a documented decision on which path the weekly collector uses.
+
+Label: collector. Size: M.
+
+## Site
+
+### Time series view
+
+Why: once the collector runs, the interesting question is change over time.
+
+Acceptance: a page per metric (sources per answer, domain type mix, video share, format rates) with a line per platform over weeks; reads from `data/public/snapshots/`; static build.
+
+Label: site. Size: M.
+
+### "What changed this week"
+
+Why: most visitors won't read charts. A short generated summary is the hook.
+
+Acceptance: a page that lists the biggest week-over-week changes with the numbers behind each, generated at build time from the snapshots, no LLM needed for the first version.
+
+Label: site. Size: M.
+
+### Shareable results link without storing page content
+
+Why: people want to send results to a colleague. ADR 0005 forbids storing the page.
+
+Acceptance: a share link that encodes the computed metrics (not the page) in the URL or in a short-lived signed token, with a note that it is a snapshot from a given date; the results page can render from that payload without re-fetching.
+
+Label: site. Size: S.
+
+### Optional AI-written suggestions
+
+Why: the current suggestions are rule-based and tied to findings, which is honest but generic. A model could tailor them to the page's topic.
+
+Acceptance: an opt-in button that sends the metrics and the user's question (never the page text) to a model and shows suggestions clearly marked as generated; off by default; cost cap.
+
+Label: site. Size: M.
+
+### Shared rate limit store
+
+Why: the in-memory limit is per serverless instance (ADR 0010).
+
+Acceptance: Upstash or Vercel KV backed sliding window; same limits; tests.
+
+Label: site. Size: S.
+
+## Data
+
+### Monthly open snapshot with data dictionary
+
+Why: the project's phase 4 is open data. Aggregates only (ADR 0005).
+
+Acceptance: a monthly `snapshot-YYYY-MM.json` under `data/public/snapshots/` with metrics per platform and industry, a `DATA_DICTIONARY.md` describing every field, a license line, and a download link on the site.
+
+Label: data. Size: M.
+
+### Check provider terms before publishing API-derived data
+
+Why: the collector will use OpenAI, Perplexity and Google APIs. Their terms limit what can be published from outputs.
+
+Acceptance: a written review in `docs/` of each provider's terms for publishing aggregated citation data; a decision per provider on what is published; the collector README links to it.
+
+Label: data. Size: S.

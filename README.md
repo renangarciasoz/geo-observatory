@@ -25,12 +25,18 @@ geo-observatory/
     get_data.sh          downloads the raw CSVs
     raw/                 raw CSVs, not in git
     processed/           cleaned tables, not in git
-    public/              aggregated outputs for the site
+    public/              aggregated outputs for the site (JSON only)
   docs/
     DATA_SOURCES.md      where the data comes from, license, attribution
     DATA_NOTES.md        data audit results and known issues
+    ux/PLAN.md           user flow, wireframes and visual direction for the site
+    adr/                 architecture decision records
+    BACKLOG.md           what comes next, by area
   reference/pipeline/    read-only copy of the source pipeline, with its licenses
-  site/                  phase 2, public site (empty)
+  scripts/
+    build_benchmarks.ts  builds data/public/benchmarks.json from the processed CSV
+    crosscheck_features.py  runs the original feature code on the site's test fixtures
+  site/                  Next.js app: findings pages and the page checker (see site/README.md)
   .github/workflows/     CI, empty for now
 ```
 
