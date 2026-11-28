@@ -1,0 +1,38 @@
+# R
+.Rhistory
+.Rapp.history
+.RData
+.Ruserdata
+.Renviron
+*.Rcheck/
+
+# RStudio
+.Rproj.user/
+
+# Quarto
+/.quarto/
+**/.quarto/
+*_files/
+*_cache/
+/analysis/reports/*.tex
+/analysis/reports/*.log
+/analysis/reports/*.aux
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Data (re-download with data/get_data.sh)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Secrets (phase 2 collector)
+.env
+.env.*
+
+# Local tool settings
+.claude/settings.local.json

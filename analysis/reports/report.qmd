@@ -1,0 +1,81 @@
+---
+title: "How AI search engines use their sources"
+subtitle: "An exploratory analysis of citation influence in ChatGPT, Google AI Overviews and Perplexity"
+author: "Renan (TODO: full name)"
+date: today
+format:
+  pdf:
+    toc: true
+    number-sections: true
+    colorlinks: true
+    fig-pos: "H"
+execute:
+  echo: false
+  warning: false
+  message: false
+bibliography: references.bib
+---
+
+<!-- Title page: produced by the YAML header above (title, subtitle, author, date). -->
+<!-- Add an abstract with `abstract: |` in the YAML header once findings are in. -->
+
+# Introduction
+
+## Motivation
+
+<!-- TODO: why citation influence matters now that AI answers replace search result pages. -->
+
+## Research questions
+
+<!-- TODO: list the five research questions from README.md, one short paragraph each. -->
+
+# Dataset description and provenance
+
+<!-- TODO: source (GEO Citation Lab), the paper, collection period, platforms, question sets. -->
+<!-- TODO: what one row means (one citation inside one answer). -->
+<!-- TODO: license and attribution (docs/DATA_SOURCES.md). -->
+
+# Data audit
+
+<!-- TODO: dimensions, column groups, missingness, encoding and format issues (docs/DATA_NOTES.md). -->
+<!-- TODO: how influence_score is built and why its components are excluded as predictors. -->
+
+# Cleaning and transformation
+
+<!-- TODO: each cleaning decision and how many rows it affected. -->
+<!-- TODO: the join between page features and Domain Rating. -->
+
+# Univariate EDA
+
+<!-- TODO: influence_score, page length, structure, Domain Rating, categorical fields. -->
+
+# Bivariate and multivariate EDA
+
+<!-- TODO: one subsection per research question 1, 2, 3 and 5. -->
+
+# Feature engineering
+
+<!-- TODO: within-answer influence measures, density features, format flags, DR bands. -->
+
+# Modeling for insight
+
+<!-- TODO: research question 4, a descriptive model of influence on content format,
+     controlling for page length and platform. Report effect sizes, not predictions. -->
+
+# Key findings and limitations
+
+<!-- TODO: one finding per research question. -->
+<!-- TODO: limitations: only cited pages are observed, influence is a proxy score,
+     platform differences, missing category, non-English pages, single snapshot. -->
+
+# Future work
+
+<!-- TODO: phases 2 to 4 from README.md: weekly collector, page checker, open snapshots. -->
+
+# References
+
+<!-- Entries come from references.bib. Add the source repo and the paper
+     "From Citation Selection to Citation Absorption" (arXiv:2604.25707). -->
+
+::: {#refs}
+:::
