@@ -19,6 +19,7 @@ library(naniar)
 library(visdat)
 library(janitor)
 library(corrplot)
+library(broom)
 
 # -----------------------------------------------------------------------------
 # 2. Data acquisition and audit
@@ -550,9 +551,107 @@ summary(pca)$importance[2, 1:2]
 # -----------------------------------------------------------------------------
 # 8. Visualization design and storytelling
 # -----------------------------------------------------------------------------
-# TODO: pick the final figures for the report (one per research question).
-# TODO: consistent theme, colour scale, labels, captions, and source note.
-# TODO: save figures to analysis/reports/figures for the Quarto report.
+theme_report <- theme_minimal(base_size = 12) +
+  theme(plot.title = element_text(face = "bold"),
+        plot.subtitle = element_text(color = "grey40"),
+        plot.caption = element_text(color = "grey50", size = 9),
+        panel.grid.minor = element_blank())
+
+platform_colors <- c(chatgpt = "#10a37f", google = "#4285f4", perplexity = "#20808d")
+platform_labels <- c(chatgpt = "ChatGPT", google = "Google AI Overviews", perplexity = "Perplexity")
+
+# Plot 1: influence by platform
+ggplot(geo, aes(x = platform, y = influence_score, fill = platform)) +
+  geom_boxplot(outlier.alpha = 0.2, show.legend = FALSE) +
+  scale_fill_manual(values = platform_colors) +
+  scale_x_discrete(labels = platform_labels) +
+  labs(title = "ChatGPT sources carry about 10x more weight",
+       subtitle = "Influence score per cited source, by AI platform",
+       x = NULL, y = "Influence score",
+       caption = "Source: GEO Citation Lab (CC BY 4.0), 23,337 citations") +
+  theme_report
+ggsave("analysis/reports/fig1_platform_influence.png", width = 8, height = 5, dpi = 300)
+
+# Plot 2: Domain Rating vs influence (question 1)
+geo %>%
+  filter(has_content) %>%
+  ggplot(aes(x = domain_rating, y = influence_pct, color = platform)) +
+  geom_point(alpha = 0.05, size = 0.6) +
+  geom_smooth(method = "lm", color = "black", linewidth = 0.8) +
+  facet_wrap(~ platform, labeller = as_labeller(platform_labels)) +
+  scale_color_manual(values = platform_colors, guide = "none") +
+  labs(title = "Stronger SEO doesn't mean more influence in AI answers",
+       subtitle = "Influence percentile vs Domain Rating, pages with text only",
+       x = "Domain Rating (0-100)", y = "Influence percentile within platform",
+       caption = "Source: GEO Citation Lab (CC BY 4.0)") +
+  theme_report
+ggsave("analysis/reports/fig2_dr_influence.png", width = 9, height = 5, dpi = 300)
+# - The gap near zero on Google and Perplexity is the tie of sources with zero influence (all get percentile 0).
+
+# Plot 3: page length vs influence (question 2)
+geo %>%
+  filter(has_content) %>%
+  group_by(platform, length_band) %>%
+  summarise(median_pct = median(influence_pct), .groups = "drop") %>%
+  ggplot(aes(x = length_band, y = median_pct, color = platform, group = platform)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2) +
+  scale_color_manual(values = platform_colors, labels = platform_labels) +
+  labs(title = "Longer pages carry more weight, with diminishing returns",
+       subtitle = "Median influence percentile by page length",
+       x = "Page length (words)", y = "Median influence percentile", color = NULL,
+       caption = "Source: GEO Citation Lab (CC BY 4.0)") +
+  theme_report
+ggsave("analysis/reports/fig3_length_influence.png", width = 8, height = 5, dpi = 300)
+
+# Plot 4: format effects at the same page length (question 4)
+coefs <- tidy(lm_geo, conf.int = TRUE) %>%
+  filter(grepl("cit_has_", term)) %>%
+  mutate(term = gsub("_", " ", sub("TRUE", "", sub("cit_has_", "", term))),
+         estimate = estimate * 100, conf.low = conf.low * 100, conf.high = conf.high * 100)
+coefs
+
+ggplot(coefs, aes(x = estimate, y = reorder(term, estimate))) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "grey50") +
+  geom_errorbarh(aes(xmin = conf.low, xmax = conf.high), height = 0.2) +
+  geom_point(size = 3, color = "steelblue") +
+  labs(title = "Once page length is fixed, only definitions and comparisons help",
+       subtitle = "Effect on influence percentile (points), linear model with 95% confidence intervals",
+       x = "Change in influence percentile (points)", y = NULL,
+       caption = "Source: GEO Citation Lab (CC BY 4.0). Controls: length, DR, structure, platform, industry, domain type") +
+  theme_report
+ggsave("analysis/reports/fig4_format_effects.png", width = 8, height = 5, dpi = 300)
+
+ggplot(lift, aes(x = format, y = tools::toTitleCase(as.character(category)), fill = lift)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = round(lift, 1)), size = 3.5) +
+  scale_fill_gradient2(low = "#d6604d", mid = "white", high = "#2166ac", midpoint = 1) +
+  labs(title = "What works depends on the industry",
+       subtitle = "Lift = median influence with the format / without it (above 1 helps, below 1 hurts)",
+       x = NULL, y = NULL, fill = "Lift",
+       caption = "Source: GEO Citation Lab (CC BY 4.0). Raw lift, not adjusted for page length") +
+  theme_report
+ggsave("analysis/reports/fig5_industry_formats.png", width = 8, height = 5, dpi = 300)
+
+cluster_profile <- model_df %>%
+  group_by(cluster) %>%
+  summarise(influence = mean(influence_pct),
+            words = median(10^log_words),
+            dr = median(domain_rating),
+            headings = median(headings_per_1k))
+
+ggplot(cluster_profile, aes(x = reorder(cluster, influence), y = influence)) +
+  geom_col(fill = "steelblue", width = 0.6) +
+  geom_text(aes(label = paste0(round(words), " words | DR ", round(dr),
+                               " | ", round(headings, 1), " headings/1k")),
+            hjust = 1.05, color = "white", size = 3.5) +
+  coord_flip() +
+  labs(title = "Focused pages from smaller sites hold their own",
+       subtitle = "Average influence percentile by page type (k-means, k = 3)",
+       x = NULL, y = "Average influence percentile",
+       caption = "Source: GEO Citation Lab (CC BY 4.0)") +
+  theme_report
+ggsave("analysis/reports/fig6_clusters.png", width = 9, height = 4, dpi = 300)
 
 
 # -----------------------------------------------------------------------------
