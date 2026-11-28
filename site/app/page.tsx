@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { InfoCard, PostCard } from "@/components/cards";
 import { Composer, FocusChip } from "@/components/Composer";
 import { FindingSpot, HeroIllustration } from "@/components/illustrations";
 import { Container, Section } from "@/components/layout/Container";
 import { Chip } from "@/components/ui";
-import { FINDINGS } from "@/lib/findings";
-import { readingTime } from "@/lib/keyNumbers";
+import { getNumber } from "@/lib/data";
+import { getAllPosts } from "@/lib/posts";
 
 export const metadata: Metadata = {
   title: "geo-observatory: will AI answers lean on your page?",
@@ -30,7 +31,7 @@ const FAQ = [
   },
   {
     q: "Which AI engines does this cover?",
-    a: "The dataset covers ChatGPT, Google AI Overviews and Perplexity, 602 prompts, collected once in 2026 by GEO Citation Lab. One snapshot, English only.",
+    a: "The dataset covers ChatGPT, Google AI Overviews and Perplexity, collected once in 2026 by GEO Citation Lab. One snapshot, English only.",
   },
 ];
 
@@ -41,6 +42,9 @@ const STEPS = [
 ];
 
 export default function HomePage() {
+  const posts = getAllPosts();
+  const citations = getNumber("dataset_overview", "citations");
+  const questions = getNumber("dataset_overview", "questions");
   return (
     <>
       <Section className="pt-8 sm:pt-14">
@@ -49,7 +53,8 @@ export default function HomePage() {
             <div className="lg:col-span-7">
               <h1 className="text-[2.25rem] leading-[1.08] sm:text-[3.25rem] xl:text-[3.75rem]">Will AI answers lean on your page?</h1>
               <p className="mt-4 max-w-[52ch] text-lg text-muted">
-                Paste a URL. We measure it the way a dataset of 23,000 AI citations was measured, and show you where it stands against the pages ChatGPT, Google and Perplexity actually relied on.
+                Paste a URL. We measure it the way a dataset of {citations.toLocaleString("en-US")} AI citations was measured, and show you where it stands against the pages ChatGPT, Google and
+                Perplexity actually relied on.
               </p>
             </div>
             <div className="mx-auto w-full max-w-[380px] text-text lg:col-span-5 lg:max-w-none">
@@ -62,8 +67,8 @@ export default function HomePage() {
           <div className="mt-4 flex flex-wrap gap-2">
             <FocusChip>Check my page</FocusChip>
             <Chip href="/site">Check a whole site</Chip>
-            <Chip href="/platforms">What does ChatGPT reward?</Chip>
-            <Chip href="/seo">Does SEO help?</Chip>
+            <Chip href="/posts/platforms">What does ChatGPT reward?</Chip>
+            <Chip href="/posts/seo">Does SEO help?</Chip>
             <Chip href="/methodology#data">See the data</Chip>
           </div>
           <p className="mt-4 text-sm text-muted">We don&apos;t store your page. Only metrics come back.</p>
@@ -74,11 +79,16 @@ export default function HomePage() {
         <Container>
           <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-2xl">What we found</h2>
-            <p className="text-sm text-muted">23,337 citations, 3 platforms, 602 prompts</p>
+            <p className="text-sm text-muted">
+              {citations.toLocaleString("en-US")} citations, 3 platforms, {questions.toLocaleString("en-US")} questions ·{" "}
+              <Link href="/posts" className="text-accent underline underline-offset-2">
+                all posts
+              </Link>
+            </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {FINDINGS.map((f) => (
-              <PostCard key={f.slug} href={f.href} title={f.title} takeaway={f.short} tags={f.tags} readingTime={readingTime(f)} art={<FindingSpot slug={f.slug} />} />
+            {posts.slice(0, 6).map((p) => (
+              <PostCard key={p.slug} href={`/posts/${p.slug}`} title={p.title} takeaway={p.takeaway} tags={p.tags} readingTime={p.readingTime} art={<FindingSpot slug={p.slug} />} eyebrow={p.question} />
             ))}
           </div>
         </Container>

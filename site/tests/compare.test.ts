@@ -113,7 +113,7 @@ describe("compare", () => {
     expect(ids).not.toContain("format-definition"); // present
     expect(ids).not.toContain("format-howto"); // negative effect, never recommended
     expect(ids).not.toContain("format-qa_format"); // not significant, never recommended
-    for (const a of c.actions) expect(a.effect.findingHref).toMatch(/^\/(length|formats)$/);
+    for (const a of c.actions) expect(a.effect.findingHref).toMatch(/^\/posts\/(length|formats)$/);
   });
 
   it("hides the title metric without a question", () => {

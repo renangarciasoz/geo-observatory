@@ -1,8 +1,13 @@
-// Takes screenshots of the home page and two results pages in light and dark
-// mode at phone and desktop widths. Needs a running site (npm run dev or
-// npm start) and Playwright's Chromium:
+// Screenshots of the site in light and dark at phone, desktop and wide widths.
+// Needs a running site (npm run dev or npm start) and Playwright's Chromium:
 //   npx playwright install chromium
-//   BASE_URL=http://localhost:3000 node scripts/screenshots.mjs
+//
+// The full run is slow (7 pages x 2 themes x 3 widths, plus the report and a
+// site check). Filter it:
+//   npm run screenshots -- --pages home,post --widths desktop --themes light
+//   npm run screenshots -- --pages check-short,report
+// Names: home, check-long, check-short (adds report), site, post, posts, design.
+// Widths: phone (375), desktop (1280), wide (1600). Themes: light, dark.
 // Output: site/screenshots/*.png (gitignored).
 import { mkdirSync } from "node:fs";
 import path from "node:path";
@@ -12,24 +17,35 @@ import { chromium } from "playwright";
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const LONG = process.env.LONG_URL ?? "https://en.wikipedia.org/wiki/Search_engine_optimization";
 const SHORT = process.env.SHORT_URL ?? "https://example.com/";
+const SITE = process.env.SITE_DOMAIN ?? "example.com";
 const out = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "screenshots");
 mkdirSync(out, { recursive: true });
 
-const SITE = process.env.SITE_DOMAIN ?? "example.com";
-const pages = [
+const ALL_PAGES = [
   { name: "home", path: "/", wait: "h1" },
   { name: "check-long", path: `/check?url=${encodeURIComponent(LONG)}&q=${encodeURIComponent("What is search engine optimization?")}`, wait: "[data-results], h1" },
   { name: "check-short", path: `/check?url=${encodeURIComponent(SHORT)}`, wait: "[data-results], h1", report: true },
   { name: "site", path: `/site?domain=${encodeURIComponent(SITE)}`, wait: "[data-site-results]", timeout: 80_000 },
-  { name: "post", path: "/length", wait: "h1" },
+  { name: "post", path: "/posts/length", wait: "h1" },
+  { name: "posts", path: "/posts", wait: "h1" },
   { name: "design", path: "/design", wait: "h1" },
 ];
-const widths = [
+const ALL_WIDTHS = [
   { name: "phone", width: 375, height: 812 },
   { name: "desktop", width: 1280, height: 900 },
   { name: "wide", width: 1600, height: 1000 },
 ];
-const themes = ["light", "dark"];
+const ALL_THEMES = ["light", "dark"];
+
+function arg(name) {
+  const i = process.argv.indexOf(`--${name}`);
+  return i === -1 ? null : (process.argv[i + 1] ?? "").split(",").filter(Boolean);
+}
+const pick = (all, wanted, key) => (wanted ? all.filter((x) => wanted.includes(key ? x[key] : x)) : all);
+const pages = pick(ALL_PAGES, arg("pages"), "name");
+const widths = pick(ALL_WIDTHS, arg("widths"), "name");
+const themes = pick(ALL_THEMES, arg("themes"));
+console.log(`${pages.length} page(s) x ${widths.length} width(s) x ${themes.length} theme(s)`);
 
 const browser = await chromium.launch();
 try {

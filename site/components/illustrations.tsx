@@ -143,8 +143,88 @@ export function FindingSpot({ slug, className = "h-14 w-auto" }: { slug: string;
           <circle cx="70" cy="14" r="4" fill={PLANETS.perplexity} />
         </svg>
       );
+    case "question-types":
+      return (
+        <svg {...common}>
+          <text x="10" y="40" fontSize="30" fontWeight="700" fontFamily="var(--font-display)" fill="var(--accent-strong)">
+            ?
+          </text>
+          <Page x={34} y={10} w={36} h={44} lines={4} rx={5} />
+        </svg>
+      );
+    case "domain-types":
+      return (
+        <svg {...common}>
+          {[
+            [12, 20, 10, PLANETS.google],
+            [34, 14, 7, "currentColor"],
+            [54, 26, 9, PLANETS.chatgpt],
+            [26, 44, 6, "currentColor"],
+            [66, 48, 5, PLANETS.perplexity],
+          ].map(([cx, cy, r, color], i) => (
+            <circle key={i} cx={cx} cy={cy} r={r} fill={String(color)} fillOpacity={color === "currentColor" ? 0.3 : 1} />
+          ))}
+        </svg>
+      );
+    case "industries":
+      return (
+        <svg {...common}>
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <rect key={i} x={8 + i * 11} y={14 + (i % 3) * 8} width={8} height={36 - (i % 3) * 8} rx={2} fill={i % 2 ? "var(--accent-strong)" : "currentColor"} fillOpacity={i % 2 ? 1 : 0.35} />
+          ))}
+        </svg>
+      );
+    case "structure":
+      return (
+        <svg {...common}>
+          <Page x={22} y={6} w={36} h={52} lines={0} rx={6} />
+          {[18, 26, 34, 42].map((y, i) => (
+            <rect key={y} x="30" y={y} width={i % 2 === 0 ? 10 : 20} height="3" rx="1.5" fill="currentColor" fillOpacity={i % 2 === 0 ? 0.6 : 0.28} />
+          ))}
+          <path d="M62 50c6-6 6-26 12-30" fill="none" stroke="var(--accent-strong)" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="3 3" />
+        </svg>
+      );
+    case "unreadable":
+      return (
+        <svg {...common}>
+          <Page x={10} y={8} w={30} h={48} lines={3} rx={5} />
+          <rect x="44" y="8" width="30" height="48" rx="5" fill="var(--surface)" stroke="currentColor" strokeOpacity="0.5" strokeWidth="2" strokeDasharray="4 3" />
+          <path d="M52 24l14 16M66 24L52 40" stroke="var(--accent-strong)" strokeWidth="3" strokeLinecap="round" />
+        </svg>
+      );
+    case "top-source":
+      return (
+        <svg {...common}>
+          <Page x={6} y={24} w={16} h={32} lines={1} rx={4} />
+          <Page x={30} y={8} w={20} h={48} lines={4} rx={4} />
+          <Page x={58} y={24} w={16} h={32} lines={1} rx={4} />
+          <circle cx="40" cy="4" r="3.5" fill="var(--accent-strong)" />
+        </svg>
+      );
+    case "model":
+      return (
+        <svg {...common}>
+          <path d="M8 52L72 12" stroke="var(--accent-strong)" strokeWidth="2.5" strokeLinecap="round" />
+          {[
+            [14, 44],
+            [22, 50],
+            [30, 30],
+            [38, 42],
+            [46, 22],
+            [54, 34],
+            [62, 14],
+            [68, 26],
+          ].map(([cx, cy]) => (
+            <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="3" fill="currentColor" fillOpacity="0.45" />
+          ))}
+        </svg>
+      );
     default:
-      return null;
+      return (
+        <svg {...common}>
+          <Page x={22} y={6} w={36} h={52} lines={4} rx={6} />
+        </svg>
+      );
   }
 }
 

@@ -93,8 +93,13 @@ function Specimen() {
       <section>
         <h3 className="mb-3 text-xs uppercase tracking-wide text-muted">PostCard</h3>
         <div className="grid gap-3 sm:grid-cols-2">
-          <PostCard href="#" title="Longer pages carry more weight, up to a point" takeaway="Influence rises with length on every platform. Gains flatten after about 2,000 words." tags={["length", "structure"]} readingTime="2 min read" art={<FindingSpot slug="length" />} />
-          <PostCard href="#" title="A focused page from a small site holds its own" takeaway="Three kinds of cited pages." tags={["page types"]} readingTime="1 min read" art={<PageTypeSpot type="Focused, smaller sites" className="h-14 w-auto" />} />
+          <PostCard href="#" title="Longer pages carry more weight, up to a point" takeaway="Influence rises with length on every platform. Gains flatten after about 2,000 words." tags={["length", "structure"]} readingTime="6 min read" art={<FindingSpot slug="length" />} eyebrow="How long should a page be?" />
+          <PostCard href="#" title="A focused page from a small site holds its own" takeaway="Three kinds of cited pages." tags={["page types"]} readingTime="5 min read" art={<PageTypeSpot type="Focused, smaller sites" className="h-14 w-auto" />} />
+        </div>
+        <div className="mt-3 flex flex-wrap gap-3 text-text">
+          {["platforms", "seo", "length", "formats", "page-types", "question-types", "domain-types", "industries", "structure", "unreadable", "top-source", "model"].map((s) => (
+            <FindingSpot key={s} slug={s} className="h-12 w-auto" />
+          ))}
         </div>
       </section>
 

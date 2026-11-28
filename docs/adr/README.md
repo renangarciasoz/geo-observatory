@@ -21,5 +21,5 @@ One file per decision. Format: Title, Status, Context, Decision, Consequences. N
 | [0015](0015-site-mode-limits.md) | Site mode limits | Accepted |
 | 0016 to 0018 | Reserved for the shared core, local MCP and remote MCP | Planned |
 | [0019](0019-layout-grid-and-card-system.md) | Layout grid and card system | Accepted |
-| 0020 | Reserved for MDX posts with numbers imported from data | Planned |
+| [0020](0020-mdx-posts-with-imported-numbers.md) | MDX posts with every number imported from data | Accepted |
 | [0021](0021-research-aggregates.md) | Research aggregates with bootstrap CIs and a minimum group size | Accepted |

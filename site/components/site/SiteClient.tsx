@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { Callout, Card, CardBody, CardTitle, IssueCard, Tag } from "@/components/cards";
 import { INDUSTRY_LABELS } from "@/components/Composer";
+import { Input, Label, PrimaryButton, Select } from "@/components/form/Field";
 import { BLOCKER_RULES } from "@/lib/blockers";
 import type { CheckFailure, SiteResult } from "@/lib/checkTypes";
 import { FORMAT_LABELS } from "@/lib/effects";
@@ -76,11 +77,11 @@ export function SiteClient() {
       <p className="mt-3 max-w-[60ch] text-lg text-muted">Up to 25 pages from the sitemap, issues grouped by type. Nothing stored.</p>
 
       <form onSubmit={submit} className="mt-6 rounded-[var(--radius-composer)] border border-border bg-surface p-3 shadow-[var(--shadow)] sm:p-4">
-        <label htmlFor={`${id}-domain`} className="sr-only">
+        <Label htmlFor={`${id}-domain`} hidden>
           Domain
-        </label>
+        </Label>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <input
+          <Input
             id={`${id}-domain`}
             type="text"
             inputMode="url"
@@ -88,19 +89,17 @@ export function SiteClient() {
             placeholder="example.com"
             value={domain}
             onChange={(e) => setDomain(e.target.value)}
-            className="min-w-0 flex-1 rounded-xl bg-transparent px-3 py-2.5 text-base outline-none placeholder:text-muted"
+            className="min-w-0 flex-1 border-transparent bg-transparent py-2.5 text-base hover:border-transparent focus:border-transparent focus:ring-0"
           />
-          <select value={industry} onChange={(e) => setIndustry(e.target.value)} aria-label="Industry" className="rounded-xl border border-border bg-bg px-3 py-2 text-sm outline-none">
+          <Select value={industry} onChange={(e) => setIndustry(e.target.value)} aria-label="Industry" className="sm:w-52">
             <option value="all">{INDUSTRY_LABELS.all}</option>
             {INDUSTRIES.map((i) => (
               <option key={i} value={i}>
                 {INDUSTRY_LABELS[i]}
               </option>
             ))}
-          </select>
-          <button type="submit" className="inline-flex items-center justify-center rounded-xl bg-accent px-5 py-2.5 text-sm font-medium text-on-accent hover:opacity-90">
-            Check site
-          </button>
+          </Select>
+          <PrimaryButton type="submit">Check site</PrimaryButton>
         </div>
       </form>
 

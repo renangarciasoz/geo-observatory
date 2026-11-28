@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Logo } from "./Logo";
 
 const NAV = [
-  { href: "/#findings", label: "Findings" },
+  { href: "/posts", label: "Posts" },
+  { href: "/site", label: "Site check" },
   { href: "/methodology", label: "Methodology" },
   { href: "/about", label: "About" },
 ];

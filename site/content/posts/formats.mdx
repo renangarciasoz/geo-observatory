@@ -1,0 +1,84 @@
+---
+title: "Once page length is fixed, only definitions and comparisons help"
+question: "Which formats help?"
+takeaway: "Raw comparisons make every format look good. Hold length fixed and two survive: a definition and a comparison. Numbers flip negative. Q&A does nothing."
+tags: [definition, comparison, numbers, how-to, Q&A, formats]
+platforms: [all]
+updated: 2026-11-28
+order: 4
+data: [format_effects, industries, industry_format_lift, top_vs_rest]
+sources:
+  - title: "GEO Citation Lab, dataset and pipeline (GitHub)"
+    url: "https://github.com/yaojingang/GEOLab"
+    accessed: 2026-11-28
+  - title: "Aggarwal et al., GEO: Generative Engine Optimization (arXiv:2311.09735)"
+    url: "https://arxiv.org/abs/2311.09735"
+    accessed: 2026-11-28
+  - title: "From Citation Selection to Citation Absorption (arXiv:2604.25707)"
+    url: "https://arxiv.org/abs/2604.25707"
+    accessed: 2026-11-28
+---
+
+## The question
+
+Every GEO checklist says to add statistics, definitions, FAQs and step-by-step sections. Which of those actually go with higher influence in this data, and which only look good because the pages that have them are longer?
+
+## The short answer
+
+At the same page length, a definition is worth <CI f="format_effects" p="[term=definition]" d={1} k="signed" /> percentile points and a comparison <CI f="format_effects" p="[term=comparison]" d={1} k="signed" />. A Q&A format is <CI f="format_effects" p="[term=qa format]" d={1} k="signed" />, an interval that crosses zero, so not significant. How-to steps are <CI f="format_effects" p="[term=howto]" d={1} k="signed" />, slightly negative. Numbers are <CI f="format_effects" p="[term=numbers]" d={1} k="signed" />, clearly negative once length is held fixed.
+
+## The data
+
+<Chart id="formats" />
+
+The five formats are detected with text patterns, the same ones the dataset used. A definition is a sentence with "is a", "refers to", "defined as" or "means". A comparison has "vs", "versus", "compared to" or "difference between". Numbers means a percentage, a dollar figure or a four-digit number. How-to means "step 1" or "how to" or a "first ... then" pattern. Q&A means a question mark followed by a line break, or text that opens with what, how, why or when.
+
+Looked at on their own, all five formats go with higher influence, because pages that have them are longer. Pages with a definition in this dataset are several times longer than pages without one. The model takes length out, and the picture changes: two formats keep a positive effect, one is noise, two turn slightly negative.
+
+<Chart id="industries-lift" />
+
+The industry view uses raw lifts, not the model, so length is back in. A definition lifts the median influence percentile by <Val f="industries" p="groups[category=news].format_lift_pct.definition.lift.value" d={2} />x in news and <Val f="industries" p="groups[category=commerce].format_lift_pct.definition.lift.value" d={2} />x in commerce. Read it as "pages with a definition do better in every industry, most of all in news", and remember that part of that is length.
+
+Top sources have the formats only a little more often than the other cited pages: <Pct f="top_vs_rest" p="groups[platform=all].features.has_definition.rate_top" /> of top sources have a definition against <Pct f="top_vs_rest" p="groups[platform=all].features.has_definition.rate_rest" /> of the rest; for comparisons it is <Pct f="top_vs_rest" p="groups[platform=all].features.has_comparison.rate_top" /> against <Pct f="top_vs_rest" p="groups[platform=all].features.has_comparison.rate_rest" />.
+
+## What it looks like on a real page
+
+<Example>
+A page about index funds opens with "An index fund is a mutual fund or ETF that holds every stock in an index, in the same proportions." One sentence, and the definition check is satisfied. Two paragraphs later: "Compared to an actively managed fund, an index fund charges a fraction of the fee." That is the comparison.
+
+The same page has a bulleted "Frequently asked questions" block at the bottom. In this data, that block does nothing measurable. It is not harmful. It is just not where the effect is.
+</Example>
+
+## What to do about it
+
+- If your page has no definition of its main subject, write one sentence that is one. That is the checker's first format action, with the effect and its interval on the card.
+- If your page does not compare the thing with its nearest alternative, add that comparison, in words a reader would search for.
+- Do not add numbers to hit a quota. At a fixed length, pages with figures sat slightly lower. Use numbers when they answer the question.
+- Do not build an FAQ for the checker. The Q&A effect is not distinguishable from zero.
+
+<CheckLink>See which formats your page has</CheckLink>
+
+## What we can't say
+
+- The effects are small. A few percentile points is real, with intervals that exclude zero, but it is a fraction of the length effect. A definition will not rescue a very short page.
+- The patterns are crude. "Means" matches "this means that" as well as a definition; "vs" matches a sports score. The data was measured this way, so the checker measures the same way, but the labels are approximate.
+- The model explains about a fifth of the variation in influence. Most of what makes an answer lean on a page is not in these five flags.
+- The negative numbers effect is a puzzle, not a recommendation to delete figures. One reading: pages dense with statistics are tables and listings, which answers quote less. We cannot test that here.
+
+## Outside this dataset
+
+<Outside>
+The GEO paper (Aggarwal et al.) tested content edits on its own benchmark and reports that adding statistics, quotations and citations raised visibility by up to 40%, while keyword stuffing did not. Their "statistics" result points the other way from the numbers coefficient here. The measures differ: they changed one page's text and measured visibility in generated answers; this dataset observes pages as they are and measures text overlap. Both can be true at once, and neither settles it.
+
+The paper behind this dataset lists definitions, numerical facts, comparisons and procedural steps among the "extractable evidence" that high-influence pages are rich in, which is the raw-comparison view, before length is held fixed.
+</Outside>
+
+## Methods
+
+Format effects are the five format coefficients of the report's linear model on the influence percentile, with log words, Domain Rating, headings per 1,000 words, platform, industry and domain type as controls (format_effects.json; n = <Val f="model_summary" p="n" k="int" /> pages with text and a Domain Rating). Industry lifts: median influence percentile with the format divided by the median without it, bootstrap 95% CI, platforms pooled, labelled industries only (industries.json). Top-vs-rest rates from top_vs_rest.json.
+
+## Related
+
+- [How long should a page be?](/posts/length)
+- [Do these patterns change by industry?](/posts/industries)
+- [What our model can and can't tell you](/posts/model)

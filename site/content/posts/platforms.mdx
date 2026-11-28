@@ -1,0 +1,90 @@
+---
+title: "ChatGPT leans hard on a few sources. Perplexity spreads the credit."
+question: "What does ChatGPT reward?"
+takeaway: "A citation means something different on each platform. ChatGPT cites about half as many sources as Google AI Overviews and Perplexity, and uses what it cites."
+tags: [platforms, sources per answer, influence]
+platforms: [all]
+updated: 2026-11-28
+order: 1
+data: [platform_summary, dataset_overview, question_types]
+sources:
+  - title: "GEO Citation Lab, dataset and pipeline (GitHub)"
+    url: "https://github.com/yaojingang/GEOLab"
+    accessed: 2026-11-28
+  - title: "From Citation Selection to Citation Absorption (arXiv:2604.25707)"
+    url: "https://arxiv.org/abs/2604.25707"
+    accessed: 2026-11-28
+  - title: "Google Search Central, AI features and your website"
+    url: "https://developers.google.com/search/docs/appearance/ai-features"
+    accessed: 2026-11-28
+  - title: "OpenAI, Overview of OpenAI crawlers"
+    url: "https://platform.openai.com/docs/bots"
+    accessed: 2026-11-28
+---
+
+## The question
+
+Three AI search products answer the same question with sources attached. Do they use sources the same way? If you get cited by ChatGPT, is that the same thing as getting cited by Perplexity?
+
+## The short answer
+
+No. ChatGPT cites <Val f="platform_summary" p="[platform=chatgpt].sources_per_answer" /> sources per answer on average, Google AI Overviews <Val f="platform_summary" p="[platform=google].sources_per_answer" /> and Perplexity <Val f="platform_summary" p="[platform=perplexity].sources_per_answer" />. The median influence score of a ChatGPT citation is <Val f="platform_summary" p="[platform=chatgpt].median_influence" d={2} />; on Google it is <Val f="platform_summary" p="[platform=google].median_influence" d={2} /> and on Perplexity <Val f="platform_summary" p="[platform=perplexity].median_influence" d={2} />. A ChatGPT citation usually means your text shaped the answer. A Perplexity citation often means you made the list.
+
+## The data
+
+<Chart id="platforms" />
+
+The dataset holds <Val f="dataset_overview" p="citations" k="int" /> citations across <Val f="dataset_overview" p="answers" k="int" /> answers to <Val f="dataset_overview" p="questions" k="int" /> distinct questions. ChatGPT answered <Val f="platform_summary" p="[platform=chatgpt].answers" k="int" /> of them, Google <Val f="platform_summary" p="[platform=google].answers" k="int" /> and Perplexity <Val f="platform_summary" p="[platform=perplexity].answers" k="int" />. Google answered fewer because AI Overviews do not show up for every query, which Google itself says is by design.
+
+The influence score is the dataset's measure of how much a cited page shaped the answer. It mixes how often the answer links to the page, how early, how many answer paragraphs point to it, and how much of the page's wording shows up in the answer. The exact formula is in the methodology. What matters here: it is measured per citation, and it is on a different scale on each platform because the platforms cite so differently.
+
+<Chart id="question-types-sources" />
+
+Sources per answer barely move with the type of question. A how-to question on Perplexity gets <Val f="question_types" p="groups[question_type=how_to&platform=perplexity].sources_per_answer" /> sources; a what-is question gets <Val f="question_types" p="groups[question_type=what_is&platform=perplexity].sources_per_answer" />. The platform decides how many sources an answer carries, not the question.
+
+## What it looks like on a real page
+
+<Example>
+Imagine a 1,500-word guide to choosing a running shoe. On ChatGPT it is one of six or seven sources, and the answer's paragraph on cushioning reads like a paraphrase of yours. Your influence score is high, because the answer's words overlap with your words and the answer links to you twice.
+
+On Perplexity the same guide is one of eighteen sources. The answer links to it once, in a list of eight links under a sentence about stability shoes. Your text is barely in the answer. Your influence score is near zero, like most of the other seventeen.
+
+Same page, same question, two very different citations. Neither platform is wrong about your page. They distribute credit differently.
+</Example>
+
+## What to do about it
+
+Nothing in this finding changes what you should write. It changes how you should read a citation report.
+
+- Compare your page with other pages on the same platform, not across platforms. The checker does this by using the within-platform percentile everywhere.
+- A list of Perplexity citations is a weak signal of impact. A ChatGPT citation is a strong one.
+- Google is the one that may not show an AI answer at all, so a missing Google citation is often a missing AI Overview, not a verdict on your page.
+
+<CheckLink>Check where your page stands</CheckLink>
+
+## What we can't say
+
+- The dataset only has pages that were cited. It cannot say why ChatGPT picked seven pages out of the web, only what it did with them afterwards.
+- The influence score is text overlap. A page that shaped the answer without being quoted, say by giving the model the structure of its reply, gets a low score. That is a limit of the measure, not of the page.
+- One snapshot, 2026, English prompts. Platforms change how they cite.
+- The three platforms were queried through their consumer interfaces, with their own search layers, so these numbers describe the products as a user saw them at the time.
+
+## Outside this dataset
+
+<Outside>
+Google says that AI Overviews and AI Mode "may use a query fan-out technique", issuing several related searches to build one response, and that they show "a wider and more diverse set of helpful links" than classic search. Google also says AI Overviews "are only shown when our systems determine that it is additive to classic Search, and as such, often don't trigger". That matches the lower answer count for Google in this dataset.
+
+OpenAI documents a separate crawler for search results, OAI-SearchBot, and says sites that opt out of it "will not be shown in ChatGPT search answers". So the ChatGPT citations here come from pages that were crawlable by that bot.
+
+The paper behind the dataset frames the same two stages: citation selection, where a platform picks sources, and citation absorption, where a cited page contributes to the answer. Its headline finding is the one in this post: Perplexity and Google cite more sources, ChatGPT cites fewer with substantially higher average influence.
+</Outside>
+
+## Methods
+
+Counts and medians over the cleaned table (<Val f="dataset_overview" p="citations" k="int" /> citations after dropping Chinese-language pages). Sources per answer is citations divided by distinct answers per platform. The median influence score uses the raw score; every other post uses the within-platform percentile for the reason this post explains. Files: platform_summary.json, question_types.json, dataset_overview.json.
+
+## Related
+
+- [Does SEO help?](/posts/seo)
+- [How long should a page be?](/posts/length)
+- [What makes the number one source?](/posts/top-source)

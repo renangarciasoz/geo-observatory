@@ -163,7 +163,7 @@ export function ResultsView({ result, started, onRecheck }: { result: CheckResul
                 <CardEyebrow>Closest page type</CardEyebrow>
                 <CardTitle as="p">{comparison.pageType.name}</CardTitle>
                 <CardBody>{comparison.pageType.description}</CardBody>
-                <Link href="/page-types" className="mt-2 inline-block text-sm text-accent underline underline-offset-2">
+                <Link href="/posts/page-types" className="mt-2 inline-block text-sm text-accent underline underline-offset-2">
                   The three page types &rarr;
                 </Link>
               </div>

@@ -5,8 +5,10 @@ The public web app: a URL-first GEO page checker and one page per finding. Next.
 ## What is in here
 
 ```text
+content/posts/*.mdx     the posts; every number is a <Val>/<CI>/<Pct> lookup into public/data (ADR 0020)
 app/
-  page.tsx              home: headline, composer, chips, findings cards, how it works, FAQ
+  page.tsx              home: headline, composer, chips, post cards, how it works, FAQ
+  posts/                index with tag and platform filters; posts/[slug] renders the MDX
   check/                results page (client side, calls /api/check)
   check/report/         printable report, data handed over through sessionStorage, "Download PDF" = print dialog
   site/                 site mode: up to 25 pages from the sitemap, issues grouped by type

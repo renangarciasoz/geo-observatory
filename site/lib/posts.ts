@@ -1,0 +1,107 @@
+/**
+ * Posts live in content/posts/*.mdx with frontmatter (ADR 0020). This module
+ * reads them at build time: metadata for lists, the body for the post page,
+ * and the h2 headings for the table of contents. Server only.
+ */
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import matter from "gray-matter";
+
+export interface Source {
+  title: string;
+  url: string;
+  accessed: string;
+}
+
+export interface PostMeta {
+  slug: string;
+  title: string;
+  question: string;
+  takeaway: string;
+  tags: string[];
+  /** Platforms the post is mostly about; "all" when it covers the three. */
+  platforms: string[];
+  updated: string;
+  /** data/public files the post reads. */
+  data: string[];
+  sources: Source[];
+  /** Order on the home page and the index; lower first. */
+  order: number;
+  readingTime: string;
+  words: number;
+}
+
+export interface Post extends PostMeta {
+  body: string;
+  toc: { id: string; label: string }[];
+}
+
+const DIR = path.join(process.cwd(), "content", "posts");
+
+export function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-");
+}
+
+function readingTime(body: string): { readingTime: string; words: number } {
+  const words = body.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
+  return { readingTime: `${Math.max(1, Math.round(words / 200))} min read`, words };
+}
+
+function toc(body: string): { id: string; label: string }[] {
+  return body
+    .split("\n")
+    .filter((line) => line.startsWith("## "))
+    .map((line) => line.slice(3).trim())
+    .map((label) => ({ id: slugify(label), label }));
+}
+
+function parse(file: string): Post {
+  const raw = readFileSync(path.join(DIR, file), "utf8");
+  const { data, content } = matter(raw);
+  const slug = file.replace(/\.mdx$/, "");
+  const rt = readingTime(content);
+  return {
+    slug,
+    title: String(data.title ?? slug),
+    question: String(data.question ?? ""),
+    takeaway: String(data.takeaway ?? ""),
+    tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
+    platforms: Array.isArray(data.platforms) ? data.platforms.map(String) : ["all"],
+    updated: String(data.updated ?? ""),
+    data: Array.isArray(data.data) ? data.data.map(String) : [],
+    sources: Array.isArray(data.sources) ? (data.sources as Source[]) : [],
+    order: Number(data.order ?? 999),
+    ...rt,
+    body: content,
+    toc: toc(content),
+  };
+}
+
+export function getAllPosts(): Post[] {
+  return readdirSync(DIR)
+    .filter((f) => f.endsWith(".mdx"))
+    .map(parse)
+    .sort((a, b) => a.order - b.order);
+}
+
+export function getPost(slug: string): Post | null {
+  try {
+    return parse(`${slug}.mdx`);
+  } catch {
+    return null;
+  }
+}
+
+/** Metadata only, for lists and client components. */
+export function toMeta(post: Post): PostMeta {
+  const { slug, title, question, takeaway, tags, platforms, updated, data, sources, order, readingTime, words } = post;
+  return { slug, title, question, takeaway, tags, platforms, updated, data, sources, order, readingTime, words };
+}
+
+export function allTags(posts: PostMeta[]): string[] {
+  return Array.from(new Set(posts.flatMap((p) => p.tags))).sort();
+}

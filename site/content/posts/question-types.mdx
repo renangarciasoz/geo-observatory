@@ -1,0 +1,78 @@
+---
+title: "Pages cited for 'why' questions carry more of the answer than pages cited for 'what is'"
+question: "Does the type of question change what gets used?"
+takeaway: "Sources per answer depend on the platform, not the question. The influence of a cited page does depend on the question: 'why' and 'how to' pages sit higher than 'what is' pages."
+tags: [question types, platforms, influence]
+platforms: [all]
+updated: 2026-11-28
+order: 6
+data: [question_types]
+sources:
+  - title: "GEO Citation Lab, dataset and pipeline (GitHub)"
+    url: "https://github.com/yaojingang/GEOLab"
+    accessed: 2026-11-28
+  - title: "Google Search Central, AI features and your website"
+    url: "https://developers.google.com/search/docs/appearance/ai-features"
+    accessed: 2026-11-28
+---
+
+## The question
+
+The dataset labels each prompt with a type: what-is, why, how-to, comparison, list, which, opinion, and "other" for the third it could not label. Do AI answers use their sources differently depending on the kind of question?
+
+## The short answer
+
+Two things. First, the number of sources per answer does not move with the question type; it moves with the platform. Second, the influence of a cited page does move: pages cited for "why" questions have a median influence percentile of <CI f="question_types" p="groups[question_type=why&platform=all].median_influence_pct" d={1} />, pages cited for "how to" questions <CI f="question_types" p="groups[question_type=how_to&platform=all].median_influence_pct" d={1} />, and pages cited for "what is" questions <CI f="question_types" p="groups[question_type=what_is&platform=all].median_influence_pct" d={1} />. The intervals do not overlap.
+
+## The data
+
+<Chart id="question-types-influence" />
+
+The dataset has <Val f="question_types" p="groups[question_type=what_is&platform=all].citations" k="int" /> citations for what-is questions, <Val f="question_types" p="groups[question_type=why&platform=all].citations" k="int" /> for why, <Val f="question_types" p="groups[question_type=comparison&platform=all].citations" k="int" /> for comparisons and <Val f="question_types" p="groups[question_type=how_to&platform=all].citations" k="int" /> for how-to. The "other" bucket is the largest at <Val f="question_types" p="groups[question_type=other&platform=all].citations" k="int" />, which is a limit of the labelling, not of the answers.
+
+One reading of the gap: a what-is answer is a definition, and a definition is short, so no single page carries much of it. A why answer is an argument, and an argument is paraphrased from the page that made it. The data cannot test that reading, but it fits.
+
+<Chart id="question-types-sources" />
+
+The sources-per-answer chart is the one to look at if you think question type drives citation count. It does not. ChatGPT sits at <Val f="question_types" p="groups[question_type=what_is&platform=chatgpt].sources_per_answer" d={1} /> to <Val f="question_types" p="groups[question_type=how_to&platform=chatgpt].sources_per_answer" d={1} /> sources whatever the question; Perplexity at <Val f="question_types" p="groups[question_type=what_is&platform=perplexity].sources_per_answer" d={1} /> to <Val f="question_types" p="groups[question_type=how_to&platform=perplexity].sources_per_answer" d={1} />.
+
+The top-vs-rest difference in words is positive for every question type with enough data: top sources for what-is questions are <CI f="question_types" p="groups[question_type=what_is&platform=all].top_vs_rest.words" d={0} k="signed" /> words longer than the other cited pages, for why questions <CI f="question_types" p="groups[question_type=why&platform=all].top_vs_rest.words" d={0} k="signed" />. Length wins everywhere.
+
+## What it looks like on a real page
+
+<Example>
+"What is a heat pump?" gets an answer that opens with a one-sentence definition and links eight pages under it. Each page contributed a clause, if that. The median cited page is near the bottom of the influence scale.
+
+"Why is my heat pump running all the time?" gets an answer with four causes, each a paragraph, and the paragraphs read like a condensed version of one troubleshooting page. That page is near the top of the scale. Same product, different question, different use of sources.
+</Example>
+
+## What to do about it
+
+- If your page answers a "why" or "how to" question, the effort pays more in this data: the median cited page is used more. Make sure the title asks the question and the body answers it in order.
+- If your page answers a "what is" question, expect to share credit. A definition in the first sentence still helps (the formats post), and length still helps, but the median cited page is used less.
+- Do not chase citation counts across platforms by question type. The count is set by the platform.
+
+<CheckLink>Check your page with its question</CheckLink>
+
+## What we can't say
+
+- The question types come from a regular-expression classifier in the dataset's pipeline, and a third of prompts landed in "other". The labels are approximate.
+- Groups by question type and platform with fewer than 30 citations are not published, which is why "list" and "opinion" have no top-vs-rest numbers.
+- Influence is text overlap. Answer types that paraphrase more will show more overlap by construction; the gap between why and what-is may be partly that.
+- This is about pages that were cited. It says nothing about which pages get cited for which questions.
+
+## Outside this dataset
+
+<Outside>
+Google describes AI Mode as "particularly helpful for queries where further exploration, reasoning, or complex comparisons are needed" and AI Overviews as helping people "get to the gist of a complicated topic or question". That is a product description, not a measurement, but it points the same way: some question types produce answers that lean on sources, others produce a gist.
+</Outside>
+
+## Methods
+
+Citations grouped by question type and platform (question_types.json). Sources per answer is citations divided by distinct answers. The median influence percentile carries a bootstrap 95% CI. Top-vs-rest differences are differences in medians between number one sources and the other cited pages with text, bootstrap CI, null when either side has fewer than 30 pages.
+
+## Related
+
+- [What does ChatGPT reward?](/posts/platforms)
+- [How long should a page be?](/posts/length)
+- [What makes the number one source?](/posts/top-source)

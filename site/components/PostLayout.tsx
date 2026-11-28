@@ -1,10 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Callout, Card, CardBody, CardTitle, StatCard } from "@/components/cards";
+import { Card, CardBody, CardTitle, StatCard } from "@/components/cards";
 import { FindingSpot } from "@/components/illustrations";
 import { Container, Grid } from "@/components/layout/Container";
-import { FINDINGS, neighbours, type Finding } from "@/lib/findings";
-import { keyNumbers, readingTime } from "@/lib/keyNumbers";
+import { keyNumbers } from "@/lib/keyNumbers";
+import type { Post, PostMeta } from "@/lib/posts";
 
 /**
  * Post layout (ADR 0019). From 1024 px: sticky table of contents on the
@@ -12,22 +12,18 @@ import { keyNumbers, readingTime } from "@/lib/keyNumbers";
  * with key numbers, the checker and related posts. Below that: one column,
  * the table of contents in a disclosure.
  */
-const TOC = [
-  { id: "chart", label: "The chart" },
-  { id: "finding", label: "What we found" },
-  { id: "caveat", label: "Caveat" },
-  { id: "numbers", label: "Key numbers" },
-  { id: "related", label: "Related" },
-];
-
-export function PostLayout({ finding, children, cta }: { finding: Finding; children: ReactNode; cta?: { href: string; label: string } }) {
-  const { prev, next, index } = neighbours(finding.slug);
-  const stats = keyNumbers(finding.slug);
-  const related = FINDINGS.filter((f) => f.slug !== finding.slug).slice(0, 3);
+export function PostLayout({ post, all, children }: { post: Post; all: PostMeta[]; children: ReactNode }) {
+  const index = all.findIndex((p) => p.slug === post.slug);
+  const prev = all[index - 1];
+  const next = all[index + 1];
+  const stats = keyNumbers(post.slug);
+  const related = all.filter((p) => p.slug !== post.slug && p.tags.some((t) => post.tags.includes(t))).slice(0, 3);
+  const fallback = all.filter((p) => p.slug !== post.slug).slice(0, 3);
+  const relatedPosts = related.length ? related : fallback;
 
   const tocList = (
     <ol className="space-y-1.5 text-sm">
-      {TOC.map((t) => (
+      {post.toc.map((t) => (
         <li key={t.id}>
           <a href={`#${t.id}`} className="text-muted hover:text-text">
             {t.label}
@@ -40,13 +36,17 @@ export function PostLayout({ finding, children, cta }: { finding: Finding; child
   return (
     <Container className="py-8 sm:py-12">
       <p className="text-sm text-muted">
-        <Link href="/#findings" className="hover:text-text">
-          &larr; All findings
+        <Link href="/posts" className="hover:text-text">
+          &larr; All posts
         </Link>
         <span className="mx-2">&middot;</span>
-        Finding {index + 1} of {FINDINGS.length}
-        <span className="mx-2">&middot;</span>
-        {readingTime(finding)}
+        {post.readingTime}
+        {post.updated && (
+          <>
+            <span className="mx-2">&middot;</span>
+            Updated {post.updated}
+          </>
+        )}
       </p>
 
       <Grid className="mt-6">
@@ -64,54 +64,62 @@ export function PostLayout({ finding, children, cta }: { finding: Finding; child
         <article className="min-w-0 lg:col-span-7">
           <div className="flex items-start gap-4">
             <div className="hidden shrink-0 text-text sm:block">
-              <FindingSpot slug={finding.slug} className="h-16 w-auto" />
+              <FindingSpot slug={post.slug} className="h-16 w-auto" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-3xl leading-tight sm:text-4xl">{finding.title}</h1>
-              <p className="mt-3 text-lg text-muted">{finding.subtitle}</p>
+              <p className="text-sm text-muted">{post.question}</p>
+              <h1 className="mt-1 text-3xl leading-tight sm:text-4xl">{post.title}</h1>
+              <p className="mt-3 text-lg text-muted">{post.takeaway}</p>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {post.tags.map((t) => (
+                  <Link key={t} href={`/posts?tag=${encodeURIComponent(t)}`} className="rounded-full border border-border bg-surface-2 px-2.5 py-0.5 text-xs text-muted hover:text-text">
+                    {t}
+                  </Link>
+                ))}
+              </div>
             </div>
           </div>
 
-          <div id="chart" className="mt-8 scroll-mt-24">
-            {children}
-          </div>
+          <div className="post-body mt-6 max-w-[68ch] text-base">{children}</div>
 
-          <section id="finding" className="prose-tight mt-10 scroll-mt-24 max-w-[68ch] text-base leading-7">
-            <h2 className="mb-3 text-xl">What we found</h2>
-            {finding.body.map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
-          </section>
+          {stats.length > 0 && (
+            <section id="key-numbers" className="mt-10 scroll-mt-24 lg:hidden">
+              <h2 className="mb-3 text-xl">Key numbers</h2>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {stats.map((s) => (
+                  <StatCard key={s.label} {...s} />
+                ))}
+              </div>
+            </section>
+          )}
 
-          <div id="caveat" className="mt-8 max-w-[68ch] scroll-mt-24">
-            <Callout variant="caveat">{finding.caveat}</Callout>
-          </div>
+          {post.sources.length > 0 && (
+            <section id="sources" className="mt-10 max-w-[68ch] scroll-mt-24">
+              <h2 className="text-xl">Sources</h2>
+              <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm">
+                {post.sources.map((s) => (
+                  <li key={s.url}>
+                    <a href={s.url} className="text-accent underline underline-offset-2">
+                      {s.title}
+                    </a>
+                    <span className="text-muted"> · accessed {s.accessed}</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-2 text-xs text-muted">Data files: {post.data.map((d) => `${d}.json`).join(", ")}.</p>
+            </section>
+          )}
 
-          <section id="numbers" className="mt-10 scroll-mt-24 lg:hidden">
-            <h2 className="mb-3 text-xl">Key numbers</h2>
-            <div className="grid gap-3 sm:grid-cols-3">
-              {stats.map((s) => (
-                <StatCard key={s.label} {...s} />
-              ))}
-            </div>
-          </section>
-
-          <p className="mt-8">
-            <Link href={cta?.href ?? "/"} className="text-accent underline underline-offset-2">
-              {cta?.label ?? "Check your page"} &rarr;
-            </Link>
-          </p>
-
-          <nav id="related" aria-label="Findings" className="mt-12 flex scroll-mt-24 flex-wrap justify-between gap-4 border-t border-border pt-6 text-sm">
+          <nav aria-label="Posts" className="mt-12 flex flex-wrap justify-between gap-4 border-t border-border pt-6 text-sm">
             {prev ? (
-              <Link href={prev.href} className="text-muted hover:text-text">
+              <Link href={`/posts/${prev.slug}`} className="text-muted hover:text-text">
                 &larr; {prev.question}
               </Link>
             ) : (
               <span />
             )}
             {next ? (
-              <Link href={next.href} className="text-muted hover:text-text">
+              <Link href={`/posts/${next.slug}`} className="text-muted hover:text-text">
                 {next.question} &rarr;
               </Link>
             ) : (
@@ -122,21 +130,23 @@ export function PostLayout({ finding, children, cta }: { finding: Finding; child
 
         <aside className="hidden lg:col-span-3 lg:block">
           <div className="sticky top-6 space-y-4">
-            <section aria-labelledby="rail-numbers">
-              <h2 id="rail-numbers" className="mb-2 text-xs uppercase tracking-wide text-muted">
-                Key numbers
-              </h2>
-              <div className="grid gap-3">
-                {stats.map((s) => (
-                  <StatCard key={s.label} {...s} />
-                ))}
-              </div>
-            </section>
+            {stats.length > 0 && (
+              <section aria-labelledby="rail-numbers">
+                <h2 id="rail-numbers" className="mb-2 text-xs uppercase tracking-wide text-muted">
+                  Key numbers
+                </h2>
+                <div className="grid gap-3">
+                  {stats.map((s) => (
+                    <StatCard key={s.label} {...s} />
+                  ))}
+                </div>
+              </section>
+            )}
             <Card tone="soft" padding="tight">
               <CardTitle as="p">Check your page</CardTitle>
               <CardBody>See where a URL stands on this and the other findings.</CardBody>
-              <Link href={cta?.href ?? "/"} className="mt-3 inline-flex w-fit items-center rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-on-accent hover:opacity-90">
-                {cta?.label ?? "Check a page"}
+              <Link href="/" className="mt-3 inline-flex w-fit items-center rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-on-accent hover:opacity-90">
+                Check a page
               </Link>
             </Card>
             <section aria-labelledby="rail-related">
@@ -144,11 +154,11 @@ export function PostLayout({ finding, children, cta }: { finding: Finding; child
                 Related
               </h2>
               <ul className="space-y-2">
-                {related.map((f) => (
-                  <li key={f.slug}>
-                    <Link href={f.href} className="flex items-center gap-2 text-sm text-muted hover:text-text">
-                      <FindingSpot slug={f.slug} className="h-6 w-auto shrink-0 text-text" />
-                      <span>{f.question}</span>
+                {relatedPosts.map((p) => (
+                  <li key={p.slug}>
+                    <Link href={`/posts/${p.slug}`} className="flex items-center gap-2 text-sm text-muted hover:text-text">
+                      <FindingSpot slug={p.slug} className="h-6 w-auto shrink-0 text-text" />
+                      <span>{p.question}</span>
                     </Link>
                   </li>
                 ))}

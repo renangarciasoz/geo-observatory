@@ -1,0 +1,84 @@
+---
+title: "About three in ten cited pages could not be read as text"
+question: "Why can't 30% of citations be analysed?"
+takeaway: "The crawler got no usable text from about three in ten cited pages: blocked fetches, video pages and empty HTML. Those pages are cited, but nothing on this site can say what they look like."
+tags: [unreadable, crawling, blockers, limitations]
+platforms: [all]
+updated: 2026-11-28
+order: 10
+data: [unreadable, dataset_overview]
+sources:
+  - title: "GEO Citation Lab, dataset and pipeline (GitHub)"
+    url: "https://github.com/yaojingang/GEOLab"
+    accessed: 2026-11-28
+  - title: "From Citation Selection to Citation Absorption (arXiv:2604.25707)"
+    url: "https://arxiv.org/abs/2604.25707"
+    accessed: 2026-11-28
+  - title: "OpenAI, Overview of OpenAI crawlers"
+    url: "https://platform.openai.com/docs/bots"
+    accessed: 2026-11-28
+  - title: "Google Search Central, AI features and your website"
+    url: "https://developers.google.com/search/docs/appearance/ai-features"
+    accessed: 2026-11-28
+---
+
+## The question
+
+Every finding on this site is about pages with text. What about the rest? How many cited pages have no text to analyse, and why?
+
+## The short answer
+
+<Pct f="unreadable" p="by_platform[platform=all].unreadable" d={1} /> of citations have no usable text. Of all citations, <Pct f="unreadable" p="by_platform[platform=all].fetch_failed" d={1} /> failed to fetch (mostly HTTP 403 and 401, the site blocked the crawler), <Pct f="unreadable" p="by_platform[platform=all].video" d={1} /> are video pages where only the site footer was captured, and <Pct f="unreadable" p="by_platform[platform=all].empty" d={1} /> fetched but came back with no text, which is what a JavaScript-rendered page looks like to a plain crawler. The share is similar on all three platforms: <Pct f="unreadable" p="by_platform[platform=chatgpt].unreadable" d={1} /> on ChatGPT, <Pct f="unreadable" p="by_platform[platform=google].unreadable" d={1} /> on Google AI Overviews, <Pct f="unreadable" p="by_platform[platform=perplexity].unreadable" d={1} /> on Perplexity.
+
+## The data
+
+<Chart id="unreadable-platform" />
+
+The dataset's crawler used a desktop browser user agent, retried on errors, and fell back to a headless browser when it detected a bot challenge. It still lost a quarter of pages to blocks. That is the state of the web for crawlers that are not Googlebot: a large share of sites answer 403 to anything they do not recognise.
+
+<Chart id="unreadable-reasons" />
+
+Video is the second reason, and it is concentrated: Perplexity cites video pages <Pct f="unreadable" p="by_platform[platform=perplexity].video" d={1} /> of the time, ChatGPT <Pct f="unreadable" p="by_platform[platform=chatgpt].video" d={1} />. The dataset's influence measure is text overlap, so a video citation has nothing to overlap with. Those pages were dropped from the page-level analysis, which is why the checker refuses video URLs.
+
+<Chart id="unreadable-domain-types" />
+
+By domain type, user-content platforms are unreadable <Pct f="unreadable" p="by_domain_type[domain_type=ugc_platform].unreadable" d={1} /> of the time, academic publishing <Pct f="unreadable" p="by_domain_type[domain_type=academic_publishing].unreadable" d={1} />, news media <Pct f="unreadable" p="by_domain_type[domain_type=news_media].unreadable" d={1} />. Encyclopedias are unreadable <Pct f="unreadable" p="by_domain_type[domain_type=encyclopedia].unreadable" d={1} /> of the time and government sites <Pct f="unreadable" p="by_domain_type[domain_type=government].unreadable" d={1} />. The institutions that want to be read are the ones that can be.
+
+## What it looks like on a real page
+
+<Example>
+A forum thread is cited in an answer about a laptop battery problem. The dataset's crawler asks for the page and gets a 403 from the platform's bot protection. The answer, meanwhile, contains a sentence that reads like a forum reply. The platform's own crawler may have had access the dataset's crawler did not, or the answer may have used a cached copy, or the sentence may have come from another page. The dataset cannot tell, so the thread is a citation with no measured text, and every page-level statistic on this site leaves it out.
+</Example>
+
+## What to do about it
+
+- Check whether your own page is readable by a plain crawler. The blockers block on the results page tests the status code, a noindex tag, the robots.txt rules for the AI crawlers, and whether the server HTML has text. A page that fails those is in the 30% here.
+- If your content is on a user-content platform, assume it is in the unreadable group for any text-based measure, including the ones AI products may use to rank sources.
+- If you publish video, the citation can still happen. This site just cannot say anything about it.
+
+<CheckLink>Check whether your page can be read</CheckLink>
+
+## What we can't say
+
+- Whether the platforms themselves could read these pages. The AI products crawl with their own agents, and some sites allow those while blocking everything else. The dataset measured what an independent crawler saw.
+- Whether unreadable pages are more or less influential. By construction their measured influence is near zero, because there is no text to match. Their real contribution to answers is unknown.
+- Every page-level finding on this site is about the readable pages, <Val f="dataset_overview" p="with_content_share.value" d={1} />% of citations. If the unreadable pages are different kinds of pages, and by domain type they clearly are, the findings are about a biased sample of citations.
+- The "empty" reason mixes JavaScript-rendered pages with pages that genuinely had no text. The dataset does not distinguish them.
+
+## Outside this dataset
+
+<Outside>
+OpenAI documents separate crawlers for search (OAI-SearchBot) and user-triggered fetches (ChatGPT-User), and says robots.txt rules "may not apply" to the user-triggered one, so a page that blocks generic crawlers can still be fetched when a user asks about it. Google says that for AI Overviews the control is the same robots.txt rule for Googlebot as for Search, so a site that allows Googlebot is readable to Google's AI features whatever it does to other bots. Both are consistent with the gap seen here between what an independent crawler could read and what the products cited.
+
+The paper behind the dataset reports 18,151 successfully fetched pages out of 23,745 citation records, the same gap from the other side.
+</Outside>
+
+## Methods
+
+A citation is unreadable when the cleaned table's has_content flag is false. Reasons, in order: fetch failed when the fetch flag is false; video when the fetch succeeded on a youtube.com page; empty otherwise. Shares of all citations with bootstrap 95% CIs, by platform and by domain type, groups under 30 suppressed (unreadable.json).
+
+## Related
+
+- [Who gets cited?](/posts/domain-types)
+- [What does ChatGPT reward?](/posts/platforms)
+- [What our model can and can't tell you](/posts/model)

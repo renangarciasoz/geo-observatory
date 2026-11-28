@@ -1,0 +1,79 @@
+---
+title: "Longer pages carry more weight, up to a point"
+question: "How long should a page be?"
+takeaway: "Influence rises with length on every platform and flattens after about 2,000 words. Length is the strongest signal in the data, and the easiest to overdo."
+tags: [length, structure]
+platforms: [all]
+updated: 2026-11-28
+order: 3
+data: [length_curve, model_summary, top_vs_rest, benchmarks]
+sources:
+  - title: "GEO Citation Lab, dataset and pipeline (GitHub)"
+    url: "https://github.com/yaojingang/GEOLab"
+    accessed: 2026-11-28
+  - title: "From Citation Selection to Citation Absorption (arXiv:2604.25707)"
+    url: "https://arxiv.org/abs/2604.25707"
+    accessed: 2026-11-28
+  - title: "Google Search Central, AI features and your website"
+    url: "https://developers.google.com/search/docs/appearance/ai-features"
+    accessed: 2026-11-28
+---
+
+## The question
+
+Should a page that wants to be used by AI answers be short and direct, or long and complete? Is there a point where more words stop helping?
+
+## The short answer
+
+Longer, up to about 2,000 words. Pages under 100 words sit around the <Val f="length_curve" p="[platform=google&length_band=<100].median_pct" k="int" mul={100} />th influence percentile on Google and the <Val f="length_curve" p="[platform=chatgpt&length_band=<100].median_pct" k="int" mul={100} />th on ChatGPT. Pages of 1,000 to 2,000 words sit at the <Val f="length_curve" p="[platform=google&length_band=1k-2k].median_pct" k="int" mul={100} />th and <Val f="length_curve" p="[platform=chatgpt&length_band=1k-2k].median_pct" k="int" mul={100} />th. Past 2,000 words the curve goes flat, and on ChatGPT it dips: 5,000-plus-word pages are at the <Val f="length_curve" p="[platform=chatgpt&length_band=5k+].median_pct" k="int" mul={100} />th, below the 2,000 to 5,000 band at the <Val f="length_curve" p="[platform=chatgpt&length_band=2k-5k].median_pct" k="int" mul={100} />th.
+
+## The data
+
+<Chart id="length" />
+
+Ten times more words is worth about <Val f="model_summary" p="linear.coefficients[term=log_words].estimate" k="int" /> percentile points in the linear model, with other things held fixed (95% CI <Val f="model_summary" p="linear.coefficients[term=log_words].lo" d={1} /> to <Val f="model_summary" p="linear.coefficients[term=log_words].hi" d={1} />). In the logistic model, ten times more words multiplies the odds of being the number one source by <Val f="model_summary" p="logistic.coefficients[term=log_words].odds_ratio" d={2} />. No other feature in either model comes close.
+
+<Chart id="top-vs-rest-within" />
+
+Inside a single answer, the number one source is longer than the median of the other cited pages in <Pct f="top_vs_rest" p="groups[platform=all].within_answer.top_is_longer_than_median_of_rest" /> of answers. On Google it is <Pct f="top_vs_rest" p="groups[platform=google].within_answer.top_is_longer_than_median_of_rest" />. Fifty percent would mean length does not matter. It clearly does.
+
+The benchmarks the checker uses come from the same table. For top sources of 1,000 to 2,000 words, the middle half runs from <Val f="benchmarks" p="groups[length_band=1k-2k&industry=all].top.metrics.word_count.p25" k="int" /> to <Val f="benchmarks" p="groups[length_band=1k-2k&industry=all].top.metrics.word_count.p75" k="int" /> words, median <Val f="benchmarks" p="groups[length_band=1k-2k&industry=all].top.metrics.word_count.p50" k="int" />.
+
+## What it looks like on a real page
+
+<Example>
+A 300-word page answers "how do I descale a kettle" with four steps and a warning. It is correct and it is thin. An AI answer takes one sentence from it and the rest from a 1,600-word page that also covers vinegar versus citric acid, how often to do it, what the white flakes are, and what to do with a kettle that still smells afterwards.
+
+The long page is not padded. It answers the follow-up questions the reader would have asked next. That is what the extra words are for. A 6,000-word page that repeats itself and covers every kettle brand ever sold gets no further credit, and on ChatGPT it loses some.
+</Example>
+
+## What to do about it
+
+- If your page is under about 1,000 words, this is the first thing to fix. The checker compares your length with the top sources one band up and shows the measured difference between the bands.
+- Add the parts a reader would need next: edge cases, the second-most-common situation, the thing that goes wrong. Not more adjectives.
+- Past 2,000 words, stop adding. Trim, split, or improve structure instead. The data gives no reward for the fourth thousand words.
+
+<CheckLink>Check your page's length</CheckLink>
+
+## What we can't say
+
+- The influence score is text overlap with the answer. A longer page has more text that can overlap, so part of this effect is built into the measure. The within-answer comparison softens this concern, because it only asks which of the cited pages the answer used most, but it does not remove it.
+- Length is correlated with almost everything else: longer pages have more headings, more links, more formats. The model separates these as far as a linear model can, and length still dominates.
+- The dip on ChatGPT above 5,000 words is one platform and <Val f="length_curve" p="[platform=chatgpt&length_band=5k+].pages" k="int" /> pages. It is suggestive, not a rule.
+- Only cited pages are in the data. Length may also affect whether a page gets picked at all; we cannot see that.
+
+## Outside this dataset
+
+<Outside>
+The paper behind the dataset reports the same direction: high-influence pages "tend to be longer, more structured, semantically aligned, and richer in extractable evidence". Google's guidance for AI features does not mention length at all; it asks that "important content is available in textual form" and that pages follow the same fundamentals as for regular search. Nothing in the vendor documentation we checked sets a word count.
+</Outside>
+
+## Methods
+
+Median influence percentile per length band and platform on pages with text (length_curve.json). Bands: under 100, 100 to 500, 500 to 1,000, 1,000 to 2,000, 2,000 to 5,000, 5,000 and up. Model coefficients from the refit of the report's models (model_summary.json). Within-answer comparison from top_vs_rest.json: every answer with a top source and at least two other pages with text, bootstrap CI on the share. Checker targets from benchmarks.json, pages with content, groups under 30 merged into "all industries".
+
+## Related
+
+- [Which formats help?](/posts/formats)
+- [Does structure matter?](/posts/structure)
+- [What makes the number one source?](/posts/top-source)

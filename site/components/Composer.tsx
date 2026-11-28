@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
+import { Hint, Input, Label, PrimaryButton, Select, Textarea } from "@/components/form/Field";
 import { INDUSTRIES } from "@/lib/industries";
 import { checkKey, markPending } from "@/lib/pending";
 
@@ -36,9 +37,6 @@ export function buildCheckHref(url: string, question: string, industry: string):
   if (industry && industry !== "all") params.set("industry", industry);
   return `/check?${params.toString()}`;
 }
-
-const inputClass =
-  "w-full rounded-xl border border-border bg-bg px-3 py-2 text-sm outline-none placeholder:text-muted focus-visible:border-accent";
 
 export function Composer({ initialUrl = "", initialQuestion = "", initialIndustry = "all", expanded = false, allowDraft = false, autoFocus = false }: Props) {
   const router = useRouter();
@@ -98,7 +96,7 @@ export function Composer({ initialUrl = "", initialQuestion = "", initialIndustr
   return (
     <form onSubmit={submit} className="w-full" aria-describedby={error ? `${id}-error` : undefined}>
       {allowDraft && (
-        <div role="tablist" aria-label="What to check" className="mb-3 flex gap-1 rounded-full border border-border bg-surface-2 p-1 w-fit">
+        <div role="tablist" aria-label="What to check" className="mb-3 flex w-fit gap-1 rounded-full border border-border bg-surface-2 p-1">
           {(["url", "draft"] as const).map((t) => (
             <button
               key={t}
@@ -116,114 +114,71 @@ export function Composer({ initialUrl = "", initialQuestion = "", initialIndustr
 
       <div className="rounded-[var(--radius-composer)] border border-border bg-surface p-3 shadow-[var(--shadow)] sm:p-4">
         {tab === "url" ? (
-          <>
-            <label htmlFor={`${id}-url`} className="sr-only">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <Label htmlFor={`${id}-url`} hidden>
               Page URL
-            </label>
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-              <input
-                id={`${id}-url`}
-                name="url"
-                type="text"
-                inputMode="url"
-                autoComplete="url"
-                spellCheck={false}
-                placeholder="Paste a URL, like https://example.com/guide"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                className="min-w-0 flex-1 rounded-xl bg-transparent px-3 py-2.5 text-base outline-none placeholder:text-muted"
-                autoFocus={autoFocus}
-              />
-              <button
-                type="submit"
-                className="inline-flex items-center justify-center rounded-xl bg-accent px-5 py-2.5 text-sm font-medium text-on-accent transition-opacity hover:opacity-90"
-              >
-                Check
-              </button>
-            </div>
-          </>
+            </Label>
+            <Input
+              id={`${id}-url`}
+              name="url"
+              type="text"
+              inputMode="url"
+              autoComplete="url"
+              spellCheck={false}
+              placeholder="Paste a URL, like https://example.com/guide"
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              className="min-w-0 flex-1 border-transparent bg-transparent py-2.5 text-base hover:border-transparent focus:border-transparent focus:ring-0"
+              autoFocus={autoFocus}
+            />
+            <PrimaryButton type="submit">Check</PrimaryButton>
+          </div>
         ) : (
           <div className="space-y-2">
-            <label htmlFor={`${id}-draft`} className="block px-1 text-xs text-muted">
-              Text or HTML. Measured in memory, not stored.
-            </label>
-            <textarea
+            <Label htmlFor={`${id}-draft`}>Text or HTML. Measured in memory, not stored.</Label>
+            <Textarea
               id={`${id}-draft`}
               name="draft"
               rows={8}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               placeholder={"# A heading\n\nA paragraph. Blank lines separate paragraphs, lines starting with # become headings, lines starting with - become list items. Or paste HTML."}
-              className="w-full resize-y rounded-xl bg-transparent px-3 py-2 font-mono text-sm outline-none placeholder:text-muted"
             />
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-              <input
-                id={`${id}-title`}
-                name="title"
-                type="text"
-                maxLength={300}
-                placeholder="Title (optional, used for title match)"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                className={`${inputClass} flex-1`}
-              />
-              <button
-                type="submit"
-                className="inline-flex items-center justify-center rounded-xl bg-accent px-5 py-2.5 text-sm font-medium text-on-accent transition-opacity hover:opacity-90"
-              >
-                Check draft
-              </button>
+              <Input id={`${id}-title`} name="title" type="text" maxLength={300} placeholder="Title (optional, used for title match)" value={title} onChange={(e) => setTitle(e.target.value)} className="flex-1" />
+              <PrimaryButton type="submit">Check draft</PrimaryButton>
             </div>
           </div>
         )}
 
-        <div className="mt-2 px-3">
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            aria-expanded={open}
-            aria-controls={`${id}-options`}
-            className="text-sm text-muted hover:text-text"
-          >
+        <div className="mt-2 px-1">
+          <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls={`${id}-options`} className="text-sm text-muted hover:text-text">
             {open ? "Hide options" : "+ Question or industry"}
           </button>
         </div>
 
-        <div id={`${id}-options`} hidden={!open} className="mt-3 grid gap-3 border-t border-border px-3 pt-3 sm:grid-cols-[1fr_auto]">
+        <div id={`${id}-options`} hidden={!open} className="mt-3 grid gap-3 border-t border-border px-1 pt-3 sm:grid-cols-[1fr_220px]">
           <div>
-            <label htmlFor={`${id}-q`} className="mb-1 block text-xs text-muted">
-              What question should this page answer? (optional)
-            </label>
-            <input
-              id={`${id}-q`}
-              name="q"
-              type="text"
-              maxLength={300}
-              placeholder="e.g. How do I choose a running shoe?"
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              className={inputClass}
-            />
+            <Label htmlFor={`${id}-q`}>What question should this page answer? (optional)</Label>
+            <Input id={`${id}-q`} name="q" type="text" maxLength={300} placeholder="e.g. How do I choose a running shoe?" value={question} onChange={(e) => setQuestion(e.target.value)} />
           </div>
           <div>
-            <label htmlFor={`${id}-industry`} className="mb-1 block text-xs text-muted">
-              Industry (optional)
-            </label>
-            <select id={`${id}-industry`} name="industry" value={industry} onChange={(e) => setIndustry(e.target.value)} className={inputClass}>
+            <Label htmlFor={`${id}-industry`}>Industry (optional)</Label>
+            <Select id={`${id}-industry`} name="industry" value={industry} onChange={(e) => setIndustry(e.target.value)}>
               <option value="all">{INDUSTRY_LABELS.all}</option>
               {INDUSTRIES.map((i) => (
                 <option key={i} value={i}>
                   {INDUSTRY_LABELS[i]}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         </div>
       </div>
       {error && (
-        <p id={`${id}-error`} role="alert" className="mt-2 px-3 text-sm text-warn">
+        <Hint id={`${id}-error`} error>
           {error}
-        </p>
+        </Hint>
       )}
     </form>
   );

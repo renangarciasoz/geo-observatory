@@ -1,0 +1,77 @@
+---
+title: "A focused page from a small site holds its own"
+question: "What kind of page wins?"
+takeaway: "Three kinds of cited pages. The focused, well-structured page from a low-authority site had the highest average influence, above the long reference article from a bigger one."
+tags: [page types, clusters, authority]
+platforms: [all]
+updated: 2026-11-28
+order: 5
+data: [page_types, benchmarks]
+sources:
+  - title: "GEO Citation Lab, dataset and pipeline (GitHub)"
+    url: "https://github.com/yaojingang/GEOLab"
+    accessed: 2026-11-28
+  - title: "From Citation Selection to Citation Absorption (arXiv:2604.25707)"
+    url: "https://arxiv.org/abs/2604.25707"
+    accessed: 2026-11-28
+---
+
+## The question
+
+Instead of one feature at a time, what do whole pages look like? If you sort cited pages into a few types, which type carries the answer?
+
+## The short answer
+
+Three types fall out of the data. Long reference articles: about <Val f="page_types" p="[cluster=Long reference articles].words" k="int" /> words, most content formats, a median Domain Rating of <Val f="page_types" p="[cluster=Long reference articles].dr" k="int" />, average influence at the <Val f="page_types" p="[cluster=Long reference articles].influence" k="int" mul={100} />th percentile. Thin pages: about <Val f="page_types" p="[cluster=Thin pages].words" k="int" /> words, no headings, few formats, Domain Rating <Val f="page_types" p="[cluster=Thin pages].dr" k="int" />, average influence at the <Val f="page_types" p="[cluster=Thin pages].influence" k="int" mul={100} />th. Focused pages from smaller sites: about <Val f="page_types" p="[cluster=Focused, smaller sites].words" k="int" /> words, <Val f="page_types" p="[cluster=Focused, smaller sites].headings" d={1} /> headings per 1,000 words, Domain Rating <Val f="page_types" p="[cluster=Focused, smaller sites].dr" k="int" />, and the highest average influence, at the <Val f="page_types" p="[cluster=Focused, smaller sites].influence" k="int" mul={100} />th.
+
+## The data
+
+<Chart id="page-types" />
+
+The types come from k-means clustering with three clusters on five standardised variables: log words, headings per 1,000 words, number of formats, Domain Rating and title match with the question. The elbow in the within-cluster variance is at three. A two-axis projection shows three regions with some overlap at the borders.
+
+The surprise is the third type. It has less than half the words of the reference article and a Domain Rating around <Val f="page_types" p="[cluster=Focused, smaller sites].dr" k="int" />, well below the other two. What it has is structure, about <Val f="page_types" p="[cluster=Focused, smaller sites].headings" d={1} /> headings per 1,000 words against <Val f="page_types" p="[cluster=Long reference articles].headings" d={1} /> for the reference article and none for the thin page, and a title that matches the question.
+
+The thin page is the cautionary tale. Its Domain Rating is the highest of the three, and its influence is the lowest. A big domain does not save a short, unstructured page.
+
+## What it looks like on a real page
+
+<Example>
+Type one is the 3,000-word encyclopedia-style article on "credit scores": history, how they are computed, every range, every bureau. It is cited often and used often.
+
+Type two is a 450-word "What is a credit score?" page on a lender's site, no headings, a paragraph and a call to action. It gets cited because the domain is strong. The answer takes one clause from it.
+
+Type three is a 1,200-word page on a small blog titled "How is a credit score calculated?", with a heading for each factor, a definition up top, a comparison of the two main scoring models, and a title that matches the question word for word. It is the one the answer paraphrases.
+</Example>
+
+## What to do about it
+
+- The checker tells you which type your page is closest to, using length and headings per 1,000 words. Domain Rating is left out because the checker cannot measure it, so this is an approximation of the cluster.
+- If you land on "thin page", the fix is in the length post and the formats post, not in the domain.
+- If you land on "long reference article", you are in the type that is the number one source most often. Keep it current and keep it structured.
+- If you land on "focused, smaller site", you have the type with the highest average influence. Do not lengthen it for its own sake.
+
+<CheckLink>See which type your page is closest to</CheckLink>
+
+## What we can't say
+
+- Clustering is a description, not a model. The three types are a convenient summary of a continuous space with fuzzy borders.
+- The clusters were built on pages with text and a Domain Rating, about half the dataset. Pages without a Domain Rating, often smaller or newer sites, are not in them.
+- The checker's assignment uses two of the five variables. It will put a well-structured page from a large domain into "focused, smaller sites" because it cannot see the domain. The label describes the shape of the page, not the site.
+- Three clusters is a choice. Four would split the reference articles; two would merge the focused pages into them. The qualitative story survives, the exact numbers do not.
+
+## Outside this dataset
+
+<Outside>
+The paper behind the dataset describes high-influence pages as "longer, more structured, semantically aligned, and richer in extractable evidence", which fits both the reference article and the focused page. It does not cluster pages, and it does not report the small-site result; that is this analysis's own cut.
+</Outside>
+
+## Methods
+
+k-means, k = 3, 25 random starts, on standardised log words, headings per 1,000 words, number of formats, Domain Rating and title match; pages with text and a Domain Rating. The profile numbers are medians within cluster (words, Domain Rating, headings per 1,000 words) and the mean influence percentile (page_types.json). The checker's assignment uses the nearest centroid on standardised log words and headings per 1,000 words, with the scale from benchmarks.json.
+
+## Related
+
+- [Does SEO help?](/posts/seo)
+- [How long should a page be?](/posts/length)
+- [Does structure matter?](/posts/structure)

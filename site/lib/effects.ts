@@ -102,7 +102,7 @@ export function formatEffect(key: FormatKey): MeasuredEffect {
     direction,
     n: MODEL_N,
     source: "format_effects.json, linear model on influence percentile with length, structure, platform and industry held fixed",
-    findingHref: "/formats",
+    findingHref: "/posts/formats",
     findingLabel: "Formats",
     summary,
   };
@@ -156,7 +156,7 @@ export function lengthEffect(from: LengthBand, to: LengthBand): MeasuredEffect {
     direction,
     n: a.pages + b.pages,
     source: "length_curve.json, median influence percentile per length band and platform",
-    findingHref: "/length",
+    findingHref: "/posts/length",
     findingLabel: "Length",
     summary,
   };

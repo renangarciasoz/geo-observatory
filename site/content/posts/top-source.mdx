@@ -1,0 +1,74 @@
+---
+title: "The number one source is usually the longer page. On everything else it looks like the others."
+question: "What makes the number one source?"
+takeaway: "In the same answer, the top source is usually longer than the median of the other cited pages. It is not more structured, not from a stronger domain, and not richer in formats by any clear margin."
+tags: [top source, length, within answer]
+platforms: [all]
+updated: 2026-11-28
+order: 11
+data: [top_vs_rest, model_summary]
+sources:
+  - title: "GEO Citation Lab, dataset and pipeline (GitHub)"
+    url: "https://github.com/yaojingang/GEOLab"
+    accessed: 2026-11-28
+  - title: "From Citation Selection to Citation Absorption (arXiv:2604.25707)"
+    url: "https://arxiv.org/abs/2604.25707"
+    accessed: 2026-11-28
+---
+
+## The question
+
+Every answer has a number one source: the cited page with the highest influence score. What separates it from the other pages cited in the same answer, on the features the checker can measure?
+
+## The short answer
+
+Length. The top source is longer than the median of the other cited pages in <Pct f="top_vs_rest" p="groups[platform=all].within_answer.top_is_longer_than_median_of_rest" d={1} /> of answers. At the median it has <CI f="top_vs_rest" p="groups[platform=all].features.words.diff" d={0} k="signed" /> more words than the rest. It has more content formats than the median of the rest in <Pct f="top_vs_rest" p="groups[platform=all].within_answer.top_has_more_formats_than_median_of_rest" d={1} /> of answers, which is chance. Its Domain Rating differs from the rest by <CI f="top_vs_rest" p="groups[platform=all].features.domain_rating.diff" d={1} k="signed" /> points, an interval that includes zero.
+
+## The data
+
+<Chart id="top-vs-rest-within" />
+
+The within-answer view is the cleanest comparison in the dataset. It does not compare pages across questions or platforms, where everything differs. It takes one answer, looks at its cited pages with text, and asks whether the page the answer leaned on most is also the longest. On Google the share is <Pct f="top_vs_rest" p="groups[platform=google].within_answer.top_is_longer_than_median_of_rest" d={1} />; on ChatGPT, where answers have fewer sources and each one is used more, <Pct f="top_vs_rest" p="groups[platform=chatgpt].within_answer.top_is_longer_than_median_of_rest" d={1} />.
+
+<Chart id="top-vs-rest-features" />
+
+The feature table is the across-answer view: medians for all top sources against all other cited pages. Words is the big gap. Headings per 1,000 words, links, lists, title match, Domain Rating and path depth all have differences near zero, and most intervals include it. The formats are the same story: top sources have each format a few points more often than the rest, not dramatically more.
+
+The logistic model in the report fits this. Ten times more words multiplies the odds of being the top source by <Val f="model_summary" p="logistic.coefficients[term=log_words].odds_ratio" d={2} />. Domain Rating has an odds ratio of <Val f="model_summary" p="logistic.coefficients[term=domain_rating].odds_ratio" d={3} />. No format is significant at 5% once length is in the model. And the model, with everything in it, has a precision of <Val f="model_summary" p="logistic.precision" d={1} mul={100} />% at the base-rate threshold, against a base rate of <Val f="model_summary" p="logistic.base_rate" d={1} mul={100} />%: better than guessing, far from a predictor.
+
+## What it looks like on a real page
+
+<Example>
+An answer about "best way to store coffee beans" cites six pages. Five are 400 to 900 words: a retailer's tips page, two blog posts, a manufacturer's FAQ, a magazine listicle. The sixth is a 2,200-word guide that covers oxygen, light, moisture, heat, freezing, grinding, and what happens week by week after roasting. The answer's structure follows the guide's. The guide is the number one source, and nothing about it other than its completeness, which shows up as length, predicted that.
+</Example>
+
+## What to do about it
+
+- If you want to be the page an answer is built from, be the most complete page among the ones it cites. In this data that shows up as length, up to the point where the length curve flattens.
+- Do not expect structure, authority or a format checklist to get you there. They do not separate the top source from the rest in the same answer.
+- The checker's "top sources" benchmarks are built on exactly this group: pages that were number one in their answer, by length band and industry.
+
+<CheckLink>Compare your page with top sources</CheckLink>
+
+## What we can't say
+
+- Influence is text overlap, and a longer page has more text to overlap. The within-answer design limits but does not remove that bias. A page that gave the answer its structure without being quoted would not be the top source by this measure.
+- Only pages with text. In answers where the number one source was unreadable, that answer is not in this comparison.
+- "Top source" is the top by this score. Platforms do not label a primary source; the score does.
+- With a base rate of <Val f="model_summary" p="logistic.base_rate" d={1} mul={100} />%, any feature's ability to pick the top source is limited. Most of what makes a page the top source is not measured here.
+
+## Outside this dataset
+
+<Outside>
+The paper behind the dataset makes the distinction this post relies on, between being cited (selection) and contributing to the answer (absorption), and argues that GEO "should be measured beyond citation counts, with answer-level absorption treated as a separate outcome". The within-answer comparison here is one way to do that.
+</Outside>
+
+## Methods
+
+Pages with text only. Across answers: median of each feature for top sources and for other cited pages, difference in medians with a bootstrap 95% CI; format rates with CIs. Within answers: every answer with a top source and at least two other pages with text; the share where the top source has more words (or more formats) than the median of the others, with a bootstrap CI (top_vs_rest.json). The logistic model numbers are from the refit in model_summary.json. The influence score's own components are never used as features.
+
+## Related
+
+- [How long should a page be?](/posts/length)
+- [Does SEO help?](/posts/seo)
+- [What our model can and can't tell you](/posts/model)

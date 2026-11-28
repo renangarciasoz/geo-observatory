@@ -1,0 +1,76 @@
+---
+title: "What works depends on the industry, mostly in how much"
+question: "Do these patterns change by industry?"
+takeaway: "A definition lifts influence in every industry, most in news. Cited technology pages are twice as long as cited news pages. The direction of the effects holds; the size moves."
+tags: [industries, formats, length]
+platforms: [all]
+updated: 2026-11-28
+order: 8
+data: [industries, industry_format_lift]
+sources:
+  - title: "GEO Citation Lab, dataset and pipeline (GitHub)"
+    url: "https://github.com/yaojingang/GEOLab"
+    accessed: 2026-11-28
+  - title: "Aggarwal et al., GEO: Generative Engine Optimization (arXiv:2311.09735)"
+    url: "https://arxiv.org/abs/2311.09735"
+    accessed: 2026-11-28
+---
+
+## The question
+
+The dataset's questions were designed in six industry sets: commerce, finance, healthcare, local, news and technology. Does the advice change from one to the next?
+
+## The short answer
+
+The direction does not. The size does. A definition goes with a <CI f="industries" p="groups[category=news].format_lift_pct.definition.lift" d={2} />x higher median influence percentile in news, <CI f="industries" p="groups[category=finance].format_lift_pct.definition.lift" d={2} />x in finance, and <CI f="industries" p="groups[category=commerce].format_lift_pct.definition.lift" d={2} />x in commerce, the smallest. Cited pages in technology have a median of <Val f="industries" p="groups[category=technology].median_words.value" k="int" /> words; in news, <Val f="industries" p="groups[category=news].median_words.value" k="int" />. The share of cited pages that were the number one source runs from <Pct f="industries" p="groups[category=healthcare].top_source_rate" d={1} /> in healthcare to <Pct f="industries" p="groups[category=finance].top_source_rate" d={1} /> in finance.
+
+## The data
+
+<Chart id="industries-lift" />
+
+These lifts are raw: the median influence percentile of pages with a definition divided by the median for pages without one, in that industry, with platforms pooled. Length is not held fixed, so a part of each lift is "pages with a definition are longer". The formats post has the model that holds length fixed; it is not run per industry, because the per-industry groups get thin once you also split by format.
+
+<Chart id="industry-heatmap" />
+
+The heatmap is the report's version, on the raw influence score rather than the percentile, so the numbers are larger. The pattern is the same: news and finance show the biggest gaps between pages with and without a format; commerce, local and technology the smallest. Q&A is the row that never does much.
+
+Why news? One reading: news pages are short (<Val f="industries" p="groups[category=news].median_words.value" k="int" /> words at the median), so a news page that bothers to define a term and compare two things is unusual, and the unusual ones get used. In technology, where the median cited page is <Val f="industries" p="groups[category=technology].median_words.value" k="int" /> words, almost everything has a definition, and having one separates less.
+
+About <Val f="industries" p="uncategorized" k="int" /> citations have no industry label, because only the six "A" question sets carry one. They are left out of this post and used everywhere else.
+
+## What it looks like on a real page
+
+<Example>
+A finance page on "what is an index fund" and a technology page on "what is a container image". Both are cited. The finance page is 700 words and has a one-sentence definition; in its industry that puts it ahead of most cited pages. The technology page is 1,100 words and also has a definition, but so does nearly every cited technology page, so the definition is table stakes and the page competes on depth instead.
+</Example>
+
+## What to do about it
+
+- The checker asks for your industry and compares you with top sources of the same industry and length band, where the group is large enough. When it is not, it says so and uses all industries.
+- In news and finance, the cheap wins are larger: a definition and a comparison move the median more. In technology and commerce, expect the same direction with a smaller effect, and compete on length and depth.
+- Do not read the lifts as causal. They are the gap between pages that have the feature and pages that do not, in that industry.
+
+<CheckLink>Check your page with its industry</CheckLink>
+
+## What we can't say
+
+- Six industries, chosen by the dataset's authors, each with a few hundred questions. Yours may not fit any of them, and "local" is a mixed bag.
+- Lifts are raw and platforms are pooled. A model per industry would be the right tool, and the groups are not large enough for one with all the controls.
+- The format labels are text patterns; see the formats post for what they match.
+- Only cited pages. Industry may change what gets cited at all; we cannot see that.
+
+## Outside this dataset
+
+<Outside>
+The GEO paper (Aggarwal et al.) found that "the efficacy of these strategies varies across domains" in its own benchmark and argued for domain-specific optimisation. This dataset agrees on the variation. It is a different corpus and a different measure, so the specific sizes are not comparable.
+</Outside>
+
+## Methods
+
+For each labelled industry: citations, answers, top-source rate (pages with text), median words (pages with text), median influence percentile, and per format the lift with a bootstrap 95% CI, computed on the influence percentile (industries.json). The heatmap uses the report's raw-score lifts (industry_format_lift.json). Groups under 30 are suppressed.
+
+## Related
+
+- [Which formats help?](/posts/formats)
+- [How long should a page be?](/posts/length)
+- [Who gets cited?](/posts/domain-types)

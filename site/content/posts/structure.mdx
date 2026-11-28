@@ -1,0 +1,75 @@
+---
+title: "Headings help a little. Tables, lists and paragraph length barely register."
+question: "Does structure matter?"
+takeaway: "Inside a length band, headings per 1,000 words have a small positive link with influence. Lists are weaker, tables are near zero, words per paragraph is zero. This is the honest null result."
+tags: [structure, headings, null result]
+platforms: [all]
+updated: 2026-11-28
+order: 9
+data: [structure, model_summary]
+sources:
+  - title: "GEO Citation Lab, dataset and pipeline (GitHub)"
+    url: "https://github.com/yaojingang/GEOLab"
+    accessed: 2026-11-28
+  - title: "Google Search Central, AI features and your website"
+    url: "https://developers.google.com/search/docs/appearance/ai-features"
+    accessed: 2026-11-28
+---
+
+## The question
+
+"Structure your content for AI" is the most common piece of GEO advice: headings, bullet lists, tables, short paragraphs. Does structure go with higher influence once you stop comparing long pages with short ones?
+
+## The short answer
+
+A little, for headings; not much for the rest. Inside a length band, the Spearman correlation between headings per 1,000 words and the influence percentile is <Val f="structure" p="metrics[metric=headings_per_1k].within_band_spearman_weighted" d={2} />. For lists it is <Val f="structure" p="metrics[metric=lists].within_band_spearman_weighted" d={2} />, for tables <Val f="structure" p="metrics[metric=tables].within_band_spearman_weighted" d={2} />, for words per paragraph <Val f="structure" p="metrics[metric=words_per_paragraph].within_band_spearman_weighted" d={2} />, for sentence length <Val f="structure" p="metrics[metric=sentence_length].within_band_spearman_weighted" d={2} />. On a scale where 1 is a perfect relationship, these are weak to nothing.
+
+## The data
+
+<Chart id="structure-rho" />
+
+Why inside a length band? Because raw structure counts are mostly length in disguise. A 4,000-word page has more headings, more lists and more tables than a 400-word one, and it also has more influence, so the raw correlations look impressive and mean nothing. Splitting by band and correlating inside each removes most of that.
+
+<Chart id="structure-bands" />
+
+Headings per 1,000 words is the one that survives. The band correlations run from <Val f="structure" p="metrics[metric=headings_per_1k].bands[length_band=100-500].spearman.value" d={2} /> for pages of 100 to 500 words to <Val f="structure" p="metrics[metric=headings_per_1k].bands[length_band=5k+].spearman.value" d={2} /> for pages over 5,000, and every interval is above zero. In the linear model, ten more headings per 1,000 words is worth <Val f="model_summary" p="linear.coefficients[term=headings_per_1k].estimate" d={1} k="signed" mul={10} /> percentile points. Real, small.
+
+Words per paragraph is the clearest null: a correlation of <Val f="structure" p="metrics[metric=words_per_paragraph].within_band_spearman_weighted" d={2} /> overall, positive in the shortest band and slightly negative in the longest, which is what noise around zero looks like. Tables are <Val f="structure" p="metrics[metric=tables].within_band_spearman_weighted" d={2} />: a page with three tables is not used more than a page with none of the same length. Lists sit in between, with a small positive link in the middle bands and nothing at the ends.
+
+## What it looks like on a real page
+
+<Example>
+Two 1,500-word pages on "how to change a bike tyre". One is seven paragraphs under a single title. The other has a heading for each step, a bulleted tools list and a table of tyre sizes. In this data, the second page sits a few percentile points higher, and the heading structure is the part of that you can measure. The table and the bullet list, on their own, are not where the gap comes from.
+</Example>
+
+## What to do about it
+
+- Use headings. The effect is small but consistent across every length band, and headings make a page easier for a reader anyway. The checker shows your headings per 1,000 words next to the top-source range as context.
+- Do not add tables or bullet lists for the checker. There is nothing in this data to reward them.
+- Do not chase a paragraph length. Short paragraphs, long paragraphs: no link with influence at a fixed length.
+- Structure is not an action on the results page, because its effect is small and was not exported from the report's model as a standalone target. It stays in "how your page compares".
+
+<CheckLink />
+
+## What we can't say
+
+- These are correlations inside bands, not a model. The linear model adds controls and finds the same small headings effect.
+- The structure counts come from the readability-extracted main content, which drops navigation and sidebars. A table in a sidebar is not counted. That is the right call for text influence, and it means the counts are lower than a view-source count.
+- A null correlation does not prove that tables do nothing. It says that in these pages, with this influence measure, tables did not go with higher influence. A table that holds the exact figure an answer quotes would show up as text overlap; the count of tables does not capture that.
+- The influence measure rewards paraphrasable prose. A format that an answer uses without quoting, like a comparison table it converts into a sentence, is at a disadvantage in the measure.
+
+## Outside this dataset
+
+<Outside>
+Google's AI features guidance lists "making sure that important content is available in textual form" among its SEO fundamentals, and asks that structured data "matches the visible text", but it does not recommend any particular page structure for AI Overviews. Nothing we found in the vendor documentation makes a claim about headings, lists or tables and AI citations.
+</Outside>
+
+## Methods
+
+For each metric and each length band, Spearman's rho between the metric and the influence percentile on pages with text, with a bootstrap 95% CI (400 resamples), and the median influence percentile by tertile of the metric. The weighted figure averages the band correlations by n (structure.json). Headings per 1,000 words is not defined under 100 words, so that band is suppressed for it. The model coefficient is from the refit in model_summary.json.
+
+## Related
+
+- [How long should a page be?](/posts/length)
+- [What kind of page wins?](/posts/page-types)
+- [What our model can and can't tell you](/posts/model)

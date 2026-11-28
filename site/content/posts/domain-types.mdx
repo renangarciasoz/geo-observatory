@@ -1,0 +1,80 @@
+---
+title: "Commercial sites get most of the citations. Encyclopedias get used the most."
+question: "Who gets cited?"
+takeaway: "Commercial sites are about two thirds of all citations. Encyclopedia pages are the number one source twice as often as news pages, and user-content platforms almost never have readable text."
+tags: [domain types, platforms, who gets cited]
+platforms: [all]
+updated: 2026-11-28
+order: 7
+data: [domain_types, unreadable]
+sources:
+  - title: "GEO Citation Lab, dataset and pipeline (GitHub)"
+    url: "https://github.com/yaojingang/GEOLab"
+    accessed: 2026-11-28
+  - title: "From Citation Selection to Citation Absorption (arXiv:2604.25707)"
+    url: "https://arxiv.org/abs/2604.25707"
+    accessed: 2026-11-28
+---
+
+## The question
+
+Which kinds of sites do AI answers cite, and which kinds do they actually use? Is it mostly big publishers and Wikipedia, or the long tail?
+
+## The short answer
+
+Commercial sites take <Val f="domain_types" p="groups[domain_type=commercial&platform=all].share_of_citations.value" d={1} />% of all citations. Nonprofits <Val f="domain_types" p="groups[domain_type=nonprofit&platform=all].share_of_citations.value" d={1} />%, news media <Val f="domain_types" p="groups[domain_type=news_media&platform=all].share_of_citations.value" d={1} />%, academic sites <Val f="domain_types" p="groups[domain_type=academic&platform=all].share_of_citations.value" d={1} />%, government <Val f="domain_types" p="groups[domain_type=government&platform=all].share_of_citations.value" d={1} />%, encyclopedias <Val f="domain_types" p="groups[domain_type=encyclopedia&platform=all].share_of_citations.value" d={1} />%. Being used is a different ranking: encyclopedia pages with text were the number one source <Pct f="domain_types" p="groups[domain_type=encyclopedia&platform=all].top_source_rate" /> of the time, commercial pages <Pct f="domain_types" p="groups[domain_type=commercial&platform=all].top_source_rate" />, news pages <Pct f="domain_types" p="groups[domain_type=news_media&platform=all].top_source_rate" />.
+
+## The data
+
+<Chart id="domain-types-share" />
+
+"Commercial" is the catch-all in the dataset's rule list: anything not matched as an encyclopedia, an academic or government domain, a nonprofit, a news outlet, a user-content platform or one of a few named tech companies. So the two-thirds is best read as "regular websites". The point stands: AI answers are not built mostly from institutional sources.
+
+<Chart id="domain-types-top" />
+
+Top-source rates are computed on pages with text, so the groups are smaller than the citation counts. Encyclopedia pages lead, and the interval is clear of the commercial rate. News pages trail. Government and academic pages sit in between with wide intervals.
+
+<Chart id="unreadable-domain-types" />
+
+The third chart is the one that explains a lot of the second. User-content platforms, the forums and social sites, were unreadable in <Pct f="unreadable" p="by_domain_type[domain_type=ugc_platform].unreadable" d={1} /> of cases: the fetch failed or the page had no server-side text. News media was unreadable <Pct f="unreadable" p="by_domain_type[domain_type=news_media].unreadable" d={1} /> of the time, often paywalls and bot protection. Encyclopedias were readable almost always. A page that cannot be read cannot have its text in the answer, so its measured influence is low by construction.
+
+The per-platform cut, in the data file, shows the same ordering on each platform with one notable difference from the report: ChatGPT cites encyclopedias far more often than the other two.
+
+## What it looks like on a real page
+
+<Example>
+An answer about "how long does a tax refund take" links a government page, a national newspaper's explainer, two tax-software blogs and a forum thread. The government page is the one with the dates and the exact wording the answer uses. The newspaper's explainer is behind a registration wall and the crawler got the wall. The forum thread is a login page to the crawler. The two blogs are long, readable, and each contributes a sentence.
+
+The citation list says five sources. The text of the answer came from two.
+</Example>
+
+## What to do about it
+
+- If you run a commercial site, the field is yours: most citations go to regular sites. The question is whether the answer uses you, and that is the length, definition and comparison story from the other posts.
+- If your content lives on a user-content platform, understand that in this data it almost never contributed text. The citation shows; the content does not.
+- If you publish news behind a wall, the crawler often got the wall. The blockers block in the checker shows whether that is happening to a given page.
+
+<CheckLink />
+
+## What we can't say
+
+- Domain types come from a short rule list on hostnames. "commercial" is a leftover category and "news_media" catches anything with "news" in the host. Finer labels would change the small groups.
+- The dataset cannot say why a platform picks an encyclopedia page over a commercial one. Only what happens after.
+- The unreadable share depends on the dataset's crawler, which used a browser user agent and a Playwright fallback. A different crawler, or the platforms' own crawlers, might read more.
+- Groups under 30 citations are not published; the "research" type on ChatGPT is one.
+
+## Outside this dataset
+
+<Outside>
+The paper behind the dataset reports 21,143 valid search-layer citations and 18,151 successfully fetched pages out of 23,745 citation records, which is the same readability gap seen here from the other side. It does not break citations down by domain type; that is this analysis's cut.
+</Outside>
+
+## Methods
+
+Citations grouped by domain type and platform (domain_types.json). Share of citations is the group's count over the platform's total, no CI. Top-source rate and unreadable share carry bootstrap 95% CIs. Unreadable reasons by domain type from unreadable.json. Groups under 30 citations are suppressed and listed.
+
+## Related
+
+- [The 30% we can't read](/posts/unreadable)
+- [What does ChatGPT reward?](/posts/platforms)
+- [Does SEO help?](/posts/seo)

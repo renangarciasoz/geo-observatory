@@ -1,0 +1,73 @@
+---
+title: "What our model can and can't tell you"
+question: "Why is there no score?"
+takeaway: "The linear model explains about a fifth of the variation in influence. The logistic model is only a little better than chance at picking the top source. That is why the checker shows a checklist, not a number."
+tags: [model, limitations, score]
+platforms: [all]
+updated: 2026-11-28
+order: 12
+data: [model_summary, format_effects]
+sources:
+  - title: "GEO Citation Lab, dataset and pipeline (GitHub)"
+    url: "https://github.com/yaojingang/GEOLab"
+    accessed: 2026-11-28
+  - title: "From Citation Selection to Citation Absorption (arXiv:2604.25707)"
+    url: "https://arxiv.org/abs/2604.25707"
+    accessed: 2026-11-28
+---
+
+## The question
+
+People ask the checker for a score: a number from 0 to 100 that says how likely a page is to be cited. The data behind the site has two models. Why not use them for that?
+
+## The short answer
+
+Because they are not good enough to be a prediction, and they were never fit to predict citation at all. The linear model on the influence percentile has an R squared of <Val f="model_summary" p="linear.r2" d={2} />: about a fifth of the variation in how much an answer leans on a cited page is explained by everything we can measure about the page. The logistic model on being the number one source, at a threshold set to the base rate, has an accuracy of <Val f="model_summary" p="logistic.accuracy" d={1} mul={100} />% and a precision of <Val f="model_summary" p="logistic.precision" d={1} mul={100} />%, against a base rate of <Val f="model_summary" p="logistic.base_rate" d={1} mul={100} />%. And both models only ever saw pages that were already cited.
+
+## The data
+
+<Chart id="model-coefficients" />
+
+The linear model: influence percentile on log words, Domain Rating, headings per 1,000 words, five format flags, platform, industry and domain type, fit on <Val f="model_summary" p="n" k="int" /> pages with text and a Domain Rating. Length is worth <Val f="model_summary" p="linear.coefficients[term=log_words].estimate" d={1} /> points per tenfold increase. Headings per 1,000 words, <Val f="model_summary" p="linear.coefficients[term=headings_per_1k].estimate" d={2} /> per heading. A definition <Val f="format_effects" p="[term=definition].estimate" d={1} k="signed" />, a comparison <Val f="format_effects" p="[term=comparison].estimate" d={1} k="signed" />, numbers <Val f="format_effects" p="[term=numbers].estimate" d={1} k="signed" />, Domain Rating <Val f="model_summary" p="linear.coefficients[term=domain_rating].estimate" d={3} k="signed" /> per point. Adjusted R squared <Val f="model_summary" p="linear.adj_r2" d={2} />.
+
+The logistic model, same predictors, on whether the page was the number one source of its answer. Deviance drops from <Val f="model_summary" p="logistic.null_deviance" k="int" /> to <Val f="model_summary" p="logistic.deviance" k="int" />, a small share. With the threshold at the base rate, it catches <Val f="model_summary" p="logistic.sensitivity" d={1} mul={100} />% of real top sources and is right <Val f="model_summary" p="logistic.precision" d={1} mul={100} />% of the time when it says "top source". Better than picking at random, which would be right <Val f="model_summary" p="logistic.base_rate" d={1} mul={100} />% of the time, and nowhere near a tool you would trust with a yes or no.
+
+Both models were fit in R for the report and refit in TypeScript for this site with the same specification. The two agree to the third decimal, which is why the site can refresh the numbers without touching the original analysis.
+
+## What a score would be
+
+<Example>
+Suppose we built one anyway: take the linear model, plug in a page's length, headings, formats, give it the industry, and read off a predicted percentile. A 1,500-word page with a definition and a comparison and 8 headings per 1,000 words might come out at the 65th percentile. What that number would mean: among pages that were already cited, pages like this one had, on average, that much influence, with four fifths of the variation unexplained. What a reader would hear: "my page has a 65% chance". Those are not the same claim, and the second one is false.
+</Example>
+
+## What the checker shows instead
+
+- A checklist: how many of the seven technical blockers fired, and how many of the six data-backed checks pass. Two counts, no weights.
+- An action only when the page is outside the top-source range for a metric and the model has a measured effect for that metric, with the effect size and its interval on the card. Today that is length, definitions and comparisons.
+- Everything else as context: where the page sits against the top sources of its length band, without a good or bad colour.
+- A separate, dashed block for the things the dataset did not measure at all.
+
+<CheckLink>See the checklist for your page</CheckLink>
+
+## What we can't say
+
+- Anything about pages that were never cited. The models describe influence among cited pages. The step before, getting picked, is not in the data. A score built on these models would be silent on the thing people most want to know.
+- Anything causal. The coefficients are associations in one snapshot. Making a page longer may or may not change how an answer uses it; the data cannot test the intervention.
+- Anything precise. With R squared around 0.22, a predicted percentile for one page comes with an error band wide enough to cover most of the scale.
+- Anything outside English pages, three platforms and 2026.
+
+## Outside this dataset
+
+<Outside>
+The paper behind the dataset describes its own results as descriptive: the central finding is that citation breadth and citation depth diverge across platforms, and it proposes measuring absorption as a separate outcome. It does not offer a predictive score either. We have not found a published model that predicts AI citation from page features with reported accuracy; if one exists, it is not cited here because we could not verify it.
+</Outside>
+
+## Methods
+
+Both models are refit by site/scripts/research/build.ts from the cleaned table: ordinary least squares on the influence percentile in points, and logistic regression by iteratively reweighted least squares on the top-source flag, with the same rows and predictors as analysis/class_project.R section 7. Reference levels for the categorical controls are alphabetical, as in R. The confusion matrix uses the base rate as the threshold, as in the report (model_summary.json).
+
+## Related
+
+- [What makes the number one source?](/posts/top-source)
+- [Which formats help?](/posts/formats)
+- [Does SEO help?](/posts/seo)
