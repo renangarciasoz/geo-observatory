@@ -1,0 +1,23 @@
+[
+  {
+    "platform": "chatgpt",
+    "answers": 594,
+    "citations": 4421,
+    "sources_per_answer": 7.4428,
+    "median_influence": 0.2512
+  },
+  {
+    "platform": "google",
+    "answers": 555,
+    "citations": 8388,
+    "sources_per_answer": 15.1135,
+    "median_influence": 0.0324
+  },
+  {
+    "platform": "perplexity",
+    "answers": 602,
+    "citations": 10528,
+    "sources_per_answer": 17.4884,
+    "median_influence": 0.02
+  }
+]

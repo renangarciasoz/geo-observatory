@@ -1,0 +1,14 @@
+[
+  {
+    "platform": "chatgpt",
+    "cor_dr_influence": -0.1008
+  },
+  {
+    "platform": "google",
+    "cor_dr_influence": -0.1681
+  },
+  {
+    "platform": "perplexity",
+    "cor_dr_influence": -0.1617
+  }
+]

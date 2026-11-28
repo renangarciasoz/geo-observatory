@@ -1,0 +1,20 @@
+[
+  {
+    "name": "article",
+    "file": "article.html",
+    "title": "Running shoes: how to choose",
+    "question": "How do I choose running shoes?"
+  },
+  {
+    "name": "thin",
+    "file": "thin.html",
+    "title": "Hello",
+    "question": ""
+  },
+  {
+    "name": "listing",
+    "file": "listing.html",
+    "title": "Best laptops of 2026 compared",
+    "question": "Which laptop should I buy?"
+  }
+]

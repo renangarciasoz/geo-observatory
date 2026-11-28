@@ -1,0 +1,47 @@
+[
+  {
+    "term": "numbers",
+    "estimate": -2.1314,
+    "std.error": 0.0046,
+    "statistic": -4.6105,
+    "p.value": 4.0598e-06,
+    "conf.low": -3.0375,
+    "conf.high": -1.2252
+  },
+  {
+    "term": "definition",
+    "estimate": 2.3986,
+    "std.error": 0.0042,
+    "statistic": 5.648,
+    "p.value": 1.6611e-08,
+    "conf.low": 1.5662,
+    "conf.high": 3.2311
+  },
+  {
+    "term": "howto",
+    "estimate": -0.8609,
+    "std.error": 0.0042,
+    "statistic": -2.0595,
+    "p.value": 0.0395,
+    "conf.low": -1.6803,
+    "conf.high": -0.0415
+  },
+  {
+    "term": "comparison",
+    "estimate": 2.5053,
+    "std.error": 0.0041,
+    "statistic": 6.1423,
+    "p.value": 8.4009e-10,
+    "conf.low": 1.7058,
+    "conf.high": 3.3048
+  },
+  {
+    "term": "qa format",
+    "estimate": 0.8565,
+    "std.error": 0.0081,
+    "statistic": 1.0588,
+    "p.value": 0.2897,
+    "conf.low": -0.7292,
+    "conf.high": 2.4423
+  }
+]

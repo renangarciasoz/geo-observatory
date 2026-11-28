@@ -1,0 +1,137 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { Container, PageTitle } from "@/components/ui";
+import { benchmarks } from "@/lib/benchmarks";
+import { DATA_URL, REPO_URL } from "@/components/SiteFooter";
+
+export const metadata: Metadata = {
+  title: "Methodology",
+  description: "Where the data comes from, how influence is measured, and how the checker measures your page.",
+};
+
+const TOC = [
+  ["data", "Data"],
+  ["cleaning", "Cleaning"],
+  ["influence", "How influence is measured"],
+  ["percentiles", "Percentiles within platform"],
+  ["checker", "How the checker measures your page"],
+  ["limitations", "Limitations"],
+];
+
+function H2({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <h2 id={id} className="scroll-mt-24 text-2xl font-semibold tracking-tight">
+      {children}
+    </h2>
+  );
+}
+
+export default function MethodologyPage() {
+  return (
+    <Container className="py-8 sm:py-12">
+      <PageTitle title="Methodology" lede="Short version of how the numbers on this site were made, and what they can and can't say." />
+
+      <nav aria-label="On this page" className="mb-10 text-sm text-muted">
+        <ul className="flex flex-wrap gap-x-4 gap-y-1">
+          {TOC.map(([id, label]) => (
+            <li key={id}>
+              <a href={`#${id}`} className="hover:text-text">
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div className="space-y-12 text-base leading-7">
+        <section className="space-y-3">
+          <H2 id="data">Data</H2>
+          <p>
+            The dataset is the 01-experiments release of{" "}
+            <a href={DATA_URL} className="underline underline-offset-2">
+              GEO Citation Lab
+            </a>
+            , licensed CC BY 4.0. It covers 602 controlled prompts sent to ChatGPT, Google AI Overviews and Perplexity, with 23,745 citation records and 72 extracted features per record. One row is one cited page inside one answer.
+          </p>
+          <p>
+            The pipeline fetched each cited page, kept the main content block (python readability), and measured it: word count, headings, paragraphs, lists, tables, images, links, and five content formats found with text patterns (numbers, definition, how-to steps, comparison, Q&amp;A). The paper behind the dataset is &ldquo;From Citation Selection to Citation Absorption&rdquo; (arXiv:2604.25707).
+          </p>
+          <p>
+            The analysis was a UCLA Data Visualization class project, written in R. The code is in the{" "}
+            <a href={REPO_URL} className="underline underline-offset-2">
+              repository
+            </a>
+            . This site only publishes aggregates from it.
+          </p>
+        </section>
+
+        <section className="space-y-3">
+          <H2 id="cleaning">Cleaning</H2>
+          <ul className="list-disc space-y-2 pl-5">
+            <li>5,594 pages failed to download and 635 came back empty. Another 1,000 or so were YouTube pages where only the footer was read. Their page metrics were stored as zeros. We set them to missing instead (7,224 rows), and they stay out of every page-level result.</li>
+            <li>408 Chinese-language pages were dropped. The format patterns and word counts are built for English.</li>
+            <li>Domain Rating was joined by domain from DataForSEO lookups (91.8% of rows matched) and rescaled from 0 to 1,000 to the usual 0 to 100. Backlink and traffic columns were empty and dropped.</li>
+            <li>Two parsing errors were set to missing: list density above 5 and average sentences over 100 words.</li>
+            <li>Industry is known for six question sets (commerce, finance, healthcare, local, news, technology). 28% of rows have no industry and are left out of industry comparisons only.</li>
+          </ul>
+        </section>
+
+        <section className="space-y-3">
+          <H2 id="influence">How influence is measured</H2>
+          <p>
+            The dataset scores each cited page by how much of the answer it seems to have shaped. The score is a weighted sum of five parts: how many times the answer links to the page (20%), how early the first link appears (15%), how many answer paragraphs link to it (20%), TF-IDF cosine similarity between page text and answer text (25%), and shared two- and three-word phrases (20%).
+          </p>
+          <p>
+            Those five parts are never used as predictors in the analysis. They are the outcome. Everything on this site relates page features (length, structure, formats, authority) to that outcome.
+          </p>
+          <p>
+            &ldquo;Top source&rdquo; means the page with the highest influence score among the sources of one answer. About {Math.round(benchmarks.top_source_rate * 100)}% of pages with text were the top source of their answer.
+          </p>
+        </section>
+
+        <section className="space-y-3">
+          <H2 id="percentiles">Percentiles within platform</H2>
+          <p>
+            ChatGPT cites about 7 sources per answer and Perplexity about 17, so a raw influence score of 0.1 means something different on each. Every result on this site uses the page&apos;s percentile within its platform (0 = least influential cited page on that platform, 100 = most). After that, a 60th-percentile page on ChatGPT and a 60th-percentile page on Perplexity are comparable.
+          </p>
+        </section>
+
+        <section className="space-y-3">
+          <H2 id="checker">How the checker measures your page</H2>
+          <ul className="list-disc space-y-2 pl-5">
+            <li>We fetch the page server side with a plain HTTP request and a transparent user agent, no JavaScript, 10 seconds and 3 MB at most, following up to 3 redirects. Private and internal addresses are refused.</li>
+            <li>We take the main content block with Mozilla&apos;s Readability. The dataset used the Python readability library. They are two implementations of the same idea and draw slightly different boundaries on some pages, so we show ranges, not exact ranks.</li>
+            <li>We count what the dataset counted, with the same text patterns: a definition is a sentence containing &ldquo;is a&rdquo;, &ldquo;refers to&rdquo;, &ldquo;defined as&rdquo; or &ldquo;means&rdquo;; a comparison contains &ldquo;vs&rdquo;, &ldquo;versus&rdquo;, &ldquo;compared to&rdquo; or &ldquo;difference between&rdquo;; and so on. Words are runs of two or more letters.</li>
+            <li>We compare your numbers with pages in the same length band (under 100, 100 to 500, 500 to 1k, 1k to 2k, 2k to 5k, 5k+ words) and, if you picked one, the same industry. &ldquo;Top sources&rdquo; are the number one sources; the middle half is their 25th to 75th percentile. Groups with fewer than {benchmarks.min_group_size} top sources fall back to all industries, and the page says so.</li>
+            <li>The page type is the closest of the three clusters on length and headings per 1,000 words. The original clustering also used Domain Rating, formats and title match, so this is an approximation.</li>
+            <li>The page body is parsed in memory and dropped. We don&apos;t log URLs or page content. The benchmarks were built on {benchmarks.generated_at} from {benchmarks.rows_with_content.toLocaleString("en-US")} pages with text.</li>
+          </ul>
+        </section>
+
+        <section className="space-y-3">
+          <H2 id="limitations">Limitations</H2>
+          <ul className="list-disc space-y-2 pl-5">
+            <li><strong>Only cited pages.</strong> The dataset has no pages that were never cited. It explains what influential pages look like once cited, not what gets a page picked.</li>
+            <li><strong>Correlation, not causation.</strong> The model explains about a fifth of the variation in influence. Pages with definitions are also longer, from certain sites, on certain topics. The adjusted effects are small next to length.</li>
+            <li><strong>One snapshot.</strong> 602 prompts, collected once in 2026. Platforms change how they cite.</li>
+            <li><strong>English only.</strong> Chinese pages were dropped and the format patterns are English.</li>
+            <li><strong>A text-based score can&apos;t see video.</strong> YouTube was the most cited domain in the data and has no measurable text, so it was dropped. The checker refuses video URLs for the same reason.</li>
+            <li><strong>Blocked pages.</strong> About a quarter of cited pages blocked the dataset&apos;s crawler. The checker uses a transparent user agent, so more sites will block it than blocked the dataset.</li>
+          </ul>
+          <p className="text-muted">
+            Questions about the method belong in the{" "}
+            <a href={`${REPO_URL}/issues`} className="underline underline-offset-2">
+              repository issues
+            </a>
+            . The{" "}
+            <Link href="/about" className="underline underline-offset-2">
+              about page
+            </Link>{" "}
+            has the attribution.
+          </p>
+        </section>
+      </div>
+    </Container>
+  );
+}

@@ -1,0 +1,212 @@
+[
+  {
+    "category": "commerce",
+    "format": "comparison",
+    "FALSE": 0.0522,
+    "TRUE": 0.0725,
+    "lift": 1.3902
+  },
+  {
+    "category": "commerce",
+    "format": "definition",
+    "FALSE": 0.038,
+    "TRUE": 0.0644,
+    "lift": 1.6925
+  },
+  {
+    "category": "commerce",
+    "format": "howto",
+    "FALSE": 0.0532,
+    "TRUE": 0.0628,
+    "lift": 1.1805
+  },
+  {
+    "category": "commerce",
+    "format": "numbers",
+    "FALSE": 0.0351,
+    "TRUE": 0.0623,
+    "lift": 1.7749
+  },
+  {
+    "category": "commerce",
+    "format": "qa format",
+    "FALSE": 0.0572,
+    "TRUE": 0.053,
+    "lift": 0.9266
+  },
+  {
+    "category": "finance",
+    "format": "comparison",
+    "FALSE": 0.0421,
+    "TRUE": 0.0901,
+    "lift": 2.1401
+  },
+  {
+    "category": "finance",
+    "format": "definition",
+    "FALSE": 0.0318,
+    "TRUE": 0.0814,
+    "lift": 2.5638
+  },
+  {
+    "category": "finance",
+    "format": "howto",
+    "FALSE": 0.0455,
+    "TRUE": 0.0898,
+    "lift": 1.9736
+  },
+  {
+    "category": "finance",
+    "format": "numbers",
+    "FALSE": 0.0281,
+    "TRUE": 0.0633,
+    "lift": 2.2527
+  },
+  {
+    "category": "finance",
+    "format": "qa format",
+    "FALSE": 0.0539,
+    "TRUE": 0.0667,
+    "lift": 1.2375
+  },
+  {
+    "category": "healthcare",
+    "format": "comparison",
+    "FALSE": 0.0592,
+    "TRUE": 0.0881,
+    "lift": 1.4894
+  },
+  {
+    "category": "healthcare",
+    "format": "definition",
+    "FALSE": 0.0435,
+    "TRUE": 0.0798,
+    "lift": 1.8345
+  },
+  {
+    "category": "healthcare",
+    "format": "howto",
+    "FALSE": 0.061,
+    "TRUE": 0.0833,
+    "lift": 1.3656
+  },
+  {
+    "category": "healthcare",
+    "format": "numbers",
+    "FALSE": 0.0409,
+    "TRUE": 0.0722,
+    "lift": 1.7653
+  },
+  {
+    "category": "healthcare",
+    "format": "qa format",
+    "FALSE": 0.0665,
+    "TRUE": 0.0781,
+    "lift": 1.1744
+  },
+  {
+    "category": "local",
+    "format": "comparison",
+    "FALSE": 0.0548,
+    "TRUE": 0.0767,
+    "lift": 1.3996
+  },
+  {
+    "category": "local",
+    "format": "definition",
+    "FALSE": 0.0428,
+    "TRUE": 0.0728,
+    "lift": 1.6998
+  },
+  {
+    "category": "local",
+    "format": "howto",
+    "FALSE": 0.0587,
+    "TRUE": 0.0655,
+    "lift": 1.1158
+  },
+  {
+    "category": "local",
+    "format": "numbers",
+    "FALSE": 0.05,
+    "TRUE": 0.0654,
+    "lift": 1.308
+  },
+  {
+    "category": "local",
+    "format": "qa format",
+    "FALSE": 0.0614,
+    "TRUE": 0.0617,
+    "lift": 1.0049
+  },
+  {
+    "category": "news",
+    "format": "comparison",
+    "FALSE": 0.0371,
+    "TRUE": 0.1054,
+    "lift": 2.841
+  },
+  {
+    "category": "news",
+    "format": "definition",
+    "FALSE": 0.019,
+    "TRUE": 0.0907,
+    "lift": 4.7737
+  },
+  {
+    "category": "news",
+    "format": "howto",
+    "FALSE": 0.036,
+    "TRUE": 0.0872,
+    "lift": 2.4222
+  },
+  {
+    "category": "news",
+    "format": "numbers",
+    "FALSE": 0.0138,
+    "TRUE": 0.0785,
+    "lift": 5.6884
+  },
+  {
+    "category": "news",
+    "format": "qa format",
+    "FALSE": 0.0538,
+    "TRUE": 0.0338,
+    "lift": 0.6279
+  },
+  {
+    "category": "technology",
+    "format": "comparison",
+    "FALSE": 0.0768,
+    "TRUE": 0.1141,
+    "lift": 1.4847
+  },
+  {
+    "category": "technology",
+    "format": "definition",
+    "FALSE": 0.0611,
+    "TRUE": 0.1052,
+    "lift": 1.7218
+  },
+  {
+    "category": "technology",
+    "format": "howto",
+    "FALSE": 0.0818,
+    "TRUE": 0.1074,
+    "lift": 1.3123
+  },
+  {
+    "category": "technology",
+    "format": "numbers",
+    "FALSE": 0.0639,
+    "TRUE": 0.1019,
+    "lift": 1.5947
+  },
+  {
+    "category": "technology",
+    "format": "qa format",
+    "FALSE": 0.0949,
+    "TRUE": 0.0884,
+    "lift": 0.9315
+  }
+]
