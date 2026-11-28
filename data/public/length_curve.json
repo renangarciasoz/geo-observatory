@@ -1,0 +1,110 @@
+[
+  {
+    "platform": "chatgpt",
+    "length_band": "<100",
+    "median_pct": 0.3419,
+    "pages": 527
+  },
+  {
+    "platform": "chatgpt",
+    "length_band": "100-500",
+    "median_pct": 0.4856,
+    "pages": 632
+  },
+  {
+    "platform": "chatgpt",
+    "length_band": "500-1k",
+    "median_pct": 0.5713,
+    "pages": 668
+  },
+  {
+    "platform": "chatgpt",
+    "length_band": "1k-2k",
+    "median_pct": 0.6122,
+    "pages": 654
+  },
+  {
+    "platform": "chatgpt",
+    "length_band": "2k-5k",
+    "median_pct": 0.6574,
+    "pages": 460
+  },
+  {
+    "platform": "chatgpt",
+    "length_band": "5k+",
+    "median_pct": 0.5894,
+    "pages": 239
+  },
+  {
+    "platform": "google",
+    "length_band": "<100",
+    "median_pct": 0.3545,
+    "pages": 1089
+  },
+  {
+    "platform": "google",
+    "length_band": "100-500",
+    "median_pct": 0.5425,
+    "pages": 984
+  },
+  {
+    "platform": "google",
+    "length_band": "500-1k",
+    "median_pct": 0.6479,
+    "pages": 1153
+  },
+  {
+    "platform": "google",
+    "length_band": "1k-2k",
+    "median_pct": 0.7398,
+    "pages": 1260
+  },
+  {
+    "platform": "google",
+    "length_band": "2k-5k",
+    "median_pct": 0.7917,
+    "pages": 933
+  },
+  {
+    "platform": "google",
+    "length_band": "5k+",
+    "median_pct": 0.862,
+    "pages": 358
+  },
+  {
+    "platform": "perplexity",
+    "length_band": "<100",
+    "median_pct": 0.384,
+    "pages": 1903
+  },
+  {
+    "platform": "perplexity",
+    "length_band": "100-500",
+    "median_pct": 0.5747,
+    "pages": 1220
+  },
+  {
+    "platform": "perplexity",
+    "length_band": "500-1k",
+    "median_pct": 0.6697,
+    "pages": 1231
+  },
+  {
+    "platform": "perplexity",
+    "length_band": "1k-2k",
+    "median_pct": 0.7232,
+    "pages": 1386
+  },
+  {
+    "platform": "perplexity",
+    "length_band": "2k-5k",
+    "median_pct": 0.7736,
+    "pages": 1049
+  },
+  {
+    "platform": "perplexity",
+    "length_band": "5k+",
+    "median_pct": 0.8001,
+    "pages": 367
+  }
+]

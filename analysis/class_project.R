@@ -20,6 +20,7 @@ library(visdat)
 library(janitor)
 library(corrplot)
 library(broom)
+library(jsonlite)
 
 # -----------------------------------------------------------------------------
 # 2. Data acquisition and audit
@@ -657,6 +658,29 @@ ggsave("analysis/reports/fig6_clusters.png", width = 9, height = 4, dpi = 300)
 # -----------------------------------------------------------------------------
 # 9. Export for the public site
 # -----------------------------------------------------------------------------
-# TODO: write aggregated, non-row-level summaries to data/public
-#       (CSV and JSON via jsonlite), for the future site.
-# TODO: include a small metadata file: source, snapshot date, row counts.
+# -----------------------------------------------------------------------------
+# 9. Export for the public site
+# -----------------------------------------------------------------------------
+platform_summary <- geo %>%
+  group_by(platform) %>%
+  summarise(answers = n_distinct(record_id), citations = n(),
+            sources_per_answer = citations / answers,
+            median_influence = median(influence_score))
+
+dr_correlation <- geo %>%
+  filter(has_content) %>%
+  group_by(platform) %>%
+  summarise(cor_dr_influence = cor(domain_rating, influence_pct, use = "complete.obs"))
+
+length_curve <- geo %>%
+  filter(has_content) %>%
+  group_by(platform, length_band) %>%
+  summarise(median_pct = median(influence_pct), pages = n(), .groups = "drop")
+
+write_json(platform_summary, "data/public/platform_summary.json", pretty = TRUE)
+write_json(dr_correlation,   "data/public/dr_correlation.json",   pretty = TRUE)
+write_json(length_curve,     "data/public/length_curve.json",     pretty = TRUE)
+write_json(coefs,            "data/public/format_effects.json",   pretty = TRUE)
+write_json(lift,             "data/public/industry_format_lift.json", pretty = TRUE)
+write_json(cluster_profile,  "data/public/page_types.json",       pretty = TRUE)
+# - Aggregated tables for the future public site, one JSON per finding. No raw rows, only summaries.

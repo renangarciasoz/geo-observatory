@@ -1,0 +1,23 @@
+[
+  {
+    "cluster": "Long reference articles",
+    "influence": 0.711,
+    "words": 2772,
+    "dr": 56.1,
+    "headings": 3.8085
+  },
+  {
+    "cluster": "Thin pages",
+    "influence": 0.5786,
+    "words": 491,
+    "dr": 58.4,
+    "headings": 0
+  },
+  {
+    "cluster": "Focused, smaller sites",
+    "influence": 0.7294,
+    "words": 1174,
+    "dr": 31.3,
+    "headings": 9.1185
+  }
+]
