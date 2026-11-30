@@ -38,7 +38,7 @@ Why this exists: every Act and Declare result on the Agents tab says "not proven
 4. Fill each stratum in list order until the quota is met; the list id, the date, the filters and every drop reason are committed, so anyone can regenerate the same sample.
 5. Stop at the quota. No site is added by hand after the script runs; a site that fails during the study is replaced by the next one on the list, and the replacement is logged.
 
-**The pilot: ten sites, revised 2026-11-30 after the owner's first review, waiting for the owner's OK.** The first list had six `.gov` sites and one with reservations (`recreation.gov`). The owner dropped `recreation.gov` for its side-effect risk and asked for two more `.gov` sites to be swapped for public JavaScript-heavy sites with client-side routing, so H2 and the harness's JavaScript handling get tested. Public, no login needed for any task, robots.txt fetched 2026-11-30, none related to the owner's employer. Five of the ten are JavaScript-heavy; all six industries are covered.
+**The pilot: ten sites, approved by the owner on 2026-11-30.** The first list had six `.gov` sites and one with reservations (`recreation.gov`). The owner dropped `recreation.gov` for its side-effect risk and asked for two more `.gov` sites to be swapped for public JavaScript-heavy sites with client-side routing, so H2 and the harness's JavaScript handling get tested; then struck `openstreetmap.org` from the revised list because its robots.txt asks not to scrape, and the rule here is to honour a site's stated wish, not our reading of what counts as scraping. Public, no login needed for any task, robots.txt fetched 2026-11-30, none related to the owner's employer. Four of the ten are JavaScript-heavy; all six industries are covered.
 
 | # | Industry | Site | Rendering | robots.txt, 2026-11-30 | Why this one |
 | --- | --- | --- | --- | --- | --- |
@@ -48,12 +48,14 @@ Why this exists: every Act and Declare result on the Agents tab says "not proven
 | 4 | finance | `coingecko.com` (replaces `fdic.gov`) | JavaScript-heavy, client-side routing | allows `*` on coin and category pages; search, portfolios and alerts disallowed; declares `Content-Signal: ai-input=yes` | A real, heavily scripted finance site that says in its own robots.txt that AI input use is allowed. Tasks read public coin pages; nothing requires an account. |
 | 5 | healthcare | `medlineplus.gov` | server-rendered | allows `*`; feeds and widgets disallowed | Health topic pages with a clear structure. |
 | 6 | healthcare | `clinicaltrials.gov` | JavaScript-heavy (single-page app) | allows `*`, crawl-delay 1; `/search?` disallowed, so the task uses the study pages, not the search | A real SPA on public data. |
-| 7 | local | `openstreetmap.org` (replaces `recreation.gov`) | JavaScript-heavy map application | allows page views; search, edit, history, API and the data endpoints disallowed; the file asks not to scrape | A real client-rendered local-information app. Tasks are a handful of page views on the welcome, about and help pages and the map page, never the search or the API; the harness's crawl delay is raised to 10 seconds here. If the owner judges the "do not scrape" note to cover nine page views, strike it and the alternate below takes its place. |
+| 7 | local | `nps.gov` | server-rendered | allows `*`; `/search/` disallowed | Park pages with hours, fees and alerts. Back on the list after `openstreetmap.org` was struck (see the exclusion log). |
 | 8 | news | `propublica.org` | server-rendered | allows everything | The one large news site checked that disallows nothing. |
 | 9 | technology | `developer.mozilla.org` | server-rendered | allows `*`; `/api/` disallowed | Documentation pages with headings, tables and a search. |
 | 10 | technology | `demo.playwright.dev/todomvc` (replaces `nps.gov`) | JavaScript-heavy, single-page app with client-side routes | no file (allow all) | A pure client-rendered app made for browser automation: nothing exists in the server HTML, which is the sharpest test of H2 and of the harness's handling of client routing. |
 
-Still `.gov`: `investor.gov`, `medlineplus.gov`, `clinicaltrials.gov`. Alternates if one is struck: local, `nps.gov` (server-rendered, allows `*`); news, `en.wikinews.org` (Wikimedia; article pages allowed, special pages disallowed; server-rendered). Checked and excluded: `consumerfinance.gov` (its edge answered the robots request with a 403), `apnews.com`, `bbc.com`, `theguardian.com`, `npr.org`, `text.npr.org`, `theconversation.com` and `investopedia.com` (each disallows one or more agent fetchers or everything); `demo.vercel.store` (no longer deployed); `fdic.gov` and `nps.gov` (fine, swapped out to reduce the `.gov` share).
+Still `.gov`: `investor.gov`, `medlineplus.gov`, `clinicaltrials.gov`, `nps.gov`. Alternate if one is struck: news, `en.wikinews.org` (Wikimedia; article pages allowed, special pages disallowed; server-rendered).
+
+**Exclusion log, 2026-11-30.** `consumerfinance.gov`: its edge answered the robots request with a 403. `apnews.com`, `bbc.com`, `theguardian.com`, `npr.org`, `text.npr.org`, `theconversation.com`, `investopedia.com`: each disallows one or more agent fetchers, or everything. `demo.vercel.store`: no longer deployed. `recreation.gov`: struck by the owner for side-effect risk (reservations and a cart). `fdic.gov`: fine, swapped out to reduce the `.gov` share. `openstreetmap.org`: its robots.txt allows page views but asks, in a comment, not to scrape and says scraping leads to blocking; struck by the owner on the rule that a site's stated wish is honoured as stated, not as we would read it, even though the pilot would have made nine page views. The local JavaScript-heavy cell is therefore empty in the pilot and is filled in the full sample by the selection script.
 
 The pilot has one news site; the full sample fixes the balance through the quotas, within the constraint that most large news sites disallow the agent fetchers.
 
@@ -216,8 +218,8 @@ With it: `README.md` (columns, n, method, the model ids and the dates they ran),
 
 The order the owner set on 2026-11-30, each step gated on the one before:
 
-1. The transparency page `/benchmark` is live on the site, with the contact the owner names (done in code; the contact is the repository's issue tracker until the owner names another).
-2. The owner approves the revised ten-site list in section 2.
+1. The transparency page `/benchmark` is live on the site, with the official contact: an opt-out issue on the project repository, through a template that asks only for the domain. Done in code. An email alias may be added later.
+2. The owner approves the ten-site list in section 2. Approved 2026-11-30.
 3. The harness, the task generator and the grader are built and tested against local fixture pages only, with the kill switch, the three caps, the hard stops and the key redaction covered by tests, and a dry run on a locally served copy of this site. The fixture results go to the owner.
 4. The first live run is on `books.toscrape.com` and `automationexercise.com` only, the two practice sites: three tasks, three repeats, arms A, B and F. The harness stops; the owner sees the results and the measured cost per run and per arm.
 5. Only after that, the other eight sites, under the same caps.

@@ -91,8 +91,8 @@ export default function BenchmarkPage() {
 
         <h2 className="mt-8 text-2xl">Status</h2>
         <p>
-          As of 2026-11-30 the study is designed and nothing has run. The pilot, on ten sites, runs only after each site&apos;s robots.txt has been checked and the project owner has approved the
-          list and the budget. This page is updated when that changes.
+          As of 2026-11-30 the study is designed, the ten pilot sites and the budget are approved, and nothing has run yet: the harness is tested on local pages first, then two practice
+          sites, then the rest. This page is updated when that changes.
         </p>
       </div>
     </Container>

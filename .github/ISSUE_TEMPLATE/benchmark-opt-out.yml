@@ -1,0 +1,36 @@
+name: Benchmark opt out or question
+description: Remove your site from the agent benchmark, or ask about it
+title: "Benchmark: opt out <domain>"
+labels: [benchmark]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is the contact for the agent task benchmark described at
+        https://www.geo-observatory.com/benchmark. An opt-out needs only your
+        domain. The site is removed before the next run and any rows from it
+        are dropped from anything published. You do not need to say why.
+  - type: input
+    id: domain
+    attributes:
+      label: Domain
+      description: The site to remove, for example example.org
+      placeholder: example.org
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What do you want
+      options:
+        - Remove my site from the benchmark
+        - A question about the study
+    validations:
+      required: true
+  - type: textarea
+    id: note
+    attributes:
+      label: Anything else
+      description: Optional. Please do not include personal data.
+    validations:
+      required: false

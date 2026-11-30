@@ -39,14 +39,15 @@ export const BENCHMARK_TOKEN = "geo-observatory-benchmark";
 export const BENCHMARK_USER_AGENT = `${BENCHMARK_TOKEN}/0.1 (+https://www.geo-observatory.com/benchmark)`;
 
 /**
- * Where a site owner writes to opt out or ask about the study. Not a work
- * address. Until the owner names one, the repository's issue tracker, which
- * is public and watched.
+ * Where a site owner writes to opt out or ask about the study: an issue on
+ * the project repository, through the opt-out template
+ * (.github/ISSUE_TEMPLATE/benchmark-opt-out.yml), which asks only for the
+ * domain. Public and watched. Not a work address.
  */
 export const BENCHMARK_CONTACT = {
   label: "To opt out or ask a question",
-  text: "open an issue on the project repository",
-  href: `${REPO_URL}/issues/new?title=Benchmark%3A%20opt%20out%20or%20question`,
+  text: "open an opt-out issue on the project repository",
+  href: `${REPO_URL}/issues/new?template=benchmark-opt-out.yml`,
 };
 export const DATA_URL = "https://github.com/yaojingang/GEOLab";
 export const DATA_LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/";
