@@ -245,16 +245,22 @@ describe("accessibility tree preview", () => {
   it("lists landmarks, headings, images and controls as role and name, Playwright style", () => {
     const r = run("clean");
     const lines = treeLines(r.tree);
-    expect(lines[0]).toBe('- link "Skip to main content"');
-    expect(lines).toContain("- banner");
-    expect(lines).toContain('  - navigation "Primary"');
-    expect(lines).toContain('    - link "Home"');
-    expect(lines).toContain('  - navigation "Footer"');
-    expect(lines).toContain('  - heading level 1 "A clean page"');
-    expect(lines).toContain('  - searchbox "Search"');
-    expect(lines).toContain('  - checkbox "Remember me"');
-    expect(lines).toContain('  - button "Close"');
-    expect(lines.some((l) => l.includes("decoration"))).toBe(false);
+    // The whole tree is the failure message, so a missing line is easy to see.
+    const tree = `tree:\n${lines.join("\n")}`;
+    expect(lines[0], tree).toBe('- link "Skip to main content"');
+    for (const expected of [
+      "- banner",
+      '  - navigation "Primary"',
+      '    - link "Home"',
+      '  - navigation "Footer"',
+      '  - heading level 1 "A clean page"',
+      '  - searchbox "Search"',
+      '  - checkbox "Remember me"',
+      '  - button "Close"',
+    ]) {
+      expect(lines, tree).toContain(expected);
+    }
+    expect(lines.some((l) => l.includes("decoration")), tree).toBe(false);
     expect(r.tree.kind).toBe("approximate");
   });
 

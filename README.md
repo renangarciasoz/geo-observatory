@@ -68,6 +68,8 @@ The research aggregates that go beyond the class project (bootstrap confidence i
 
 `site/` is the public app: a URL-first checker that runs on a page and then on the whole site, twelve data-driven posts, the methodology and the published JSON files. How to run, test and deploy it is in `site/README.md`. The rules it follows for search engines and AI answers, with the evidence behind each one, are in `docs/seo-geo.md`.
 
+`site/` is the only npm package in the repository. The scripts under `scripts/` at the root run with `node` alone and have no dependencies, so there is no root `package.json` and no root lockfile: an empty one used to sit here and made `next build` warn about two lockfiles (it picks the workspace root from the outermost lockfile). If a root package ever appears, set `outputFileTracingRoot` in `site/next.config.ts` to the `site` directory instead.
+
 ## Phases
 
 | Phase | What | Status |
