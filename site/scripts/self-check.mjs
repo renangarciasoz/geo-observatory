@@ -5,7 +5,7 @@
 //   npm run self-check -- https://geo-observatory.com
 // Exit code 1 when any content page has a blocker or scores under the target
 // (SELF_CHECK_MIN, default 100).
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -17,10 +17,14 @@ if (!base.startsWith("http")) {
 const min = Number(process.env.SELF_CHECK_MIN ?? 100);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const routes = ["/", "/posts", "/methodology", "/about", "/glossary", "/site"];
-for (const f of readdirSync(path.join(root, "content", "posts")).filter((x) => x.endsWith(".mdx")).sort()) routes.push(`/posts/${f.replace(/\.mdx$/, "")}`);
-
 // Same rule as lib/pageKinds.ts: index, about and glossary pages are checked for blockers but not scored.
+// Explainer posts (frontmatter kind: explainer) are not held to the length band either (docs/seo-geo.md).
 const UTILITY = new Set(["/posts", "/site", "/about", "/glossary"]);
+for (const f of readdirSync(path.join(root, "content", "posts")).filter((x) => x.endsWith(".mdx")).sort()) {
+  const route = `/posts/${f.replace(/\.mdx$/, "")}`;
+  routes.push(route);
+  if (/^kind:\s*explainer/m.test(readFileSync(path.join(root, "content", "posts", f), "utf8"))) UTILITY.add(route);
+}
 const rows = [];
 for (const route of routes) {
   const target = `${base}${route}`;

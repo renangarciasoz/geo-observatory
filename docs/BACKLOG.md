@@ -20,7 +20,8 @@ Grouped by area. Each item: why (the finding behind it), acceptance criteria, la
 - Readiness score (2026-11-28): 0 to 100 per page and per site, weights equal to the measured effects up to the plateau band, a blocker gates it to 0, composition shown next to the number; site overview with the score distribution, the status bar, the site's medians against the top sources and the "your question" card; utility pages out of the site score; page identity ignores www and trailing slashes; `npm run self-check` (ADR 0023, amends ADR 0012).
 - Accessibility phase 1, spec (2026-11-30): `docs/accessibility.md` with how each agent reads pages (sourced), the People list (16 static and 6 rendered rules, WCAG 2.2 A and AA), the Agents list (Read 4, Act 9, Declare 5) with evidence, fix, severity, tag and source per rule, where each runs, and what is not checked; ADR 0024 (two sections outside the GEO score, no 0 to 100) and ADR 0025 (static on the server, browser in the CLI, measured spike before a server browser).
 - Accessibility phase 2, People checks (2026-11-30): `site/lib/a11y/` (criteria, ARIA roles, accessible names, 16 static rules, approximate tree, not-checked list), one fixture per rule under `tests/fixtures/a11y/`; the People tab on the results page grouped by criterion with evidence, the automation caveat with its two sourced figures, "What this doesn't check" collapsed, the tree preview labelled approximate; the same in the PDF; a pages-affected figure in the site overview; `npm run a11y -- <url> --render` for axe-core and the focus, obscured and reflow tests in Playwright. The score never reads it (test).
-- Accessibility phase 3, Agents checks (2026-11-30): Read 4 (server content, robots.txt for the four agent fetchers, one plain GET against a bot wall, reachable), Act 9 (names, clickable containers, icon-only, hover menus, forms, state in the URL, pagination, dialogs, label in name) and Declare 5 (WebMCP, llms.txt, markdown twin, API and agent cards, JSON-LD actions) in `site/lib/a11y/agents.ts` with six fixed probes and a host cache; one fixture per rule; the Agents tab with the tree first and unnamed controls marked, the tally "Read n of 4 · Act n of 9 · Declare n of 5" labelled not proven, every Act result labelled with its basis; the PDF and site-run lines; `Google-Agent` in the crawler list; the command line tool's rendered mode (DOM after JavaScript, computed tree, WebMCP after load); the local MCP server with `check_accessibility` and `get_accessibility_tree` (`docs/mcp.md`).
+- Accessibility phase 3, Agents checks (2026-11-30): Read 4 (server content, robots.txt for the four agent fetchers, one plain GET against a bot wall, reachable), Act 9 (names, clickable containers, icon-only, hover menus, forms, state in the URL, pagination, dialogs, label in name) and Declare 5 (WebMCP, llms.txt, markdown twin, API and agent cards, JSON-LD actions) in `site/lib/a11y/agents.ts` with six fixed probes and a host cache; one fixture per rule; the Agents tab with the tree first and unnamed controls marked, the tally "Read n of 4 · Act n of 9 · Declare n of 5" labelled not proven, every Act result labelled with its basis; the PDF and site-run lines; `Google-Agent` in the crawler list; the command line tool's rendered mode (DOM after JavaScript, computed tree, WebMCP after load); the local MCP server with `check_accessibility` and `get_accessibility_tree` (`docs/mcp.md`). Authoritative test run on the owner's machine after commit 191edd9: 21 files passed, 235 tests passed, 1 skipped, 0 failed.
+- Accessibility phase 4, content and dogfooding (2026-11-30): four explainer posts labelled "Explainer" with no dataset numbers, dated sources and generated tree previews (`<OwnTree>`, `content/trees.json`, `npm run trees`); the home section "Can people and agents use your site?" with three cards to a sample result; six glossary terms; the `check_url` WebMCP tool behind feature detection with a test for the missing API; `.github/workflows/accessibility.yml` and `npm run a11y:ci`, which fail on any STANDARD failure on five pages and list the rest in the job summary; `ALLOW_LOCAL_TARGETS=1` for loopback in CI; explainers out of the self-check score and the no-JS table rule.
 
 ## Analysis
 
@@ -204,13 +205,21 @@ Acceptance: a decision recorded in `docs/seo-geo.md`; `site/app/robots.ts` updat
 
 Label: site. Size: S.
 
-### Accessibility phases 4 and 5
+### Accessibility phase 5: the agent task benchmark
 
-Why: the spec, the People rules and the Agents rules are done (`docs/accessibility.md`, ADR 0024, ADR 0025, `docs/mcp.md`). What follows: phase 4 four explainer posts, our own site passing every STANDARD check in CI, WebMCP tools behind feature detection, a home section, glossary terms; phase 5 the agent task benchmark design and a pilot on ten approved sites.
+Why: phases 1 to 4 are done (`docs/accessibility.md`, ADR 0024, ADR 0025, `docs/mcp.md`). Every Act and Declare result still says "not proven" because nobody has measured whether passing them changes what an agent achieves. Phase 5 designs the benchmark (`docs/benchmark/design.md`: research question, about 200 sites across six industries, tasks, agents and cost, metrics, features, a logistic model with intervals, confounders, ethics) and runs a pilot with one agent on ten sites the owner approves. Nothing that costs money or touches a site runs before the owner sees the plan and the estimated cost.
 
-Acceptance: per phase as written in the plan of 2026-11-30; the readiness score never reads an accessibility result (test); every rule carries a tag, a source URL and a date (test).
+Acceptance: the design document complete and sourced; the pilot harness in `benchmark/`; a pilot report; if the pilot works, a dataset plan here.
 
-Label: site. Size: L.
+Label: research. Size: L.
+
+### Dogfooding follow-ups
+
+Why: the first CI run of `accessibility.yml` is the first time the site's own pages meet the browser rules; whatever it finds gets fixed and listed in `docs/accessibility.md` ("Dogfooding"). `content/trees.json` is generated on the owner's machine before the explainers show real trees.
+
+Acceptance: the job green on main; the dogfooding table updated; trees committed.
+
+Label: site. Size: S.
 
 ### Server-side browser for rendered checks: the measured spike
 

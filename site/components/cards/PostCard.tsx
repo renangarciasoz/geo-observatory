@@ -10,16 +10,19 @@ export interface PostCardProps {
   readingTime?: string;
   art?: ReactNode;
   eyebrow?: string;
+  /** An explainer gets the dashed card and an "Explainer" tag, so it never reads as a data finding. */
+  kind?: "finding" | "explainer";
 }
 
 /** A finding or post: illustration, tags, title, one-line takeaway, reading time. */
-export function PostCard({ href, title, takeaway, tags = [], readingTime, art, eyebrow }: PostCardProps) {
+export function PostCard({ href, title, takeaway, tags = [], readingTime, art, eyebrow, kind = "finding" }: PostCardProps) {
   return (
-    <Card href={href} as="article">
+    <Card href={href} as="article" tone={kind === "explainer" ? "dashed" : "default"}>
       {art && <div className="mb-3 text-text">{art}</div>}
       {eyebrow && <CardEyebrow>{eyebrow}</CardEyebrow>}
-      {tags.length > 0 && (
+      {(tags.length > 0 || kind === "explainer") && (
         <div className="mb-2 flex flex-wrap gap-1.5">
+          {kind === "explainer" && <Tag tone="accent">Explainer</Tag>}
           {tags.map((t) => (
             <Tag key={t}>{t}</Tag>
           ))}

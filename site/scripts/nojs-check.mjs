@@ -50,7 +50,9 @@ for (const r of routes) {
   if (!/<link[^>]+rel="canonical"/.test(html)) fail(r.path, "no canonical link");
   if (!/<html[^>]+lang="en"/.test(html)) fail(r.path, 'no lang="en"');
   if (!/application\/ld\+json/.test(html)) fail(r.path, "no JSON-LD");
-  if (r.post && !/<table/.test(html)) fail(r.path, "no table in the HTML (charts must ship their numbers)");
+  // Explainers carry no chart (docs/seo-geo.md); findings must ship every chart's numbers as a table.
+  const explainer = /data-kind="explainer"/.test(html);
+  if (r.post && !explainer && !/<table/.test(html)) fail(r.path, "no table in the HTML (charts must ship their numbers)");
   if (r.post && !/<time[^>]+datetime=/i.test(html)) fail(r.path, "no <time datetime>");
   console.log(`${routeFailures ? "     " : "ok   "}${r.path}`.padEnd(40), `${status} ${(html.length / 1024).toFixed(0)} KB`);
 }

@@ -36,6 +36,8 @@ const INTERACTIVE_ROLES = new Set([
 
 export function blockedHost(hostname) {
   const h = hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  // The CI job checks the built site on localhost (ALLOW_LOCAL_TARGETS=1, the same flag the checker takes); loopback only.
+  if (process.env.ALLOW_LOCAL_TARGETS === "1" && (h === "localhost" || h === "127.0.0.1" || h === "::1")) return false;
   if (h === "localhost" || h.endsWith(".localhost") || h.endsWith(".local") || h.endsWith(".internal")) return true;
   const v = isIP(h);
   if (v === 4) {
@@ -76,7 +78,7 @@ export function parseAriaSnapshot(yaml) {
 }
 
 /** Opens the page and gathers everything the rendered checks need. `webmcp: true` starts Chromium with the WebMCP testing flag. */
-export async function renderPage(url, { webmcp = true, people = true, log = () => {} } = {}) {
+export async function renderPage(url, { webmcp = true, people = true, waitFor = null, log = () => {} } = {}) {
   const { chromium } = require("playwright");
   const axePath = require.resolve("axe-core/axe.min.js");
   const browser = await chromium.launch({ args: webmcp ? ["--enable-features=WebMCPTesting"] : [] });
@@ -95,6 +97,8 @@ export async function renderPage(url, { webmcp = true, people = true, log = () =
   }, TOTAL_TIMEOUT_MS);
   try {
     await page.goto(url, { waitUntil: "load", timeout: NAV_TIMEOUT_MS });
+    // A results page fetches after load; the caller names the element that means "rendered".
+    if (waitFor) await page.waitForSelector(waitFor, { timeout: NAV_TIMEOUT_MS });
     await page.waitForTimeout(500);
     const html = await page.content();
     const yaml = await page.locator("body").ariaSnapshot();

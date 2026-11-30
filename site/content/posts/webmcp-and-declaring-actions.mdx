@@ -1,0 +1,117 @@
+---
+kind: explainer
+title: "WebMCP and declaring actions: what exists today"
+question: "Can a site tell an agent what it can do, and does anything read it?"
+takeaway: "Five conventions exist for a site to declare tools, files or endpoints to agents. One is a browser origin trial, one is a Google audit, three are unmerged drafts, and none has a measured effect. This site registers one tool as an experiment."
+tags: [webmcp, agents, explainer]
+platforms: [all]
+published: 2026-11-30
+updated: 2026-11-30
+order: 22
+data: []
+sources:
+  - title: "W3C Web Machine Learning Community Group, WebMCP (draft report)"
+    url: "https://webmachinelearning.github.io/webmcp/"
+    accessed: 2026-11-30
+  - title: "Chrome for Developers, WebMCP"
+    url: "https://developer.chrome.com/docs/ai/webmcp"
+    accessed: 2026-11-30
+  - title: "Chrome for Developers, WebMCP declarative API"
+    url: "https://developer.chrome.com/docs/ai/webmcp/declarative-api"
+    accessed: 2026-11-30
+  - title: "Chrome for Developers, Lighthouse agentic browsing"
+    url: "https://developer.chrome.com/docs/lighthouse/agentic-browsing"
+    accessed: 2026-11-30
+  - title: "Chrome for Developers, Lighthouse llms.txt audit"
+    url: "https://developer.chrome.com/docs/lighthouse/agentic-browsing/llms-txt"
+    accessed: 2026-11-30
+  - title: "llms.txt proposal, version 2.1"
+    url: "https://llmstxt.org/"
+    accessed: 2026-11-30
+  - title: "Google Search Central, AI features and your website"
+    url: "https://developers.google.com/search/docs/appearance/ai-features"
+    accessed: 2026-11-30
+  - title: "Model Context Protocol, SEP-2127 server cards (pull request)"
+    url: "https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2127"
+    accessed: 2026-11-30
+  - title: "Model Context Protocol, SEP-1649 server discovery"
+    url: "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1649"
+    accessed: 2026-11-30
+  - title: "Agent2Agent protocol specification"
+    url: "https://a2a-protocol.org/latest/specification/"
+    accessed: 2026-11-30
+  - title: "schema.org, potentialAction"
+    url: "https://schema.org/potentialAction"
+    accessed: 2026-11-30
+  - title: "Google Search Central blog, Farewell, Sitelinks Search Box"
+    url: "https://developers.google.com/search/blog/2024/10/sitelinks-search-box"
+    accessed: 2026-11-30
+---
+
+Declaring an action means a site saying, in a form a program can read, "here is something you can do here": search, book, check a page. An agent that finds the declaration can call it instead of guessing which button to press. This explainer goes through the five conventions the checker's Declare group looks for, says what each one is today and who reads it, and describes the one this site has adopted as an experiment. Nothing in it is a finding: every one of these is a draft, a trial or a convention, and none has a measured effect on anything.
+
+## The question
+
+Is there a standard way for a page to tell an agent what it can do, and does any agent read it yet? The short answer is that there are several drafts, one browser is trying one of them, and reading is still rare enough that the honest label for all of it is "not proven".
+
+## WebMCP: tools a page registers in the browser
+
+WebMCP is a proposal from a W3C community group. A page registers tools with the browser, either by annotating an HTML form with a tool name and description or by calling a script API, and an agent running in that browser can list and call them. The browser keeps the form visible and the person in control.
+
+<Outside>
+The specification is a draft community group report, not a standard ([WebMCP draft](https://webmachinelearning.github.io/webmcp/), checked 2026-11-30). Chrome runs an origin trial "from Chrome 149", with a flag for local development, and documents two APIs: a declarative one, where a form gets a tool name and a tool description and "the fields act as tool parameters", and an imperative one in script ([Chrome, WebMCP](https://developer.chrome.com/docs/ai/webmcp) and [declarative API](https://developer.chrome.com/docs/ai/webmcp/declarative-api), checked 2026-11-30). Chrome's own page lists the limits: the API is designed for a browser with a person in the loop, and "clients and browsers must visit a site directly to know if it has callable tools". No other browser ships it.
+</Outside>
+
+Two facts shape how the checker treats it. The declarative form is visible in the HTML, so the checker can see it without a browser. A tool registered by script is not, so without a browser the checker says "not detectable", never "none". With the browser rules on, it starts Chromium with the testing flag and looks for the API after load.
+
+This site registers one tool, behind feature detection: when the browser has the API, a `check_url` tool appears that calls the checker and returns the summary of a page. When the browser does not, nothing happens and the page is the same page. The tool is read-only; it stores nothing and changes nothing. It is listed as an experiment with a review date in the project's own SEO and GEO ledger, and the test suite checks that the page behaves the same with and without the API.
+
+## llms.txt: a file that describes the site
+
+The oldest of the five is a plain text file at the root of a site, with a heading, a summary and links to the pages worth reading. It is a proposal, not a standard, and the two readers that matter say different things about it.
+
+<Outside>
+The proposal is at version 2.1 and now recommends a link relation and a header so clients can find the file and a markdown version of each page ([llms.txt](https://llmstxt.org/), checked 2026-11-30). Google says the file is not needed for Google Search and does not change visibility either way ([AI features and your website](https://developers.google.com/search/docs/appearance/ai-features), checked 2026-11-28). Chrome's Lighthouse checks for it in its agentic browsing category and marks a missing file "not applicable", because "providing the file is optional at the moment" ([Lighthouse llms.txt audit](https://developer.chrome.com/docs/lighthouse/agentic-browsing/llms-txt), checked 2026-11-30).
+</Outside>
+
+The checker fetches the file, checks its shape, and reports it as present or "none found". It never fails a page for lacking one.
+
+## Markdown versions of pages
+
+The same proposal suggests serving each page's text as markdown at a sibling address and pointing at it with a link relation. The checker looks for the link, for the header, and for the sibling address. Nothing requires this and nothing is known to read it at scale; it is listed because it is cheap to detect and cheap to add.
+
+## API and agent descriptions at well-known paths
+
+For a site that has an API or an agent of its own, there are conventions for saying so at a fixed address. The checker probes a short fixed list, one request each, and names the draft each path comes from, because the paths have moved between drafts and none is final.
+
+<Outside>
+The Model Context Protocol has two open proposals for server discovery at a well-known path, with the path itself changed between revisions ([SEP-2127](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2127) and [SEP-1649](https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1649), both unmerged, checked 2026-11-30). The Agent2Agent protocol, now at the Linux Foundation, specifies an agent card at a well-known address ([A2A specification](https://a2a-protocol.org/latest/specification/), checked 2026-11-30).
+</Outside>
+
+This site has neither an API description nor an agent card at those paths, and the checker says "none found" for it, which is the right answer for a site whose API is one page check.
+
+## Actions in structured data
+
+The last convention is the oldest: a search action declared in the page's structured data, with a template an agent can fill. The schema is alive; the one big reader stopped using it.
+
+<Outside>
+schema.org defines `potentialAction` on any thing ([potentialAction](https://schema.org/potentialAction), checked 2026-11-30). Google stopped showing the sitelinks search box that read the search action in November 2024 and says sites need not remove the markup, since unsupported structured data causes no errors ([Farewell, Sitelinks Search Box](https://developers.google.com/search/blog/2024/10/sitelinks-search-box), checked 2026-11-30).
+</Outside>
+
+The checker reads the action and checks that its target is on the same host. It does not fetch the target: the Declare probes are a fixed list and nothing they find is followed.
+
+## What the site check page declares
+
+Here is what an agent sees on this site's own site-check page, controls only, generated by the checker's rules. The search form is the one thing on it an agent can act on; a declared tool would describe that form rather than replace it.
+
+<OwnTree page="/site" interactive />
+
+## What is not proven
+
+None of the five has a measured effect on whether an agent completes a task, finds a page or cites it. The checker reports each as an experiment with the label "not proven", counts them in a tally with no weights, and never fails a page for lacking one. If the benchmark this project is designing finds that declared tools change task success, this post changes. If it finds nothing, that is a finding too.
+
+## Terms used here
+
+WebMCP, the accessibility tree and the difference between a fetcher and an in-browser agent are in the glossary. The probe list, with the draft each path comes from, is in the project's accessibility documentation on GitHub.
+
+<CheckLink>See what your site declares</CheckLink>

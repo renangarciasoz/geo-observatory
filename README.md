@@ -43,7 +43,7 @@ geo-observatory/
     build_benchmarks.ts  builds data/public/benchmarks.json from the processed CSV
     crosscheck_features.py  runs the original feature code on the site's test fixtures
   site/                  Next.js app: the checker, site mode, the posts, the data pages (see site/README.md)
-  .github/workflows/     CI, planned
+  .github/workflows/     accessibility.yml: lint, types, tests, build, the site's own People and Agents checks on five pages, the no-JS check
 ```
 
 ## Getting the data
@@ -80,7 +80,7 @@ The research aggregates that go beyond the class project (bootstrap confidence i
 | 2 | Page checker and site mode: blockers, measured features, data-backed checks | Done, iterating |
 | 3 | SEO and GEO for the site itself, tagged and sourced (`docs/seo-geo.md`) | Phase 1 of 4 done |
 | 4 | Core package, CLI, MCP servers, GitHub Action | Planned (ADRs 0016 to 0018 reserved) |
-| 6 | Accessibility checks for people (WCAG 2.2 AA) and for AI agents, outside the GEO score (`docs/accessibility.md`, ADRs 0024 and 0025) | Phase 3 of 5 done (People and Agents tabs, the tree preview, the command line tool, the local MCP tools) |
+| 6 | Accessibility checks for people (WCAG 2.2 AA) and for AI agents, outside the GEO score (`docs/accessibility.md`, ADRs 0024 and 0025) | Phase 4 of 5 done (explainers, the home section, the WebMCP tool, the CI dogfooding job); phase 5 is the benchmark, which needs the owner's approval on sites and cost |
 | 5 | Weekly collector that queries AI search engines, open snapshots | Planned |
 
 ## License and attribution

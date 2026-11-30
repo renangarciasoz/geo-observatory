@@ -13,16 +13,15 @@ import { tokenize } from "../features";
 import { accessibleName, labelsFor, textAlternative, visibleText } from "./accname";
 import { attr, computedRole, explicitRole, hasAttr, looksClickable, tag } from "./aria";
 import { allElements, selectorFor, snippetFor } from "./dom";
-import { PROBES, type ProbeResult, type ProbeSpec } from "./probes";
+import { PROBES, type ProbeResult, type ProbeSpec } from "./probeSpecs";
 import { fields, item, MAX_ITEMS, userInfoReason, validAutocomplete, visible } from "./rules";
-import { AGENTS_LABEL, tally, tallyLine } from "./summary";
+import { AGENT_FETCHERS, AGENTS_LABEL, tally, tallyLine } from "./summary";
 import type { A11yBasis, A11yItem, A11yResult, A11yRuleMeta, A11ySeverity, A11yStatus, A11yTree, AgentsReport, AgentsSubgroup } from "./types";
 
 const CHECKED = "2026-11-30";
 const WCAG = (slug: string, label: string) => ({ label, url: `https://www.w3.org/WAI/WCAG22/Understanding/${slug}.html`, checked: CHECKED });
 
-/** The fetchers an agent product sends when a person asks about a page: evaluated against the page path. */
-export const AGENT_FETCHERS = ["ChatGPT-User", "Claude-User", "Perplexity-User", "Google-Agent"];
+export { AGENT_FETCHERS };
 
 export const AGENT_RULES: A11yRuleMeta[] = [
   // Read

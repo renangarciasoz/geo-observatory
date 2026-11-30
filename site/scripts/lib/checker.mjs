@@ -29,11 +29,11 @@ export async function checkHtml(html, { rendered = false, title = "" } = {}) {
  * rules (labelled "from the HTML after JavaScript"), the computed tree from
  * Playwright, the browser People rules, and WebMCP after load.
  */
-export async function checkAccessibility(url, { render = false, log = () => {} } = {}) {
+export async function checkAccessibility(url, { render = false, waitFor = null, log = () => {} } = {}) {
   const base = await checkUrl(url);
   if (!render) return { url, people: base.a11y.people, counts: base.a11y.counts, agents: base.a11y.agents, tree: base.a11y.tree, notChecked: base.a11y.notChecked, caveat: base.a11y.caveat, rendered: false };
   log("opening the page in Chromium");
-  const r = await renderPage(url, { log });
+  const r = await renderPage(url, { log, waitFor });
   const after = await checkHtml(r.html, { rendered: true, title: base.fetch.title });
   // Read comes from the real request; Act and Declare from the rendered DOM; the tree is the computed one.
   const agents = after.a11y.agents

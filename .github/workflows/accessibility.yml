@@ -1,0 +1,64 @@
+# Dogfooding (docs/accessibility.md): build the site, start it, and run its
+# own accessibility checks with the browser rules on five pages. The job
+# fails on any STANDARD rule that fails; "needs review" items and every
+# experiment go to the job summary. ALLOW_LOCAL_TARGETS=1 lets the checker
+# fetch its own loopback host here, and nowhere else.
+name: accessibility
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+env:
+  BASE_URL: http://localhost:3000
+  ALLOW_LOCAL_TARGETS: "1"
+
+jobs:
+  dogfood:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Start the built site
+        run: |
+          npm start &
+          for i in $(seq 1 30); do
+            if curl -sf "$BASE_URL/" > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          echo "the site did not start"
+          exit 1
+      - name: People and Agents checks with the browser rules
+        run: npm run a11y:ci
+      - name: No-JS check
+        run: npm run check:nojs
+      - name: Tree previews are current
+        run: |
+          cp content/trees.json /tmp/trees-before.json || true
+          npm run trees -- "$BASE_URL"
+          if [ -f /tmp/trees-before.json ]; then
+            if ! node scripts/trees-diff.mjs /tmp/trees-before.json \
+              content/trees.json; then
+              {
+                echo "## Tree previews changed"
+                echo "content/trees.json differs from the built site."
+                echo "Run npm run trees locally and commit it."
+              } >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi

@@ -13,7 +13,7 @@ import { DATA_FILES } from "@/lib/dataFiles";
 import { PLATFORMS, type PlatformKey } from "@/lib/findings";
 import { website } from "@/lib/jsonld";
 import { getAllPosts } from "@/lib/posts";
-import { DATA_LICENSE_URL, DATA_URL, pageMetadata, REPO_URL, SITE_DESCRIPTION, SITE_TAGLINE } from "@/lib/siteMeta";
+import { absolute, DATA_LICENSE_URL, DATA_URL, pageMetadata, REPO_URL, SITE_DESCRIPTION, SITE_TAGLINE } from "@/lib/siteMeta";
 
 export const metadata: Metadata = {
   ...pageMetadata({ title: SITE_TAGLINE, description: SITE_DESCRIPTION, path: "/" }),
@@ -134,6 +134,10 @@ const BRIEF = brief();
 
 export default function HomePage() {
   const posts = getAllPosts();
+  const findings = posts.filter((p) => p.kind === "finding");
+  const explainers = posts.filter((p) => p.kind === "explainer");
+  // The sample result the three cards open: one of this site's own posts, checked live.
+  const sample = `/check?url=${encodeURIComponent(absolute("/posts/length"))}`;
   const citations = getNumber("dataset_overview", "citations");
   const answers = getNumber("dataset_overview", "answers");
   const questions = getNumber("dataset_overview", "questions");
@@ -221,14 +225,14 @@ export default function HomePage() {
               What we found
             </h2>
             <p className="text-sm text-muted">
-              {posts.length} posts, each answering one question ·{" "}
+              {findings.length} posts, each answering one question ·{" "}
               <Link href="/posts" className="text-accent underline underline-offset-2">
                 all posts
               </Link>
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {posts.slice(0, 6).map((p) => (
+            {findings.slice(0, 6).map((p) => (
               <PostCard key={p.slug} href={`/posts/${p.slug}`} title={p.title} takeaway={p.takeaway} tags={p.tags} readingTime={p.readingTime} art={<FindingSpot slug={p.slug} />} eyebrow={p.question} />
             ))}
           </div>
@@ -325,6 +329,49 @@ export default function HomePage() {
               </p>
             </div>
           </div>
+        </Container>
+      </Section>
+
+      <Section id="people-and-agents" className="pt-0" aria-labelledby="use-heading">
+        <Container>
+          <h2 id="use-heading" className="text-2xl">
+            Can people and agents use your site?
+          </h2>
+          <p className="mt-2 max-w-[68ch] text-base leading-7 text-muted">
+            Every result has three tabs. The first compares the page with what AI answers relied on; the other two are accessibility checks that come from standards and vendor documentation, not from
+            the citation dataset, and never touch the score. Nothing here says that passing them changes whether a page is cited or how an agent fares on it.
+          </p>
+          <div className="mt-6 grid gap-4 sm:grid-cols-3">
+            <Card href={sample}>
+              <CardEyebrow>Tab 1</CardEyebrow>
+              <CardTitle>AI answers</CardTitle>
+              <CardBody>Blockers, the data-backed checks and the readiness score: what the pages AI answers leaned on measurably do, and whether this page does it.</CardBody>
+              <p className="mt-3 text-sm text-accent">See a sample result &rarr;</p>
+            </Card>
+            <Card href={`${sample}#people`}>
+              <CardEyebrow>Tab 2</CardEyebrow>
+              <CardTitle>People</CardTitle>
+              <CardBody>Rules from WCAG 2.2 at level A and AA, on the HTML the server sent, grouped by criterion with the elements affected. Automated checks find part of the problems, and the tab says so.</CardBody>
+              <p className="mt-3 text-sm text-accent">See the People tab &rarr;</p>
+            </Card>
+            <Card href={`${sample}#agents`}>
+              <CardEyebrow>Tab 3</CardEyebrow>
+              <CardTitle>Agents</CardTitle>
+              <CardBody>What an agent sees in the accessibility tree, then three counts: can it read the page, can it act on the controls, does the site declare what it can do. Not proven to change anything yet.</CardBody>
+              <p className="mt-3 text-sm text-accent">See the Agents tab &rarr;</p>
+            </Card>
+          </div>
+          {explainers.length > 0 && (
+            <>
+              <h3 className="mt-8 text-lg font-semibold">Four explainers, not findings</h3>
+              <p className="mt-1 text-sm text-muted">How agents read pages and what the checks can and cannot tell you. Every outside claim is linked and dated; no number from the dataset.</p>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                {explainers.map((p) => (
+                  <PostCard key={p.slug} href={`/posts/${p.slug}`} title={p.title} takeaway={p.takeaway} tags={p.tags} readingTime={p.readingTime} eyebrow={p.question} kind="explainer" />
+                ))}
+              </div>
+            </>
+          )}
         </Container>
       </Section>
 

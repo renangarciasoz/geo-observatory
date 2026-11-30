@@ -89,7 +89,8 @@ function safeLookup(hostname: string, options: { all?: boolean }, callback: Look
       notFound.code = "ENOTFOUND";
       return callback(notFound);
     }
-    if (list.some((a) => isBlockedAddress(a.address))) {
+    const loopback = localTargetsAllowed() && isLoopbackHost(hostname);
+    if (!loopback && list.some((a) => isBlockedAddress(a.address))) {
       const blocked: NodeJS.ErrnoException = new Error("address not allowed");
       blocked.code = "EBLOCKED";
       return callback(blocked);
@@ -124,18 +125,33 @@ export function parseTargetUrl(input: string): URL {
   return url;
 }
 
+/**
+ * The one exception to the address rules: a checker started with
+ * ALLOW_LOCAL_TARGETS=1 may fetch its own loopback host (the CI job checks
+ * the built site on localhost; docs/accessibility.md). Loopback only, never
+ * private ranges or the metadata address, and never set in production.
+ */
+export function localTargetsAllowed(): boolean {
+  return process.env.ALLOW_LOCAL_TARGETS === "1";
+}
+
+export function isLoopbackHost(host: string): boolean {
+  return host === "localhost" || host === "127.0.0.1" || host === "::1";
+}
+
 export function assertAllowedUrl(url: URL): void {
   if (url.protocol !== "http:" && url.protocol !== "https:") {
     throw new FetchError("unsupported_scheme", "Only http and https links can be checked.");
   }
-  if (!isAllowedPort(url.port, url.protocol)) {
+  const host = url.hostname.replace(/^\[|\]$/g, "");
+  const localOk = localTargetsAllowed() && isLoopbackHost(host);
+  if (!localOk && !isAllowedPort(url.port, url.protocol)) {
     throw new FetchError("blocked_port", "We can only check pages on the standard web ports.");
   }
-  const host = url.hostname.replace(/^\[|\]$/g, "");
-  if (!host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) {
+  if (!host || (!localOk && (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")))) {
     throw new FetchError("blocked_address", "We can only check public web pages.");
   }
-  if (isIP(host) && isBlockedAddress(host)) {
+  if (!localOk && isIP(host) && isBlockedAddress(host)) {
     throw new FetchError("blocked_address", "We can only check public web pages.");
   }
   if (url.username || url.password) {

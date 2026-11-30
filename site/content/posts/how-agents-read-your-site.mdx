@@ -1,0 +1,106 @@
+---
+kind: explainer
+title: "How AI agents read your site"
+question: "What does an AI agent actually get when it opens a page?"
+takeaway: "Three different things, depending on the agent: the raw HTML the server sends, a rendered page with its accessibility tree, or screenshots. Each vendor documents which, and the differences decide what a page needs."
+tags: [agents, accessibility, explainer]
+platforms: [all]
+published: 2026-11-30
+updated: 2026-11-30
+order: 20
+data: []
+sources:
+  - title: "OpenAI, Overview of OpenAI crawlers and fetchers"
+    url: "https://platform.openai.com/docs/bots"
+    accessed: 2026-11-30
+  - title: "OpenAI, Using cloud browser in ChatGPT"
+    url: "https://help.openai.com/en/articles/20001280-using-cloud-browser-in-chatgpt"
+    accessed: 2026-11-30
+  - title: "OpenAI, ChatGPT Work's Cloud browser allowlisting"
+    url: "https://help.openai.com/en/articles/11845367-chatgpt-works-cloud-browser-allowlisting"
+    accessed: 2026-11-30
+  - title: "Anthropic, Does Anthropic crawl data from the web"
+    url: "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler"
+    accessed: 2026-11-30
+  - title: "Anthropic, Browser use tool"
+    url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/browser-use-tool"
+    accessed: 2026-11-30
+  - title: "Anthropic, Agentic browsers"
+    url: "https://support.claude.com/en/articles/18234133"
+    accessed: 2026-11-30
+  - title: "Perplexity, Crawlers and fetchers"
+    url: "https://docs.perplexity.ai/docs/resources/perplexity-crawlers"
+    accessed: 2026-11-30
+  - title: "Google, User-triggered fetchers"
+    url: "https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers"
+    accessed: 2026-11-30
+  - title: "Playwright, Aria snapshots"
+    url: "https://playwright.dev/docs/aria-snapshots"
+    accessed: 2026-11-30
+  - title: "Chrome for Developers, Lighthouse agentic browsing"
+    url: "https://developer.chrome.com/docs/lighthouse/agentic-browsing"
+    accessed: 2026-11-30
+  - title: "W3C, Accessible Name and Description Computation 1.2"
+    url: "https://www.w3.org/TR/accname-1.2/"
+    accessed: 2026-11-30
+---
+
+An AI agent is a program that fetches or opens web pages on a person's behalf: to answer a question about a page, to compare products, to fill in a form. What it gets from a page is not what a person sees. It is one of three things, and which one depends on the product. This post lays out the three, with the vendor's own words for each, and shows what the tree-reading kind sees on this site's own pages. It is an explainer, not a finding: nothing in it comes from the citation dataset the rest of this site is built on.
+
+## The question
+
+When ChatGPT, Claude, Perplexity or Gemini "reads" a page for someone, what arrives on their side? The answer decides what a page needs in order to be read at all, and the three answers are different enough that a page can be fine for one agent and invisible to another.
+
+## Three ways in
+
+The first way is a plain fetch. The product sends one HTTP request with its own user-agent token, gets the HTML the server answers with, and reads that. No JavaScript runs. Whatever a script would have added later does not exist for this agent.
+
+<Outside>
+OpenAI documents this fetcher as `ChatGPT-User`, "used when a user asks ChatGPT about a page", and says robots.txt rules may not apply to it ([OpenAI crawlers](https://platform.openai.com/docs/bots), checked 2026-11-30). Anthropic documents `Claude-User` the same way ([Anthropic crawlers](https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler), checked 2026-11-30). Perplexity documents `Perplexity-User` and says robots.txt is generally not applied to it ([Perplexity crawlers](https://docs.perplexity.ai/docs/resources/perplexity-crawlers), checked 2026-11-30). Google documents `Google-Agent`, "used by agents hosted on Google infrastructure to navigate the web and perform actions upon user request", among fetchers that "generally ignore robots.txt rules" ([Google user-triggered fetchers](https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers), checked 2026-11-30).
+</Outside>
+
+The second way is a browser. The agent runs inside a real browser, the page loads with its scripts and styles, and the agent reads the result. Some of these browsers belong to the person: an extension in their own Chrome. Some run on the vendor's computers. Either way the request looks like a browser's request, which has two consequences this site keeps repeating: robots.txt cannot name it, and a bot wall stops it the way it stops a person without the right cookie.
+
+<Outside>
+Anthropic's browser tool "works with the page both through its structure (the accessibility tree, elements, forms, and tabs) and through screenshots and viewport coordinates"; its page reader returns one line per element, a role and a name with a reference, with a filter for interactive elements only ([Browser use tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/browser-use-tool), checked 2026-11-30). Claude in Chrome runs in the person's own browser; Anthropic's hosted browsers carry a `Claude-Agent` token and published address ranges ([Agentic browsers](https://support.claude.com/en/articles/18234133), checked 2026-11-30). OpenAI's cloud browser "can read web pages, click buttons, enter information into forms" on "a separate computer in the cloud" ([Using cloud browser](https://help.openai.com/en/articles/20001280-using-cloud-browser-in-chatgpt), checked 2026-11-30) and signs its requests with HTTP message signatures rather than a special user-agent ([Cloud browser allowlisting](https://help.openai.com/en/articles/11845367-chatgpt-works-cloud-browser-allowlisting), checked 2026-11-30). Perplexity's Comet browser sends a stock browser user-agent with no identifier ([Perplexity crawlers](https://docs.perplexity.ai/docs/resources/perplexity-crawlers), checked 2026-11-30).
+</Outside>
+
+The third way is a scripted browser that a developer runs: Playwright and the agents built on it. Those read the page as an accessibility snapshot, a text tree of roles and names, and act on references into it.
+
+<Outside>
+Playwright's aria snapshot is a YAML tree with one line per node, `- role "name"`, that its agents and its MCP server work from ([Aria snapshots](https://playwright.dev/docs/aria-snapshots), checked 2026-11-30). Chrome's Lighthouse now has an agentic browsing category whose audits are built on the same idea: "agents rely on the accessibility tree as their primary data model" ([Lighthouse agentic browsing](https://developer.chrome.com/docs/lighthouse/agentic-browsing), checked 2026-11-30).
+</Outside>
+
+## What the tree looks like
+
+Two of the three ways end at the same place: a tree of roles and names. Here is this site's home page the way a tree-reading agent gets it, generated from the page by the same rules the checker uses, controls only:
+
+<OwnTree page="/" interactive />
+
+Every line is one thing the agent can act on. A link with a name is a link it can follow. A button with a name is a button it can press and explain. A line that reads as a role with an empty name is a control the agent cannot tell apart from the next one. The full tree, with landmarks and headings, is on the Agents tab of any result; this view hides the structure to show the controls.
+
+How a name gets there is a standard, not a guess. The browser looks for a label by reference, then an ARIA label, then the element's own label (a link's text, an image's alternative, a field's label element), then a title as the last resort. The checker follows the same order on the server HTML, which is why it calls its tree approximate: it has no styles and runs no script, so a menu that a script builds, or a label that styles hide, looks different to a real browser.
+
+<Outside>
+The order is the W3C's accessible name computation ([accname 1.2](https://www.w3.org/TR/accname-1.2/), a working draft of the ARIA working group, checked 2026-11-30).
+</Outside>
+
+## What this means for a page
+
+Three things follow, and each maps to one check on the Agents tab.
+
+For the fetchers, the content has to be in the HTML the server sends. A page that draws its text with a script after load is empty to them. This is the same fact the dataset showed for AI answers, where a share of cited pages could not be read as text, and the same blocker the checker reports; the Read group reuses it.
+
+For the browser agents, the controls have to have a role and a name. A `div` wired for clicks with no role is not a control in the tree, so an agent working from the tree does not know it can be clicked. An icon button with no label is a button called nothing. The Act group lists these with the element and the fix.
+
+For both, a bot wall is a wall. The checker makes one plain request with its own user-agent and reports what came back: the status and any challenge or captcha marker. It never retries with another user-agent, and the fix it suggests is on the site owner's side, through the vendors' own verification mechanisms.
+
+## What this post does not say
+
+It does not say that a page passing the Agents checks does better with agents. Nobody has measured that here. The checks are the standards and the vendor documentation read through an agent's eyes; the tally on the Agents tab carries the label "not proven" until the benchmark this project is designing has numbers. It also does not cover Gemini in Chrome or Google's AI Mode actions beyond what the fetcher page says, because Google has not documented how those read a page.
+
+## Terms used here
+
+A fetcher is the plain-request kind of agent; an in-browser agent is the kind that runs in a browser. The accessibility tree is the browser's structured view of a page, one node per meaningful element with a role, a name and a state. The accessible name is the text a control is known by in that tree. The glossary has each of these in a sentence or two.
+
+<CheckLink>See what an agent sees on your page</CheckLink>

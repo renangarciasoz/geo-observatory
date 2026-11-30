@@ -1,7 +1,7 @@
 "use client";
 
 import { Callout, Tag } from "@/components/cards";
-import { AGENT_FETCHERS } from "@/lib/a11y/agents";
+import { AGENT_FETCHERS } from "@/lib/a11y/summary";
 import type { A11yReport, A11yResult, AgentsSubgroup } from "@/lib/a11y/types";
 import { BASIS_LABEL, RENDER_COMMAND, RuleCard, TreePreview } from "./PeopleTab";
 

@@ -12,6 +12,11 @@ function frontmatterAndBody(text: string): { front: string; body: string } {
   return m ? { front: m[1], body: m[2] } : { front: "", body: text };
 }
 
+/** Explainers (kind: explainer) carry no dataset numbers and no chart; the finding rules below skip them (tests/explainers.test.ts has theirs). */
+function isExplainer(front: string): boolean {
+  return /^kind:\s*explainer/m.test(front);
+}
+
 describe("posts", () => {
   it("has twelve posts with the required frontmatter", () => {
     expect(files.length).toBeGreaterThanOrEqual(12);
@@ -52,8 +57,9 @@ describe("posts", () => {
 
   it("resolves every data path used in every post", () => {
     for (const f of files) {
-      const { body } = frontmatterAndBody(readFileSync(path.join(DIR, f), "utf8"));
+      const { body, front } = frontmatterAndBody(readFileSync(path.join(DIR, f), "utf8"));
       const uses = Array.from(body.matchAll(/<(Val|CI|Pct)\s+([^>]*?)\/>/g));
+      if (isExplainer(front)) continue;
       expect(uses.length, `${f} uses no data components`).toBeGreaterThan(5);
       for (const m of uses) {
         const file = /f="([^"]+)"/.exec(m[2])?.[1] ?? "";
@@ -96,7 +102,7 @@ describe("posts", () => {
     for (const f of files) {
       const { body, front } = frontmatterAndBody(readFileSync(path.join(DIR, f), "utf8"));
       expect(body, `${f} has no Outside box`).toContain("<Outside>");
-      expect(body, `${f} has no Example`).toContain("<Example>");
+      if (!isExplainer(front)) expect(body, `${f} has no Example`).toContain("<Example>");
       expect(front).toContain("url:");
     }
   });

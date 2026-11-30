@@ -48,6 +48,27 @@ describe("parseTargetUrl", () => {
   });
 });
 
+describe("ALLOW_LOCAL_TARGETS (the CI dogfooding flag, docs/accessibility.md)", () => {
+  it("opens loopback only, on any port, and nothing else", () => {
+    const before = process.env.ALLOW_LOCAL_TARGETS;
+    process.env.ALLOW_LOCAL_TARGETS = "1";
+    try {
+      expect(parseTargetUrl("http://localhost:3000/posts").hostname).toBe("localhost");
+      expect(parseTargetUrl("http://127.0.0.1:3000/").hostname).toBe("127.0.0.1");
+      expect(codeOf(() => parseTargetUrl("http://169.254.169.254/latest/meta-data"))).toBe("blocked_address");
+      expect(codeOf(() => parseTargetUrl("http://10.0.0.8/"))).toBe("blocked_address");
+      expect(codeOf(() => parseTargetUrl("http://app.localhost/"))).toBe("blocked_address");
+      expect(codeOf(() => parseTargetUrl("http://printer.local/"))).toBe("blocked_address");
+    } finally {
+      if (before === undefined) delete process.env.ALLOW_LOCAL_TARGETS;
+      else process.env.ALLOW_LOCAL_TARGETS = before;
+    }
+    // Flag off again: the port rule fires first on :3000, the address rule on the plain host.
+    expect(codeOf(() => parseTargetUrl("http://localhost:3000/"))).toBe("blocked_port");
+    expect(codeOf(() => parseTargetUrl("http://localhost/"))).toBe("blocked_address");
+  });
+});
+
 describe("isVideoHost", () => {
   it("recognises video platforms including subdomains", () => {
     expect(isVideoHost("www.youtube.com")).toBe(true);

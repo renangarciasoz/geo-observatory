@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Card, CardBody, CardTitle, StatCard } from "@/components/cards";
+import { Callout, Card, CardBody, CardTitle, StatCard } from "@/components/cards";
 import { FindingSpot } from "@/components/illustrations";
 import { Container, Grid } from "@/components/layout/Container";
 import { dataFileTitle } from "@/lib/dataFiles";
@@ -69,7 +69,7 @@ export function PostLayout({ post, all, children }: { post: Post; all: PostMeta[
           </nav>
         </aside>
 
-        <article className="min-w-0 lg:col-span-7">
+        <article className="min-w-0 lg:col-span-7" data-kind={post.kind}>
           <div className="flex items-start gap-4">
             <div className="hidden shrink-0 text-text sm:block">
               <FindingSpot slug={post.slug} className="h-16 w-auto" />
@@ -99,6 +99,11 @@ export function PostLayout({ post, all, children }: { post: Post; all: PostMeta[
                 {post.readingTime}
               </p>
               <div className="mt-3 flex flex-wrap gap-1.5">
+                {post.kind === "explainer" && (
+                  <span className="rounded-full border border-accent/40 bg-accent-soft px-2.5 py-0.5 text-xs text-text" title="An explainer: how something works, with sourced outside claims. Not a finding from the citation dataset.">
+                    Explainer
+                  </span>
+                )}
                 {post.tags.map((t) => (
                   <Link key={t} href={`/posts?tag=${encodeURIComponent(t)}`} className="rounded-full border border-border bg-surface-2 px-2.5 py-0.5 text-xs text-muted hover:text-text">
                     {t}
@@ -108,6 +113,13 @@ export function PostLayout({ post, all, children }: { post: Post; all: PostMeta[
             </div>
           </div>
 
+          {post.kind === "explainer" && (
+            <div className="mt-6 max-w-[68ch]">
+              <Callout variant="not-proven" title="An explainer, not a finding">
+                This post explains how something works, with every outside claim linked and dated. Nothing in it was measured on the citation dataset, and nothing here says that agent readiness changes whether a page is cited.
+              </Callout>
+            </div>
+          )}
           <div className="post-body mt-6 max-w-[68ch] text-base">{children}</div>
 
           {stats.length > 0 && (
@@ -135,11 +147,20 @@ export function PostLayout({ post, all, children }: { post: Post; all: PostMeta[
                 ))}
               </ol>
               <p className="mt-2 text-xs text-muted">
-                Numbers from: {post.data.map((d) => dataFileTitle(d).toLowerCase()).join(", ")}, all{" "}
-                <Link href="/methodology#data" className="underline underline-offset-2">
-                  open to download
-                </Link>
-                . Source data:{" "}
+                {post.kind === "explainer" ? (
+                  <>
+                    Every outside claim above links to its source, with the date it was checked. The tree previews are generated from this site&apos;s own pages by the same rules as the checker, not typed by hand. No number comes from the citation dataset.{" "}
+                  </>
+                ) : (
+                  <>
+                    Numbers from: {post.data.map((d) => dataFileTitle(d).toLowerCase()).join(", ")}, all{" "}
+                    <Link href="/methodology#data" className="underline underline-offset-2">
+                      open to download
+                    </Link>
+                    .{" "}
+                  </>
+                )}
+                Source data:{" "}
                 <a href={DATA_URL} className="underline underline-offset-2">
                   GEO Citation Lab
                 </a>

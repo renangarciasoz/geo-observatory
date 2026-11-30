@@ -6,7 +6,8 @@
 // site check). Filter it:
 //   npm run screenshots -- --pages home,post --widths desktop --themes light
 //   npm run screenshots -- --pages check-short,report
-// Names: home, check-long, check-short (adds report), check-people, check-agents, site, post, posts, design.
+// Names: home, check-long, check-short (adds report), check-people, check-agents, site, post, explainer, home-agents, posts, design.
+// Widths: phone 375, desktop 1280, laptop 1440, wide 1600 (--widths phone,laptop).
 // Widths: phone (375), desktop (1280), wide (1600). Themes: light, dark.
 // Output: site/screenshots/*.png (gitignored).
 import { mkdirSync } from "node:fs";
@@ -29,12 +30,15 @@ const ALL_PAGES = [
   { name: "check-agents", path: `/check?url=${encodeURIComponent(SHORT)}#agents`, wait: "[data-agents], h1" },
   { name: "site", path: `/site?domain=${encodeURIComponent(SITE)}`, wait: '[data-site-results="final"]', timeout: 180_000 },
   { name: "post", path: "/posts/length", wait: "h1" },
+  { name: "explainer", path: "/posts/how-agents-read-your-site", wait: "h1" },
+  { name: "home-agents", path: "/#people-and-agents", wait: "#use-heading" },
   { name: "posts", path: "/posts", wait: "h1" },
   { name: "design", path: "/design", wait: "h1" },
 ];
 const ALL_WIDTHS = [
   { name: "phone", width: 375, height: 812 },
   { name: "desktop", width: 1280, height: 900 },
+  { name: "laptop", width: 1440, height: 900 },
   { name: "wide", width: 1600, height: 1000 },
 ];
 const ALL_THEMES = ["light", "dark"];

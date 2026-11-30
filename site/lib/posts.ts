@@ -13,8 +13,17 @@ export interface Source {
   accessed: string;
 }
 
+/**
+ * A finding answers a question with numbers from the dataset. An explainer
+ * explains how something works (how agents read pages, WebMCP) with sourced
+ * outside claims and no dataset numbers; it is labelled so everywhere and is
+ * not held to the length band (docs/seo-geo.md).
+ */
+export type PostKind = "finding" | "explainer";
+
 export interface PostMeta {
   slug: string;
+  kind: PostKind;
   title: string;
   question: string;
   takeaway: string;
@@ -80,6 +89,7 @@ function parse(file: string): Post {
     : [];
   return {
     slug,
+    kind: data.kind === "explainer" ? "explainer" : "finding",
     title: String(data.title ?? slug),
     question: String(data.question ?? ""),
     takeaway: String(data.takeaway ?? ""),
@@ -113,8 +123,8 @@ export function getPost(slug: string): Post | null {
 
 /** Metadata only, for lists and client components. */
 export function toMeta(post: Post): PostMeta {
-  const { slug, title, question, takeaway, tags, platforms, published, updated, data, sources, order, readingTime, words } = post;
-  return { slug, title, question, takeaway, tags, platforms, published, updated, data, sources, order, readingTime, words };
+  const { slug, kind, title, question, takeaway, tags, platforms, published, updated, data, sources, order, readingTime, words } = post;
+  return { slug, kind, title, question, takeaway, tags, platforms, published, updated, data, sources, order, readingTime, words };
 }
 
 export function allTags(posts: PostMeta[]): string[] {

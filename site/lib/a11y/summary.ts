@@ -31,6 +31,9 @@ export function countStatuses(results: A11yResult[]): A11yCounts {
 
 export const AGENTS_LABEL = "Not proven to change agent success yet. See the benchmark.";
 
+/** The fetchers an agent product sends when a person asks about a page: evaluated against the page path (A-R2). */
+export const AGENT_FETCHERS = ["ChatGPT-User", "Claude-User", "Perplexity-User", "Google-Agent"];
+
 export function tally(results: A11yResult[]): Tally {
   return { pass: results.filter((r) => r.status === "pass").length, total: results.length };
 }

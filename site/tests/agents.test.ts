@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { a11yReport, type AgentsContext } from "@/lib/a11y";
 import { AGENT_FETCHERS, AGENT_RULES, llmsShape } from "@/lib/a11y/agents";
-import { PROBES, type ProbeResult } from "@/lib/a11y/probes";
+import { PROBES, type ProbeResult } from "@/lib/a11y/probeSpecs";
 import { summarizeA11y, tallyLine } from "@/lib/a11y/summary";
 import type { A11yResult, AgentsReport } from "@/lib/a11y/types";
 import { httpIssue, runBlockers, type Issue } from "@/lib/blockers";

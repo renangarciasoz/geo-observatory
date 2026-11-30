@@ -18,8 +18,9 @@ export function generateStaticParams() {
 export default async function PostOpenGraphImage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const post = getPost(slug);
-  const stat = keyNumbers(slug)[0];
-  const question = post?.question ?? "geo-observatory";
+  // Explainers carry no dataset number; their image shows the label instead.
+  const stat = post?.kind === "explainer" ? undefined : keyNumbers(slug)[0];
+  const question = post?.kind === "explainer" ? "Explainer" : (post?.question ?? "geo-observatory");
   const title = post?.title ?? "";
   return new ImageResponse(
     (

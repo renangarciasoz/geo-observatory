@@ -5,6 +5,7 @@ import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { WebMcpTools } from "@/components/WebMcpTools";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/siteMeta";
 
 // Fonts are self-hosted by next/font (Fraunces downloaded at build time, Geist
@@ -72,6 +73,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           {children}
         </main>
         <SiteFooter />
+        <WebMcpTools />
       </body>
     </html>
   );
