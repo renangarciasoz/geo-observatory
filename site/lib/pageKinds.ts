@@ -13,6 +13,7 @@
 export type PageKind = "content" | "utility";
 
 const UTILITY_SEGMENTS = [
+  "benchmark",
   "privacy",
   "privacy-policy",
   "terms",

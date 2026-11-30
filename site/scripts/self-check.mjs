@@ -16,10 +16,10 @@ if (!base.startsWith("http")) {
 }
 const min = Number(process.env.SELF_CHECK_MIN ?? 100);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const routes = ["/", "/posts", "/methodology", "/about", "/glossary", "/site"];
-// Same rule as lib/pageKinds.ts: index, about and glossary pages are checked for blockers but not scored.
+const routes = ["/", "/posts", "/methodology", "/about", "/glossary", "/benchmark", "/site"];
+// Same rule as lib/pageKinds.ts: index, about, glossary and benchmark pages are checked for blockers but not scored.
 // Explainer posts (frontmatter kind: explainer) are not held to the length band either (docs/seo-geo.md).
-const UTILITY = new Set(["/posts", "/site", "/about", "/glossary"]);
+const UTILITY = new Set(["/posts", "/site", "/about", "/glossary", "/benchmark"]);
 for (const f of readdirSync(path.join(root, "content", "posts")).filter((x) => x.endsWith(".mdx")).sort()) {
   const route = `/posts/${f.replace(/\.mdx$/, "")}`;
   routes.push(route);

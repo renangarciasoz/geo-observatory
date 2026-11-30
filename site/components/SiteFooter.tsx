@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/methodology", label: "Methodology" },
   { href: "/methodology#data", label: "Data" },
   { href: "/glossary", label: "Glossary" },
+  { href: "/benchmark", label: "Benchmark agent" },
   { href: "/about", label: "About" },
 ];
 

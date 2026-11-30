@@ -38,24 +38,24 @@ Why this exists: every Act and Declare result on the Agents tab says "not proven
 4. Fill each stratum in list order until the quota is met; the list id, the date, the filters and every drop reason are committed, so anyone can regenerate the same sample.
 5. Stop at the quota. No site is added by hand after the script runs; a site that fails during the study is replaced by the next one on the list, and the replacement is logged.
 
-**The pilot: ten sites proposed for approval.** Public, no login needed for any task, robots.txt fetched 2026-11-30, none related to the owner's employer. Two are practice sites built for automation, which keeps the pilot's form task off a real inbox. Approve, swap or strike each one.
+**The pilot: ten sites, revised 2026-11-30 after the owner's first review, waiting for the owner's OK.** The first list had six `.gov` sites and one with reservations (`recreation.gov`). The owner dropped `recreation.gov` for its side-effect risk and asked for two more `.gov` sites to be swapped for public JavaScript-heavy sites with client-side routing, so H2 and the harness's JavaScript handling get tested. Public, no login needed for any task, robots.txt fetched 2026-11-30, none related to the owner's employer. Five of the ten are JavaScript-heavy; all six industries are covered.
 
 | # | Industry | Site | Rendering | robots.txt, 2026-11-30 | Why this one |
 | --- | --- | --- | --- | --- | --- |
 | 1 | commerce | `books.toscrape.com` | server-rendered | no file (allow all) | A catalogue built for scraping practice: real product pages, no real orders possible. |
 | 2 | commerce | `automationexercise.com` | JavaScript-heavy, forms | no rules against agents | A practice shop with search, filters and a contact form; built for automation. The form task stops before submit, as everywhere. |
 | 3 | finance | `investor.gov` (US SEC) | server-rendered | allows `*`; search and login paths disallowed | Public information pages with a glossary and calculators. |
-| 4 | finance | `fdic.gov` | server-rendered | allows `*`, crawl-delay 1 | Public bank-finder and information pages. |
+| 4 | finance | `coingecko.com` (replaces `fdic.gov`) | JavaScript-heavy, client-side routing | allows `*` on coin and category pages; search, portfolios and alerts disallowed; declares `Content-Signal: ai-input=yes` | A real, heavily scripted finance site that says in its own robots.txt that AI input use is allowed. Tasks read public coin pages; nothing requires an account. |
 | 5 | healthcare | `medlineplus.gov` | server-rendered | allows `*`; feeds and widgets disallowed | Health topic pages with a clear structure. |
 | 6 | healthcare | `clinicaltrials.gov` | JavaScript-heavy (single-page app) | allows `*`, crawl-delay 1; `/search?` disallowed, so the task uses the study pages, not the search | A real SPA on public data. |
-| 7 | local | `nps.gov` | server-rendered | allows `*`; `/search/` disallowed | Park pages with hours, fees and alerts. |
-| 8 | local | `recreation.gov` | JavaScript-heavy | allows `*`, crawl-delay 10; cart and account disallowed | Campground pages; the harness honours the 10 second delay. Tasks never enter the cart. |
-| 9 | news | `propublica.org` | server-rendered | allows everything | The one large news site checked that disallows nothing. |
-| 10 | technology | `developer.mozilla.org` | server-rendered | allows `*`; `/api/` disallowed | Documentation pages with headings, tables and a search. |
+| 7 | local | `openstreetmap.org` (replaces `recreation.gov`) | JavaScript-heavy map application | allows page views; search, edit, history, API and the data endpoints disallowed; the file asks not to scrape | A real client-rendered local-information app. Tasks are a handful of page views on the welcome, about and help pages and the map page, never the search or the API; the harness's crawl delay is raised to 10 seconds here. If the owner judges the "do not scrape" note to cover nine page views, strike it and the alternate below takes its place. |
+| 8 | news | `propublica.org` | server-rendered | allows everything | The one large news site checked that disallows nothing. |
+| 9 | technology | `developer.mozilla.org` | server-rendered | allows `*`; `/api/` disallowed | Documentation pages with headings, tables and a search. |
+| 10 | technology | `demo.playwright.dev/todomvc` (replaces `nps.gov`) | JavaScript-heavy, single-page app with client-side routes | no file (allow all) | A pure client-rendered app made for browser automation: nothing exists in the server HTML, which is the sharpest test of H2 and of the harness's handling of client routing. |
 
-Alternates if one is struck: technology, `demo.playwright.dev/todomvc` (a pure JavaScript app made for automation, no robots file); news, a Wikimedia news project (to be checked). Checked and excluded: `consumerfinance.gov` (its edge answered the robots request with a 403), `apnews.com`, `bbc.com`, `theguardian.com`, `npr.org`, `text.npr.org` and `theconversation.com` (each disallows one or more agent fetchers or everything).
+Still `.gov`: `investor.gov`, `medlineplus.gov`, `clinicaltrials.gov`. Alternates if one is struck: local, `nps.gov` (server-rendered, allows `*`); news, `en.wikinews.org` (Wikimedia; article pages allowed, special pages disallowed; server-rendered). Checked and excluded: `consumerfinance.gov` (its edge answered the robots request with a 403), `apnews.com`, `bbc.com`, `theguardian.com`, `npr.org`, `text.npr.org`, `theconversation.com` and `investopedia.com` (each disallows one or more agent fetchers or everything); `demo.vercel.store` (no longer deployed); `fdic.gov` and `nps.gov` (fine, swapped out to reduce the `.gov` share).
 
-The pilot deliberately has only one news site and one JavaScript-heavy technology alternate; the full sample fixes the balance through the quotas.
+The pilot has one news site; the full sample fixes the balance through the quotas, within the constraint that most large news sites disallow the agent fetchers.
 
 ## 3. Tasks
 
@@ -82,10 +82,12 @@ All API agents run through one harness, `benchmark/run.mjs`, that owns the brows
 | C, optional | Claude Opus 5.5, same harness as A | Same as A | Same |
 | D, optional | OpenAI GPT-6.2 Sol with the screenshot-based computer toolset instead of the browser toolset | Screenshots and coordinates only | Same guide |
 | E, hand run | A product: Claude in Chrome, on five pilot sites and one task each, run by a person, timed, with the outcome recorded by the same grader | Whatever the product does | No API cost; a person's hour. Reported separately, never pooled with A to D. |
+| F, fetch-only | Claude Sonnet 5.5 through the Messages API with two plain tools: `fetch(url)` returning the server HTML's approximate tree and text (the site's own static rules, no browser) and `report_result` | The server HTML only, no script, no screenshots: what the plain fetchers (ChatGPT-User, Claude-User, Perplexity-User, Google-Agent) get. The arm H2 is about. It can only attempt T1 and T2; T3 is not applicable to it. | Same pricing as A, no toolset overhead |
+| G, optional, Google | Gemini on Vertex AI with the Computer Use tool, in our Playwright harness as a screenshot driver | Screenshots and coordinates, as Google's tool works | [Vertex AI pricing](https://cloud.google.com/vertex-ai/generative-ai/pricing): "Computer Use Tool: pricing is based on the total number of input tokens sent to the model and resulting output tokens generated", at the model's rates; the tool's documentation is linked from that page |
 
-Arms A and B are the study. C tests whether a more capable model changes the effect; D tests H4 (tree versus screenshots); E is a reality check that the harness is not far from a product. A Google arm is not planned: Google's hosted browser agent (Project Mariner) was shut down in May 2026, and the Gemini API pricing page could not be read without a browser on 2026-11-30, so it has no sourced price here; it can be added as an arm if the owner wants one and the price is fetched.
+Arms A, B and F are the study: A and B test H1 and the tree-versus-text question, F tests H2 directly. C tests whether a more capable model changes the effect; D tests H4 (tree versus screenshots); E is a reality check that the harness is not far from a product. G is the Google arm: Google's hosted browser agent (Project Mariner) was shut down in May 2026, and the Gemini Developer API pricing page could not be read without a browser on 2026-11-30, but the Vertex AI pricing page could, and it prices the Computer Use tool at the model's token rates. Two gaps remain and are stated rather than guessed: whether the tool is usable from a self-run Playwright harness the way OpenAI's is (the Vertex documentation page for it was not read here), and the Gemini Developer API's own prices. G is optional until a person has read that documentation.
 
-**Harness rules that apply to every arm.** The browser identifies itself with a custom user-agent, `geo-observatory-benchmark/0.1 (+https://www.geo-observatory.com/about)`, on top of Chromium's; the harness fetches `robots.txt` before the first request to a site and refuses tasks on disallowed paths; crawl-delay is honoured and never under 2 seconds between requests to one host; one run per host at a time; a step budget of 20 model turns and a wall-clock budget of 4 minutes per run; every request the page makes to a private or metadata address is aborted (the same rule as the site's command line tool); no cookies carried between runs; no downloads; dialogs dismissed.
+**Harness rules that apply to every arm.** The browser identifies itself with a custom user-agent, `geo-observatory-benchmark/0.1 (+https://www.geo-observatory.com/benchmark)`, on top of Chromium's; the page it links to (`site/app/benchmark/page.tsx`) says what the study is, what the agent does and never does (no submits, no logins, synthetic data only), how to opt out (a robots.txt rule for the token `geo-observatory-benchmark` or for any agent fetcher, or a message to the contact), and the project contact; the harness fetches `robots.txt` before the first request to a site and refuses tasks on disallowed paths; crawl-delay is honoured and never under 2 seconds between requests to one host; one run per host at a time; a step budget of 20 model turns and a wall-clock budget of 4 minutes per run; every request the page makes to a private or metadata address is aborted (the same rule as the site's command line tool); no cookies carried between runs; no downloads; dialogs dismissed.
 
 **Effort and sampling.** Thinking is adaptive on both Claude arms, effort `medium`, fixed for the study. The API no longer takes a temperature, so run-to-run variation is handled by repeats (section 7), not by a setting.
 
@@ -99,6 +101,8 @@ Prices checked 2026-11-30, in USD per million tokens, from the vendors' pages. T
 | Claude Opus 5.5 | 4.00 | 20.00 | 5.00 | 0.20 | same |
 | GPT-6.2 Sol | 2.00 | 10.00 | 2.50 (30 min write) | 0.10 | [OpenAI pricing](https://platform.openai.com/docs/pricing) |
 | GPT-6.2 Astra | 8.00 | 40.00 | 10.00 | 0.40 | same |
+| Gemini 4 Neon (Vertex AI, global endpoint) | 3.00 | 15.00 | 3.75 | 0.15 | [Vertex AI pricing](https://cloud.google.com/vertex-ai/generative-ai/pricing) |
+| Gemini 3.8 Flash (Vertex AI, introductory price through 2026-12-31, then 1.50 and 7.50) | 0.75 | 3.75 | not listed | 0.075 | same |
 
 Fixed overheads, from the same pages: declaring the Claude browser toolset adds about 6,600 input tokens to every request; a screenshot costs one visual token per 28 by 28 pixel patch, so a 1,280 by 800 viewport is about 1,334 tokens on the high-resolution tier ([vision](https://platform.claude.com/docs/en/build-with-claude/vision)); a tree read of a typical page "often costs fewer input tokens than a screenshot" per the browser tool page.
 
@@ -110,10 +114,21 @@ Fixed overheads, from the same pages: declaring the Claude browser toolset adds 
 | B, GPT-6.2 Sol | 0.32 | 29 | 576 |
 | C, Opus 5.5 | 0.64 | 58 | 1,152 |
 | D, GPT-6.2 Sol, screenshots | about 0.40 (more image tokens, fewer text tokens) | 36 | 720 |
+| F, Sonnet 5.5, fetch-only | about 0.10 (fewer turns, no toolset overhead, two tasks of three) | 6 | 120 |
+| G, Gemini 4 Neon, screenshots | about 0.48 (same token model at Neon's rates) | 43 | 864 |
+| G, Gemini 3.8 Flash, screenshots | about 0.12 at the introductory price | 11 | 216 |
 
 Per site: 9 runs per arm, so about 2.90 (A or B), 5.80 (C). Per task: 3 runs per arm, about 0.96 (A or B).
 
-**Pilot budget to approve.** Ten sites, three tasks, three repeats, arms A and B: 180 runs, about 58. With a safety factor of two for pages that run to the 20-turn budget: **120 USD, with a hard cap set in the harness at 120 USD** (it stops when the running total from `usage` reaches it). Arm E costs a person about an hour and no money.
+**Pilot budget, approved 2026-11-30 with three caps.** Ten sites, three tasks, three repeats, arms A and B: 180 runs, about 58, plus arm F at about 6. The harness enforces, in this order, and logs the spend per run in the results file:
+
+- **Pilot cap: 120 USD for the whole pilot**, all arms together, from the running total of every response's `usage` priced at the rates above. The harness refuses to start a run that would pass it and stops within one turn when it is reached.
+- **Daily cap: 40 USD**, counted from midnight in the owner's time zone; the harness stops for the day when reached and resumes the next day only if started again by hand.
+- **Per-run cap: three times the estimated cost of that run's arm** (0.96 USD for A and B, 1.92 for C, 0.30 for F, 1.44 for G); a run that passes it is aborted at the next turn, recorded with failure code `budget` and its spend so far, and not retried.
+
+Every run's row carries `input_tokens`, `cache_read_tokens`, `cache_write_tokens`, `output_tokens` and `cost_usd` from `usage`, and the results file carries the running pilot and daily totals, so the owner can read the spend without trusting the estimate. Arm E costs a person about an hour and no money.
+
+**API keys.** `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and, for arm G, the Google Cloud credentials come from environment variables only. The harness never writes them anywhere: not to logs, not to results, not to the committed sample or task files; its logger redacts any string matching a key pattern before writing. `site/tests/secrets.test.ts` reads every file git tracks and fails `npm test`, and so CI, when a vendor key pattern appears in a committed file.
 
 **Full study, for later approval.** 200 sites, arms A and B: 3,600 runs, about 1,150. Adding C: about 2,300. Adding D: about 3,000. With the same safety factor: 2,300 to 6,000 USD depending on arms. Wall-clock: at about 2 minutes per run and three hosts in parallel, about 20 hours per arm. The figure that goes to the owner before the full study is the pilot's measured cost per run times 1,800 times the arms, not these estimates.
 
@@ -199,15 +214,19 @@ With it: `README.md` (columns, n, method, the model ids and the dates they ran),
 
 ## 12. Before anything runs
 
-1. The owner approves or edits the ten pilot sites in section 2.
-2. The owner approves the pilot budget in section 5 and the cap.
-3. The harness, the task generator and the grader are built and tested against local fixture pages only, with the kill switch and the hard stops covered by tests, and a dry run on a locally served copy of this site.
-4. Only then, the pilot.
+The order the owner set on 2026-11-30, each step gated on the one before:
+
+1. The transparency page `/benchmark` is live on the site, with the contact the owner names (done in code; the contact is the repository's issue tracker until the owner names another).
+2. The owner approves the revised ten-site list in section 2.
+3. The harness, the task generator and the grader are built and tested against local fixture pages only, with the kill switch, the three caps, the hard stops and the key redaction covered by tests, and a dry run on a locally served copy of this site. The fixture results go to the owner.
+4. The first live run is on `books.toscrape.com` and `automationexercise.com` only, the two practice sites: three tasks, three repeats, arms A, B and F. The harness stops; the owner sees the results and the measured cost per run and per arm.
+5. Only after that, the other eight sites, under the same caps.
+6. The pilot report: measured cost per run, the failure taxonomy counts, and the full-study budget computed from measurement, for the owner's approval before anything else runs.
 
 ## Sources, checked 2026-11-30
 
 - Anthropic, [pricing](https://platform.claude.com/docs/en/about-claude/pricing) (model rates, cache multipliers, the browser toolset's token overhead); [browser use tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/browser-use-tool); [vision](https://platform.claude.com/docs/en/build-with-claude/vision) (visual tokens per 28 by 28 patch).
 - OpenAI, [pricing](https://platform.openai.com/docs/pricing); [computer use](https://developers.openai.com/api/docs/guides/tools-computer-use) (the browser and computer toolsets, the SDK driver shape).
-- Google, [user-triggered fetchers](https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers) (the `Google-Agent` token evaluated in robots.txt).
-- The robots.txt files of the sixteen candidate sites named in section 2, fetched once each.
+- Google, [user-triggered fetchers](https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers) (the `Google-Agent` token evaluated in robots.txt); [Vertex AI generative AI pricing](https://cloud.google.com/vertex-ai/generative-ai/pricing) (Gemini rates and the Computer Use tool's pricing rule). The Gemini Developer API pricing and computer-use pages did not render without a browser and are a stated gap.
+- The robots.txt files of the twenty-one candidate sites named in section 2, fetched once each.
 - This project: `docs/accessibility.md` (the rules that become features), ADR 0021 (the statistics), `site/lib/robots.ts` (the parser the harness reuses).
