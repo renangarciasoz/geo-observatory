@@ -104,8 +104,9 @@ export function PostLayout({ post, all, children }: { post: Post; all: PostMeta[
                     Explainer
                   </span>
                 )}
+                {/* The fragment keeps the tag out of the crawlable URL: every chip is a link to /posts (ADR 0026). */}
                 {post.tags.map((t) => (
-                  <Link key={t} href={`/posts?tag=${encodeURIComponent(t)}`} className="rounded-full border border-border bg-surface-2 px-2.5 py-0.5 text-xs text-muted hover:text-text">
+                  <Link key={t} href={`/posts#tag=${encodeURIComponent(t)}`} className="rounded-full border border-border bg-surface-2 px-2.5 py-0.5 text-xs text-muted hover:text-text">
                     {t}
                   </Link>
                 ))}

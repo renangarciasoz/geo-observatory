@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import { ReportView } from "@/components/results/ReportView";
+import { pageMetadata } from "@/lib/siteMeta";
 
-export const metadata: Metadata = {
+/** The printable report. Noindex like every results page; the canonical names this page so no query variant competes with it (ADR 0026). */
+export const metadata: Metadata = pageMetadata({
   title: "Report",
-  robots: { index: false },
-};
+  description: "A printable report of one page's check.",
+  path: "/check/report",
+  noindex: true,
+});
 
 export default function ReportPage() {
   return <ReportView />;

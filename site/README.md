@@ -94,6 +94,7 @@ public/data/            copies of data/public/*.json (refreshed by the prebuild 
 tests/                  vitest, with HTML fixtures; jsonld.test.ts and routes.test.ts guard the SEO foundation
 scripts/copy-data.mjs   prebuild: copies ../data/public/*.json here
 scripts/nojs-check.mjs  fetches every indexable route like a plain crawler and checks the HTML (npm run check:nojs)
+scripts/url-check.mjs   fetches every URL ever published (lib/legacyUrls.ts) and fails on anything but 200 or the recorded redirect (npm run check:urls; ADR 0026)
 scripts/research/       the research aggregates: stats.ts (bootstrap, OLS, IRLS), aggregates.ts, build.ts (ADR 0021)
 lighthouserc.json       Lighthouse CI budgets: performance 0.9, SEO 1.0, accessibility 0.95, best practices 0.95 (npm run lhci)
 ```
@@ -130,10 +131,11 @@ npx playwright install chromium \
 
 They land in `site/screenshots/`, which is gitignored. The script prints a warning next to any page that scrolls horizontally.
 
-Two checks that need a built site running in another terminal (`npm run build && npm start`): the no-JS check reads every indexable route as a plain crawler and fails on missing text, more than one h1, no canonical, no JSON-LD, or a post without its tables; Lighthouse CI asserts the budgets in `lighthouserc.json` on four pages with mobile emulation.
+Three checks that need a built site running in another terminal (`npm run build && npm start`): the no-JS check reads every indexable route as a plain crawler and fails on missing text, more than one h1, no canonical, no JSON-LD, or a post without its tables; the URL check fetches every URL the site ever published and fails on anything but 200 or the recorded permanent redirect (against production, with `BASE_URL=https://www.geo-observatory.com`, it also checks that the bare domain redirects to www); Lighthouse CI asserts the budgets in `lighthouserc.json` on four pages with mobile emulation.
 
 ```bash
 npm run check:nojs \
+  && npm run check:urls \
   && npm run lhci
 ```
 

@@ -113,7 +113,7 @@ export function SiteOverview({ run, running }: { run: SiteRun; running: boolean 
                 {q.matches.map((m) => (
                   <li key={m.url} className="flex flex-wrap items-baseline gap-x-2">
                     <span className="font-mono text-xs tabular text-muted">{Math.round(m.titleMatch * 100)}%</span>
-                    <a href={`/check?url=${encodeURIComponent(m.url)}&q=${encodeURIComponent(q.question)}`} target="_blank" rel="noopener" className="text-accent underline underline-offset-2">
+                    <a href={`/check?url=${encodeURIComponent(m.url)}&q=${encodeURIComponent(q.question)}`} target="_blank" rel="noopener nofollow" className="text-accent underline underline-offset-2">
                       {m.title || m.url}
                     </a>
                     {m.score !== null && <span className="font-mono text-xs tabular text-muted">score {m.score}</span>}

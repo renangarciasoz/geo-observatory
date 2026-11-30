@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { STATIC_ROUTES } from "@/lib/routes";
@@ -34,5 +34,33 @@ describe("no orphan pages (docs/seo-geo.md)", () => {
   it("every post is linked from the posts index component", () => {
     const index = read("components/PostsIndex.tsx");
     expect(index).toMatch(/\/posts\/\$\{/);
+  });
+});
+
+describe("no crawlable filter or results URLs from our own links (ADR 0026)", () => {
+  const walk = (dir: string): string[] => {
+    const out: string[] = [];
+    for (const entry of readdirSync(path.join(root, dir), { withFileTypes: true })) {
+      const rel = path.join(dir, entry.name);
+      if (entry.isDirectory()) out.push(...walk(rel));
+      else if (/\.(tsx|mdx)$/.test(entry.name)) out.push(rel);
+    }
+    return out;
+  };
+  const files = [...walk("app"), ...walk("components"), ...walk("content")];
+
+  it("no link points at /posts with a query string: filters live in the fragment", () => {
+    for (const f of files) {
+      expect(read(f), `${f} links to a /posts?... URL`).not.toMatch(/href=\{?[`"']\/posts\?/);
+    }
+  });
+
+  it("every link to a result (/check?url= or /site?) carries rel=nofollow", () => {
+    for (const f of files) {
+      const source = read(f);
+      for (const m of source.matchAll(/<(?:a|Link|Card)\b[^>]*href=(?:\{sample\}|\{?[`"'](?:\$\{sample\}|\/check\?|\/site\?))[^>]*>/g)) {
+        expect(m[0], `${f}: ${m[0].slice(0, 80)}`).toMatch(/rel="[^"]*nofollow/);
+      }
+    }
   });
 });

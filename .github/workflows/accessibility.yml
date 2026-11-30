@@ -48,6 +48,8 @@ jobs:
         run: npm run a11y:ci
       - name: No-JS check
         run: npm run check:nojs
+      - name: Every published URL still answers
+        run: npm run check:urls
       - name: Tree previews are current
         run: |
           cp content/trees.json /tmp/trees-before.json || true

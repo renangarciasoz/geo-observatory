@@ -24,16 +24,18 @@ interface CardProps {
   className?: string;
   /** Renders as a link; the whole card is the hit target. */
   href?: string;
+  /** Link relation, e.g. "nofollow" on links to results pages (ADR 0026). */
+  rel?: string;
   as?: "div" | "article" | "li" | "section";
   padding?: "normal" | "tight";
   id?: string;
 }
 
-export function Card({ children, tone = "default", className = "", href, as = "div", padding = "normal", id }: CardProps) {
+export function Card({ children, tone = "default", className = "", href, rel, as = "div", padding = "normal", id }: CardProps) {
   const base = `card ${TONE[tone]} ${padding === "tight" ? "card-tight" : ""} ${className}`;
   if (href) {
     return (
-      <Link href={href} className={`${base} card-interactive flex flex-col`} id={id}>
+      <Link href={href} rel={rel} className={`${base} card-interactive flex flex-col`} id={id}>
         {children}
       </Link>
     );

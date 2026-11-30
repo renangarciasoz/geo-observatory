@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { JsonLdScript } from "@/components/JsonLd";
 import { Container, PageTitle } from "@/components/layout/Container";
 import { PostsIndex } from "@/components/PostsIndex";
@@ -24,9 +23,8 @@ export default function PostsPage() {
         title="Posts"
         lede={`Each post answers one question with numbers from ${citations.toLocaleString("en-US")} AI citations, confidence intervals, and what the data can't say.`}
       />
-      <Suspense fallback={null}>
-        <PostsIndex posts={posts} tags={allTags(posts)} />
-      </Suspense>
+      {/* Filters live in the URL fragment, so this page is static and has one URL (ADR 0026). */}
+      <PostsIndex posts={posts} tags={allTags(posts)} />
     </Container>
   );
 }

@@ -342,19 +342,20 @@ export default function HomePage() {
             the citation dataset, and never touch the score. Nothing here says that passing them changes whether a page is cited or how an agent fares on it.
           </p>
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
-            <Card href={sample}>
+            {/* Results links are nofollow: the result belongs to the checked page, not to this site (ADR 0026). */}
+            <Card href={sample} rel="nofollow">
               <CardEyebrow>Tab 1</CardEyebrow>
               <CardTitle>AI answers</CardTitle>
               <CardBody>Blockers, the data-backed checks and the readiness score: what the pages AI answers leaned on measurably do, and whether this page does it.</CardBody>
               <p className="mt-3 text-sm text-accent">See a sample result &rarr;</p>
             </Card>
-            <Card href={`${sample}#people`}>
+            <Card href={`${sample}#people`} rel="nofollow">
               <CardEyebrow>Tab 2</CardEyebrow>
               <CardTitle>People</CardTitle>
               <CardBody>Rules from WCAG 2.2 at level A and AA, on the HTML the server sent, grouped by criterion with the elements affected. Automated checks find part of the problems, and the tab says so.</CardBody>
               <p className="mt-3 text-sm text-accent">See the People tab &rarr;</p>
             </Card>
-            <Card href={`${sample}#agents`}>
+            <Card href={`${sample}#agents`} rel="nofollow">
               <CardEyebrow>Tab 3</CardEyebrow>
               <CardTitle>Agents</CardTitle>
               <CardBody>What an agent sees in the accessibility tree, then three counts: can it read the page, can it act on the controls, does the site declare what it can do. Not proven to change anything yet.</CardBody>

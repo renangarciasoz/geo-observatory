@@ -11,8 +11,9 @@ import { pageMetadata } from "@/lib/siteMeta";
  * Static, so the metadata lands in <head> and the title, text and form are
  * in the HTML without JavaScript. Only the run itself reads the query string,
  * inside the Suspense boundary. Runs (/site?domain=...) are kept out of
- * indexes by the canonical pointing here and the robots.txt disallow on
- * "/site?" (docs/seo-geo.md).
+ * indexes by the canonical pointing here and by rel="nofollow" on every link
+ * to a run; robots.txt no longer disallows them, so the canonical stays
+ * readable (docs/seo-geo.md, ADR 0026).
  */
 export const metadata: Metadata = pageMetadata({
   title: "Can AI search engines read every page of my site?",

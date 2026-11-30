@@ -80,7 +80,21 @@ async function discover(home: URL, files: SiteFiles): Promise<Found> {
   return { source: "none", candidates: [] };
 }
 
+/**
+ * A defect on our side still answers with a 4xx and a plain message instead
+ * of the framework's 500: crawlers slow down on 5xx and Search Console counts
+ * it against the site (ADR 0026). Only the error's name is logged (ADR 0005).
+ */
 export async function POST(request: Request) {
+  try {
+    return await handle(request);
+  } catch (err) {
+    console.error("site discovery failed:", err instanceof Error ? err.name : typeof err);
+    return fail("discovery_failed", "The discovery failed on our side. Try again in a moment.", 422);
+  }
+}
+
+async function handle(request: Request) {
   const limit = checkRateLimit(`site:${clientKey(request.headers)}`, Date.now(), SITE_BUCKET);
   if (!limit.allowed) {
     return fail("rate_limited", "Too many site discoveries from your network. Try again in a few minutes.", 429, { "retry-after": String(limit.retryAfterSeconds) });

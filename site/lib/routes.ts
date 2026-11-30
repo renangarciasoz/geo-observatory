@@ -2,7 +2,8 @@
  * The site's public routes in one list, so the sitemap, the no-JS check and
  * the orphan-page test agree. Posts are added from content/posts at build
  * time. Results pages (/check, /check/report, /site with a query) and /design
- * are noindex and not listed.
+ * are noindex and not listed. URLs that existed before and must keep
+ * answering are in lib/legacyUrls.ts (ADR 0026).
  */
 export interface StaticRoute {
   path: string;

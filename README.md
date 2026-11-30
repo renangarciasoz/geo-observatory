@@ -32,6 +32,7 @@ geo-observatory/
     DATA_SOURCES.md      where the data comes from, license, attribution
     DATA_NOTES.md        data audit results and known issues
     seo-geo.md           every SEO and GEO change, tagged PROVEN, STANDARD or EXPERIMENT, with sources and dates
+    search-console.md    how to read the Page indexing report for this site, the expected rows, the monthly routine
     accessibility.md     the People and Agents check lists, how agents read pages, what is not checked; every rule sourced and dated
     mcp.md               the two MCP tools (check_accessibility, get_accessibility_tree), setup, one example flow, limits
     benchmark/design.md  the agent task benchmark: pre-registered hypotheses, sample, tasks, agents, costs, analysis, ethics; design only, nothing has run
@@ -79,7 +80,7 @@ The research aggregates that go beyond the class project (bootstrap confidence i
 | 0 | Class project: EDA in R on the GEO Citation Lab dataset | Done (R code by the student) |
 | 1 | Public repo, research aggregates with confidence intervals, written posts | Done |
 | 2 | Page checker and site mode: blockers, measured features, data-backed checks | Done, iterating |
-| 3 | SEO and GEO for the site itself, tagged and sourced (`docs/seo-geo.md`) | Phase 1 of 4 done |
+| 3 | SEO and GEO for the site itself, tagged and sourced (`docs/seo-geo.md`) | Phase 1 of 4 done; Search Console cleanup done 2026-11-30 (ADR 0026, `docs/search-console.md`) |
 | 4 | Core package, CLI, MCP servers, GitHub Action | Planned (ADRs 0016 to 0018 reserved) |
 | 6 | Accessibility checks for people (WCAG 2.2 AA) and for AI agents, outside the GEO score (`docs/accessibility.md`, ADRs 0024 and 0025) | Phase 4 of 5 done (explainers, the home section, the WebMCP tool, the CI dogfooding job); phase 5 designed (`docs/benchmark/design.md`), nothing run: the pilot waits for the owner's approval on sites and cost |
 | 5 | Weekly collector that queries AI search engines, open snapshots | Planned |

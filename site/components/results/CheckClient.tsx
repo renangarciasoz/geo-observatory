@@ -32,6 +32,7 @@ const ERROR_HELP: Record<string, { title: string; body: string; href?: string }>
     href: "/methodology#limitations",
   },
   http_error: { title: "The page returned an error.", body: "Check that the link opens in your browser." },
+  check_failed: { title: "The check failed on our side.", body: "Nothing is wrong with the page. Try again in a moment." },
   not_html: { title: "We only measure HTML pages.", body: "PDFs, images and feeds have no page structure to compare." },
   timeout: { title: "The page didn't answer in time.", body: "We wait 10 seconds. Try again, slow sites sometimes make it on the second try." },
   dns: { title: "We couldn't find that site.", body: "Check the address for typos." },

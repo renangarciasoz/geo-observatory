@@ -42,10 +42,25 @@ function fetchErrorResponse(err: FetchError, issues: Issue[] = []) {
       }
       return fail("http_error", err.message, 422, err.status, { issues });
     case "unknown":
-      return fail(err.code, err.message, 502);
+      // The target could not be reached. Not a fault of this server, so never a
+      // 5xx: crawlers slow down on 5xx and Search Console counts it against the
+      // site (ADR 0026, docs/search-console.md).
+      return fail(err.code, err.message, 422);
     default:
       return fail(err.code, err.message, 422, err.status);
   }
+}
+
+/**
+ * Anything thrown that is not a FetchError is a defect on our side. It still
+ * answers with a 4xx and a plain message: the alternative is a 500 from the
+ * framework, which crawlers and Search Console treat as the site being down.
+ * Only the error's name is logged, never the URL or the page (ADR 0005).
+ */
+function unexpectedErrorResponse(err: unknown) {
+  if (err instanceof FetchError) return fetchErrorResponse(err);
+  console.error("check failed:", err instanceof Error ? err.name : typeof err);
+  return fail("check_failed", "The check failed on our side. Try again in a moment.", 422);
 }
 
 interface Inputs {
@@ -97,24 +112,34 @@ async function handle(raw: Inputs, headers: Headers) {
     return NextResponse.json(result, { headers: { "cache-control": "no-store" } });
   } catch (err) {
     if (err instanceof PageCheckError) return fetchErrorResponse(err.fetchError, err.issues);
-    return fetchErrorResponse(err as FetchError);
+    return unexpectedErrorResponse(err);
+  }
+}
+
+async function safely(run: () => Promise<Response>): Promise<Response> {
+  try {
+    return await run();
+  } catch (err) {
+    return unexpectedErrorResponse(err);
   }
 }
 
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
-  return handle(
-    {
-      url: params.get("url") ?? "",
-      draft: "",
-      title: "",
-      question: params.get("question") ?? params.get("q") ?? "",
-      industry: params.get("industry") ?? "all",
-      fresh: params.get("fresh") === "1",
-      site: params.get("site") === "1",
-      rendered: false,
-    },
-    request.headers,
+  return safely(() =>
+    handle(
+      {
+        url: params.get("url") ?? "",
+        draft: "",
+        title: "",
+        question: params.get("question") ?? params.get("q") ?? "",
+        industry: params.get("industry") ?? "all",
+        fresh: params.get("fresh") === "1",
+        site: params.get("site") === "1",
+        rendered: false,
+      },
+      request.headers,
+    ),
   );
 }
 
@@ -126,17 +151,19 @@ export async function POST(request: Request) {
     return fail("invalid_body", "Send JSON with a url or draft field.", 400);
   }
   const str = (key: string) => (typeof body[key] === "string" ? (body[key] as string) : "");
-  return handle(
-    {
-      url: str("url"),
-      draft: str("draft"),
-      title: str("title"),
-      question: str("question"),
-      industry: str("industry") || "all",
-      fresh: body.fresh === true || body.fresh === "1",
-      site: body.site === true || body.site === "1",
-      rendered: body.rendered === true,
-    },
-    request.headers,
+  return safely(() =>
+    handle(
+      {
+        url: str("url"),
+        draft: str("draft"),
+        title: str("title"),
+        question: str("question"),
+        industry: str("industry") || "all",
+        fresh: body.fresh === true || body.fresh === "1",
+        site: body.site === true || body.site === "1",
+        rendered: body.rendered === true,
+      },
+      request.headers,
+    ),
   );
 }
