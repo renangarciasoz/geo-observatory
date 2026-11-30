@@ -32,9 +32,10 @@ geo-observatory/
     DATA_SOURCES.md      where the data comes from, license, attribution
     DATA_NOTES.md        data audit results and known issues
     seo-geo.md           every SEO and GEO change, tagged PROVEN, STANDARD or EXPERIMENT, with sources and dates
+    accessibility.md     the People and Agents check lists, how agents read pages, what is not checked; every rule sourced and dated
     ux/PLAN.md           user flow, wireframes and visual direction for the site
     brand/README.md      logo and palette
-    adr/                 architecture decision records (0001 to 0022)
+    adr/                 architecture decision records (0001 to 0025)
     BACKLOG.md           done list and what comes next, by area
   reference/pipeline/    read-only copy of the source pipeline, with its licenses
   scripts/
@@ -76,6 +77,7 @@ The research aggregates that go beyond the class project (bootstrap confidence i
 | 2 | Page checker and site mode: blockers, measured features, data-backed checks | Done, iterating |
 | 3 | SEO and GEO for the site itself, tagged and sourced (`docs/seo-geo.md`) | Phase 1 of 4 done |
 | 4 | Core package, CLI, MCP servers, GitHub Action | Planned (ADRs 0016 to 0018 reserved) |
+| 6 | Accessibility checks for people (WCAG 2.2 AA) and for AI agents, outside the GEO score (`docs/accessibility.md`, ADRs 0024 and 0025) | Phase 1 of 5 done (spec) |
 | 5 | Weekly collector that queries AI search engines, open snapshots | Planned |
 
 ## License and attribution

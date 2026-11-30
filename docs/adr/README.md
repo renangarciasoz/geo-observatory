@@ -21,6 +21,8 @@ One file per decision. Format: Title, Status, Context, Decision, Consequences. N
 | [0015](0015-site-mode-limits.md) | Site mode: discover on the server, crawl and keep the run in the browser | Accepted, revised 2026-11-28 |
 | [0022](0022-seo-geo-foundation.md) | SEO and GEO foundation: tagged changes, no tricks | Accepted |
 | [0023](0023-readiness-score.md) | A readiness score, 0 to 100, built only from measured effects | Accepted, amends 0012 |
+| [0024](0024-people-and-agent-accessibility.md) | Accessibility for people and for agents: two sections, outside the GEO score | Accepted |
+| [0025](0025-rendering-for-accessibility-checks.md) | Rendering for accessibility checks: static on the server, a browser where it is free, measure before Vercel | Accepted, server browser open |
 | 0016 to 0018 | Reserved for the shared core, local MCP and remote MCP | Planned |
 | [0019](0019-layout-grid-and-card-system.md) | Layout grid and card system | Accepted |
 | [0020](0020-mdx-posts-with-imported-numbers.md) | MDX posts with every number imported from data | Accepted |
