@@ -31,7 +31,8 @@ components/
   site/SiteOverview.tsx the whole-site panel: site score and distribution, status bar, counts, medians against the top sources, issues by pages affected
   site/SiteForm.tsx     the site-check form, server rendered (no useSearchParams, so it is in the static HTML)
   results/, site/       results page, site mode
-  results/PeopleTab.tsx the People tab: rules by criterion with evidence, the automation caveat, "What this doesn't check", the tree preview
+  results/PeopleTab.tsx the People tab: rules by criterion with evidence, the automation caveat, "What this doesn't check"; the rule card and tree preview components
+  results/AgentsTab.tsx the Agents tab: the tree first ("What an agent sees", controls-only toggle, unnamed controls marked), then Read, Act, Declare with the tally
 app/design/             every token, type style and card in both themes (noindex)
 lib/
   features.ts           page metrics, ported from the dataset pipeline
@@ -51,13 +52,18 @@ lib/
     aria.ts             WAI-ARIA 1.2 roles and attributes, implicit roles, what counts as interactive
     accname.ts          the accessible name from markup, in accname order
     rules.ts            the 16 static rules with fixture-backed tests, and the 6 rendered rules' metadata
+    agents.ts           the Agents rules: Read 4, Act 9, Declare 5, the tally "Read n of 4 · Act n of 9 · Declare n of 5"
+    probes.ts           the six well-known probes behind Declare (MCP drafts, A2A card, OpenAPI, the page's .md twin), host cache
     tree.ts             the approximate accessibility tree (roles and names, no CSS or script; ADR 0025)
     notChecked.ts       the criteria no rule covers, with the reason, for "What this doesn't check"
     summary.ts          counts and the per-page summary a site run keeps (browser-safe)
     index.ts            a11yReport(html): the whole report, server side (linkedom)
   questionTypes.ts      the dataset's question types, same regexes as the pipeline, for the "your question" card
 scripts/self-check.mjs  the checker against every page of a deployed copy, with the site score (npm run self-check -- <url>)
-scripts/a11y-check.mjs  one page's People checks: static from the checker, rendered with axe-core in Playwright (npm run a11y -- <url> --render)
+scripts/a11y-check.mjs  one page's People and Agents checks: static from the checker, rendered in Playwright (npm run a11y -- <url> --render)
+scripts/mcp-local.mjs   the local MCP server: check_accessibility and get_accessibility_tree over stdio (npm run mcp; docs/mcp.md)
+scripts/lib/render.mjs  the browser side shared by both: Chromium with the SSRF rules, axe-core, focus and reflow tests, the aria snapshot, WebMCP after load
+scripts/lib/checker.mjs calls the running checker (BASE_URL) and merges the browser run into its results
   site.ts               site mode, server side: link extraction with linkedom, re-exports the pure helpers (ADR 0015)
   siteUrls.ts           site mode helpers safe for the browser: sitemap parsing, URL filters, limits, worker pool
   siteRunner.ts         browser side of site mode: discovery call, then a crawl through /api/check, 3 at a time, following links
@@ -131,11 +137,13 @@ The site's own checker against a deployed copy (the checker refuses private addr
 npm run self-check -- https://www.geo-observatory.com
 ```
 
-One page's accessibility checks for people (`docs/accessibility.md`): the static rules come from the running checker (`BASE_URL`, default the production site), and `--render` adds axe-core and the focus, obscured and reflow tests in Playwright's Chromium on your machine. Exit code 1 on any failing rule.
+One page's accessibility checks for people and for agents (`docs/accessibility.md`): the static rules come from the running checker (`BASE_URL`, default the production site), and `--render` adds, in Playwright's Chromium on your machine, axe-core and the focus, obscured and reflow tests, the Act and Declare rules on the DOM after JavaScript, the computed tree and WebMCP after load. Exit code 1 on any failing rule.
 
 ```bash
 npm run a11y -- https://www.geo-observatory.com/posts/length --render
 ```
+
+The same checks as MCP tools for a coding agent (`docs/mcp.md`): `npm run mcp` starts the local server over stdio; `check_accessibility` and `get_accessibility_tree`.
 
 Rebuild the benchmarks after the R analysis changes (reads `data/processed/geo_features.csv`, writes `data/public/benchmarks.json`):
 

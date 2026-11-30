@@ -17,6 +17,16 @@ export type A11ySeverity = "fail" | "needs_review" | "advice";
 
 export type A11yGroup = "people" | "agents";
 
+/** The three Agents groups (docs/accessibility.md): can it read, can it act, does the site declare. */
+export type AgentsSubgroup = "read" | "act" | "declare";
+
+/**
+ * What the result was computed from. "html": the server HTML, roles and
+ * names from markup only. "rendered-html": the DOM after JavaScript, same
+ * static rules. "computed": a browser's accessibility tree (ADR 0025).
+ */
+export type A11yBasis = "html" | "rendered-html" | "computed";
+
 export interface A11ySource {
   label: string;
   url: string;
@@ -50,12 +60,20 @@ export interface A11yRuleMeta {
   source: A11ySource;
   /** Static rules run on the server HTML; rendered ones need a browser (ADR 0025). */
   runs: "static" | "rendered";
+  /** Agents rules only. */
+  subgroup?: AgentsSubgroup;
 }
 
-export type A11yStatus = "pass" | "fail" | "needs_review" | "advice" | "not_checked";
+/**
+ * "none": an EXPERIMENT rule found nothing to report (no llms.txt, no
+ * tools); never a failure. "not_checked": the rule could not run here.
+ */
+export type A11yStatus = "pass" | "fail" | "needs_review" | "advice" | "none" | "not_checked";
 
 export interface A11yResult extends A11yRuleMeta {
   status: A11yStatus;
+  /** What the result was read from; shown on every Agents result. */
+  basis?: A11yBasis;
   /** Total elements affected; `items` holds the first few. */
   count: number;
   items: A11yItem[];
@@ -91,7 +109,27 @@ export interface A11yCounts {
   needs_review: number;
   advice: number;
   pass: number;
+  none: number;
   not_checked: number;
+}
+
+/** "Read 3 of 4": rules passing over the rules in the group. No weights (ADR 0024). */
+export interface Tally {
+  pass: number;
+  total: number;
+}
+
+export interface AgentsReport {
+  read: A11yResult[];
+  act: A11yResult[];
+  declare: A11yResult[];
+  tally: Record<AgentsSubgroup, Tally>;
+  /** "Read 3 of 4 · Act 7 of 9 · Declare 1 of 5" */
+  line: string;
+  /** The honesty label under the tally. */
+  label: string;
+  /** What the Act rules were read from. */
+  basis: A11yBasis;
 }
 
 export interface NotCheckedItem {
@@ -108,6 +146,8 @@ export interface A11yReport {
   notChecked: NotCheckedItem[];
   /** The two sourced figures about automation, quoted next to every result. */
   caveat: { text: string; sources: A11ySource[] };
+  /** The Agents groups (phase 3). Missing on results saved before it existed. */
+  agents?: AgentsReport;
   checkedAt: string;
 }
 
@@ -120,4 +160,6 @@ export interface A11yPageSummary {
   failing: { id: string; count: number }[];
   /** Rule ids with status needs_review. */
   review: string[];
+  /** The Agents tallies, pass counts only. Missing on runs saved before phase 3. */
+  agents?: Record<AgentsSubgroup, Tally> & { failing: string[] };
 }

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head><title>WebMCP by script</title>
+<script>
+  if (document.modelContext) {
+    document.modelContext.registerTool({ name: "check_url", description: "Check a page", inputSchema: { type: "object" }, execute: async () => ({}) });
+  }
+</script>
+</head>
+<body>
+  <main>
+    <h1>WebMCP by script</h1>
+    <form action="/search" method="get">
+      <label for="q">Search</label><input id="q" type="search" name="q">
+      <button type="submit">Search</button>
+    </form>
+  </main>
+</body>
+</html>

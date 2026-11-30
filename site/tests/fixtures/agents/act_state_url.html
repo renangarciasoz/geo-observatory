@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><title>State in the URL</title></head>
+<body>
+  <main>
+    <h1>State in the URL</h1>
+    <form role="search" action="/search" method="post">
+      <label for="q">Search</label><input id="q" type="search" name="q">
+      <button type="submit">Go</button>
+    </form>
+    <form class="filters" action="/list" method="get">
+      <label for="s">Sort</label><select id="s" name="sort"><option>New</option></select>
+      <button type="submit">Apply</button>
+    </form>
+    <div role="tablist">
+      <button role="tab" aria-selected="true">Overview</button>
+      <button role="tab">Specs</button>
+    </div>
+  </main>
+</body>
+</html>

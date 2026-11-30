@@ -16,14 +16,16 @@ import { displayUrl } from "./CheckClient";
 import { fmtValue, RangeBar, RangeLegend } from "./RangeBar";
 import { pageKind } from "@/lib/pageKinds";
 import { countsLine } from "@/lib/a11y/summary";
+import { AgentsTab } from "./AgentsTab";
 import { PeopleTab } from "./PeopleTab";
 import { SiteTeaser } from "./SiteTeaser";
 import { Sparkline } from "./Sparkline";
 
-export type ResultsTab = "geo" | "people";
+export type ResultsTab = "geo" | "people" | "agents";
 const TABS: { id: ResultsTab; label: string }[] = [
   { id: "geo", label: "AI answers" },
   { id: "people", label: "People" },
+  { id: "agents", label: "Agents" },
 ];
 
 export const REPORT_KEY = "geo-observatory:report";
@@ -57,11 +59,13 @@ export function ResultsView({ result, started, onRecheck }: { result: CheckResul
   const [tab, setTab] = useState<ResultsTab>("geo");
   const a11y = result.a11y ?? null;
   useEffect(() => {
-    if (typeof window !== "undefined" && window.location.hash === "#people" && a11y) setTab("people");
+    if (typeof window === "undefined" || !a11y) return;
+    if (window.location.hash === "#people") setTab("people");
+    if (window.location.hash === "#agents") setTab("agents");
   }, [a11y]);
   const pickTab = (t: ResultsTab) => {
     setTab(t);
-    if (typeof window !== "undefined") window.history.replaceState(null, "", t === "people" ? "#people" : window.location.pathname + window.location.search);
+    if (typeof window !== "undefined") window.history.replaceState(null, "", t === "geo" ? window.location.pathname + window.location.search : `#${t}`);
   };
 
   // Record this check and load the ones before it. Browser only (ADR 0013).
@@ -164,7 +168,16 @@ export function ResultsView({ result, started, onRecheck }: { result: CheckResul
                 People checks: <span className="text-text">{countsLine(a11y.counts)}</span>.{" "}
                 <button type="button" onClick={() => pickTab("people")} className="text-accent underline underline-offset-2">
                   See them
-                </button>{" "}
+                </button>
+                {a11y.agents && (
+                  <>
+                    <br />
+                    Agents: <span className="text-text">{a11y.agents.line}</span>.{" "}
+                    <button type="button" onClick={() => pickTab("agents")} className="text-accent underline underline-offset-2">
+                      See them
+                    </button>
+                  </>
+                )}{" "}
                 <span className="text-xs">(not in the score)</span>
               </p>
             )}
@@ -273,6 +286,12 @@ export function ResultsView({ result, started, onRecheck }: { result: CheckResul
           {a11y && tab === "people" && (
             <div role="tabpanel" id="panel-people" aria-labelledby="tab-people" className="rise">
               <PeopleTab report={a11y} />
+            </div>
+          )}
+
+          {a11y && tab === "agents" && (
+            <div role="tabpanel" id="panel-agents" aria-labelledby="tab-agents" className="rise">
+              <AgentsTab report={a11y} />
             </div>
           )}
 

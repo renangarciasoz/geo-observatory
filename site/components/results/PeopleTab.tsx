@@ -1,15 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import { Callout, Card, CardBody, CardTitle, Tag } from "@/components/cards";
 import { criterion, criterionUrl } from "@/lib/a11y/criteria";
 import { NOT_CHECKED, PARTLY_CHECKED } from "@/lib/a11y/notChecked";
 import { countsLine } from "@/lib/a11y/summary";
-import { treeLines } from "@/lib/a11y/tree";
 import type { A11yReport, A11yResult, A11yStatus } from "@/lib/a11y/types";
 
-export const STATUS_LABEL: Record<A11yStatus, string> = { fail: "failing", needs_review: "needs review", advice: "advice", pass: "passed", not_checked: "needs a browser" };
+export const STATUS_LABEL: Record<A11yStatus, string> = { fail: "failing", needs_review: "needs review", advice: "advice", pass: "passed", none: "none found", not_checked: "not checked" };
 
-const STATUS_TONE: Record<A11yStatus, "danger" | "warn" | "info" | "default"> = { fail: "danger", needs_review: "warn", advice: "info", pass: "default", not_checked: "default" };
+export const STATUS_TONE: Record<A11yStatus, "danger" | "warn" | "info" | "default"> = { fail: "danger", needs_review: "warn", advice: "info", pass: "default", none: "default", not_checked: "default" };
+
+export const BASIS_LABEL = { html: "from the HTML", "rendered-html": "from the HTML after JavaScript", computed: "computed by a browser" } as const;
 
 export const RENDER_COMMAND = "npm run a11y -- <url> --render";
 
@@ -34,13 +36,14 @@ function CriterionLabel({ id }: { id: string }) {
 }
 
 export function RuleCard({ r }: { r: A11yResult }) {
-  const live = r.status === "fail" || r.status === "needs_review" || r.status === "advice";
+  const live = r.status === "fail" || r.status === "needs_review" || r.status === "advice" || (r.status === "pass" && r.items.length > 0);
   return (
     <Card tone={STATUS_TONE[r.status]} as="div">
       <div className="flex flex-wrap items-center gap-2">
         <span className={`font-mono text-xs uppercase ${r.status === "fail" ? "text-warn" : "text-muted"}`}>{STATUS_LABEL[r.status]}</span>
         <CardTitle>{r.title}</CardTitle>
         {r.tag === "EXPERIMENT" && <Tag>Not proven</Tag>}
+        {r.basis && <Tag>{BASIS_LABEL[r.basis]}</Tag>}
         {live && r.count > 0 && (
           <span className="font-mono text-xs tabular text-muted">
             {r.count} element{r.count === 1 ? "" : "s"}
@@ -63,7 +66,7 @@ export function RuleCard({ r }: { r: A11yResult }) {
           {r.count > r.items.length && <li className="text-xs text-muted">and {r.count - r.items.length} more.</li>}
         </ul>
       )}
-      <CardBody>{live ? r.fix : r.note}</CardBody>
+      <CardBody>{r.status === "fail" || r.status === "needs_review" || r.status === "advice" ? r.fix : r.note}</CardBody>
       <p className="mt-2 text-xs text-muted">
         {r.tag === "STANDARD" ? "Standard" : "Experiment"}:{" "}
         <a href={r.source.url} target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-text">
@@ -125,16 +128,28 @@ export function NotCheckedList() {
   );
 }
 
+/**
+ * The accessibility tree preview, at the top of the Agents tab: one line per
+ * node the way Playwright and Claude print it, unnamed controls highlighted
+ * as `- button ""`, and a toggle to show only what an agent can act on.
+ */
 export function TreePreview({ report }: { report: A11yReport }) {
-  const lines = treeLines(report.tree);
   const t = report.tree;
+  const [interactiveOnly, setInteractiveOnly] = useState(false);
+  const nodes = interactiveOnly ? t.nodes.filter((n) => n.interactive) : t.nodes;
   return (
     <section aria-labelledby="tree-title" data-tree-preview>
-      <h3 id="tree-title" className="text-lg">
-        Accessibility tree preview
-      </h3>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 id="tree-title" className="text-lg">
+          What an agent sees
+        </h3>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={interactiveOnly} onChange={(e) => setInteractiveOnly(e.target.checked)} />
+          Only what it can act on
+        </label>
+      </div>
       <p className="mt-1 text-sm text-muted">
-        What an agent that reads the tree gets: one line per landmark, heading, image and control, as a role and a name.{" "}
+        Agents that read the tree (Claude in Chrome, Playwright-based agents) get one line per landmark, heading, image and control: a role and a name. A control with no name is one they cannot choose; those lines are marked.{" "}
         {t.kind === "approximate" ? (
           <span className="text-text">Approximate, from the HTML. Run the command line check for the computed tree.</span>
         ) : (
@@ -142,7 +157,19 @@ export function TreePreview({ report }: { report: A11yReport }) {
         )}{" "}
         {t.interactiveCount} control{t.interactiveCount === 1 ? "" : "s"}, {t.unnamedCount} without a name.
       </p>
-      <pre className="mt-3 max-h-96 overflow-auto rounded-[var(--card-radius)] border border-border bg-surface px-4 py-3 font-mono text-xs leading-relaxed">{lines.join("\n") || "Nothing an agent can act on was found in the HTML."}</pre>
+      <pre className="mt-3 max-h-96 overflow-auto rounded-[var(--card-radius)] border border-border bg-surface px-4 py-3 font-mono text-xs leading-relaxed">
+        {nodes.length === 0
+          ? "Nothing an agent can act on was found in the HTML."
+          : nodes.map((n, i) => {
+              const unnamed = n.interactive && !n.name;
+              return (
+                <span key={`${n.selector}-${i}`} className={unnamed ? "block bg-warn/15 text-warn" : "block"} title={n.selector}>
+                  {"  ".repeat(interactiveOnly ? 0 : n.depth)}- {n.role} {n.name ? `"${n.name}"` : unnamed ? '""' : ""}
+                  {unnamed ? "   no name" : ""}
+                </span>
+              );
+            })}
+      </pre>
       {t.truncated > 0 && <p className="mt-1 text-xs text-muted">{t.truncated} more nodes not shown.</p>}
     </section>
   );
@@ -233,8 +260,6 @@ export function PeopleTab({ report }: { report: A11yReport }) {
       </section>
 
       <NotCheckedList />
-
-      <TreePreview report={report} />
     </div>
   );
 }

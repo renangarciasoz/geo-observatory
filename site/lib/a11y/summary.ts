@@ -3,7 +3,7 @@
  * library here, so the browser (site runs, the results page) can import it.
  */
 import { criterionOrder } from "./criteria";
-import type { A11yCounts, A11yPageSummary, A11yReport, A11yResult, A11ySource } from "./types";
+import type { A11yCounts, A11yPageSummary, A11yReport, A11yResult, A11ySource, AgentsSubgroup, Tally } from "./types";
 
 export const CAVEAT_TEXT = "Automated checks find part of the problems. Passing them does not make a page accessible.";
 
@@ -24,9 +24,20 @@ export const CAVEAT_SOURCES: A11ySource[] = [
 export const RENDERED_NOTE = "Needs a browser: run the command line check.";
 
 export function countStatuses(results: A11yResult[]): A11yCounts {
-  const c: A11yCounts = { fail: 0, needs_review: 0, advice: 0, pass: 0, not_checked: 0 };
+  const c: A11yCounts = { fail: 0, needs_review: 0, advice: 0, pass: 0, none: 0, not_checked: 0 };
   for (const r of results) c[r.status] += 1;
   return c;
+}
+
+export const AGENTS_LABEL = "Not proven to change agent success yet. See the benchmark.";
+
+export function tally(results: A11yResult[]): Tally {
+  return { pass: results.filter((r) => r.status === "pass").length, total: results.length };
+}
+
+/** "Read 3 of 4 · Act 7 of 9 · Declare 1 of 5", exactly that shape, no weights. */
+export function tallyLine(t: Record<AgentsSubgroup, Tally>): string {
+  return `Read ${t.read.pass} of ${t.read.total} · Act ${t.act.pass} of ${t.act.total} · Declare ${t.declare.pass} of ${t.declare.total}`;
 }
 
 /** Rules sorted by their first criterion, so the People tab reads in WCAG order. */
@@ -43,6 +54,9 @@ export function summarizeA11y(report: A11yReport): A11yPageSummary {
     advice: ran.filter((r) => r.status === "advice").length,
     failing: ran.filter((r) => r.status === "fail").map((r) => ({ id: r.id, count: r.count })),
     review: ran.filter((r) => r.status === "needs_review").map((r) => r.id),
+    ...(report.agents
+      ? { agents: { ...report.agents.tally, failing: [...report.agents.read, ...report.agents.act, ...report.agents.declare].filter((r) => r.status === "fail").map((r) => r.id) } }
+      : {}),
   };
 }
 

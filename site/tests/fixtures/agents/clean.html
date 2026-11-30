@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>A page agents can use</title>
+  <link rel="alternate" type="text/markdown" href="/guide.md">
+  <link rel="service-desc" href="/openapi.json">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","url":"https://example.com/","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://example.com/search?q={q}"},"query-input":"required name=q"}}</script>
+</head>
+<body>
+  <header>
+    <nav aria-label="Primary">
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li>
+          <button type="button" aria-expanded="false" aria-controls="sub">Products</button>
+          <ul id="sub" hidden><li><a href="/a">A</a></li></ul>
+        </li>
+      </ul>
+    </nav>
+    <form role="search" action="/search" method="get" toolname="search_site" tooldescription="Search the site">
+      <label for="q">Search</label>
+      <input id="q" type="search" name="q">
+      <button type="submit">Search</button>
+    </form>
+  </header>
+  <main>
+    <h1>A page agents can use</h1>
+    <p>Enough words here to count as content for a plain fetcher, repeated a few times so the count is real. Enough words here to count as content for a plain fetcher, repeated a few times so the count is real. Enough words here to count as content for a plain fetcher, repeated a few times so the count is real. Enough words here to count as content for a plain fetcher, repeated a few times so the count is real. Enough words here to count as content for a plain fetcher, repeated a few times so the count is real.</p>
+    <button type="button" aria-label="Close the notice"><svg aria-hidden="true"></svg></button>
+    <a href="/pricing" aria-label="Pricing plans">Pricing</a>
+    <form action="/signup" method="post">
+      <label for="email">Email</label>
+      <input id="email" type="email" name="email" autocomplete="email">
+      <label for="name">Full name</label>
+      <input id="name" type="text" name="name" autocomplete="name">
+      <button type="submit">Create account</button>
+    </form>
+    <dialog aria-labelledby="dlg-title">
+      <h2 id="dlg-title">Confirm</h2>
+      <button type="button">Close</button>
+    </dialog>
+    <nav aria-label="Pagination"><a href="/guide?page=2" rel="next">Next page</a></nav>
+  </main>
+</body>
+</html>

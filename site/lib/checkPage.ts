@@ -3,7 +3,8 @@
  * fetch, blockers, features, comparison, checklist. Returns a CheckResult or
  * throws a FetchError. Nothing is stored (ADR 0005).
  */
-import { a11yReport } from "./a11y";
+import { a11yReport, type AgentsContext } from "./a11y";
+import { fetchProbes, type ProbeResult } from "./a11y/probes";
 import { httpIssue, runBlockers, type Issue } from "./blockers";
 import { buildChecklist } from "./checklist";
 import type { CheckResult, CheckWarning } from "./checkTypes";
@@ -75,7 +76,8 @@ export async function checkUrl(target: URL, options: CheckPageOptions): Promise<
     const fe = new FetchError("http_error", "This site blocked our crawler.", page.status, page.hops);
     throw new PageCheckError(fe, [httpIssue(403, page.hops, page.finalUrl)]);
   }
-  const files = options.siteFiles ?? (await fetchSiteFiles(new URL(page.finalUrl), options.fresh));
+  // robots.txt, llms.txt and the Declare probes (docs/accessibility.md): fixed paths on the same host, inside this one check.
+  const [files, probes] = await Promise.all([options.siteFiles ?? fetchSiteFiles(new URL(page.finalUrl), options.fresh), fetchProbes(new URL(page.finalUrl), options.fresh)]);
   const doc = blockerDoc(page.html);
   const issues = runBlockers({
     url: target.toString(),
@@ -103,12 +105,27 @@ export async function checkUrl(target: URL, options: CheckPageOptions): Promise<
     warnings,
     question: options.question,
     industry: options.industry,
+    agents: {
+      mode: "url",
+      finalUrl: page.finalUrl,
+      issues,
+      robots: files.robots ? { status: files.robots.status, text: files.robots.text } : null,
+      llms: files.llms ? { status: files.llms.status, text: files.llms.text } : null,
+      linkHeader: page.headers.link,
+      probes,
+      basis: "html",
+    },
   });
   if (options.withLinks) result.links = crawlCandidates(extractLinks(page.html, page.finalUrl), target.hostname).slice(0, MAX_LINKS);
   return result;
 }
 
-export function checkDraft(draft: string, title: string, question: string, industry: string): CheckResult {
+export interface DraftOptions {
+  /** What the pasted HTML is: the server HTML, or a DOM saved after JavaScript (the command line tool's rendered mode). */
+  basis?: "html" | "rendered-html";
+}
+
+export function checkDraft(draft: string, title: string, question: string, industry: string, draftOptions: DraftOptions = {}): CheckResult {
   const html = draftToDocument(draft, title || "Draft");
   const doc = blockerDoc(html);
   const issues = runBlockers({
@@ -132,6 +149,7 @@ export function checkDraft(draft: string, title: string, question: string, indus
     warnings: [{ code: "draft", message: "This is a pasted draft. Published pages can differ once templates, navigation and scripts are added. robots.txt and llms.txt were not checked." }],
     question,
     industry,
+    agents: { mode: "draft", finalUrl: "", issues, robots: null, llms: null, linkHeader: null, probes: [] as ProbeResult[], basis: draftOptions.basis ?? "html" },
   });
 }
 
@@ -146,6 +164,7 @@ interface AssembleInput {
   warnings: CheckWarning[];
   question: string;
   industry: string;
+  agents: AgentsContext;
 }
 
 function assemble(a: AssembleInput): CheckResult {
@@ -187,7 +206,7 @@ function assemble(a: AssembleInput): CheckResult {
     signals: { ...extracted.signals, llms_txt: a.llmsTxt },
     comparison,
     cannotMeasure: CANNOT_MEASURE,
-    // People checks (ADR 0024): the same server HTML, a separate report, never part of the score.
-    a11y: a11yReport(a.html),
+    // People and Agents checks (ADR 0024): the same server HTML, a separate report, never part of the score.
+    a11y: a11yReport(a.html, a.agents),
   };
 }

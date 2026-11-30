@@ -453,7 +453,8 @@ function PageRow({ page, industry, question, open = false }: { page: SitePageRes
         {page.a11y && (
           <p className="text-xs text-muted">
             People checks: {page.a11y.fail} failing{page.a11y.needs_review ? `, ${page.a11y.needs_review} need${page.a11y.needs_review === 1 ? "s" : ""} review` : ""}
-            {page.a11y.failing.length ? ` (${page.a11y.failing.map((f) => `${A11Y_TITLE[f.id] ?? f.id}: ${f.count}`).join("; ")})` : ""}. Not in the score.
+            {page.a11y.failing.length ? ` (${page.a11y.failing.map((f) => `${A11Y_TITLE[f.id] ?? f.id}: ${f.count}`).join("; ")})` : ""}
+            {page.a11y.agents ? `. Agents: Read ${page.a11y.agents.read.pass} of ${page.a11y.agents.read.total}, Act ${page.a11y.agents.act.pass} of ${page.a11y.agents.act.total}, Declare ${page.a11y.agents.declare.pass} of ${page.a11y.agents.declare.total}` : ""}. Not in the score.
           </p>
         )}
         {page.failing.length > 0 && page.kind !== "utility" && (

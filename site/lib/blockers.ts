@@ -150,14 +150,14 @@ export function runBlockers(input: BlockerInput): Issue[] {
         }
       }
       const hard = blocked.filter((b) => b.crawler.purpose === "search" || b.crawler.purpose === "user");
-      const soft = blocked.filter((b) => b.crawler.purpose === "training" || b.crawler.purpose === "control");
+      const soft = blocked.filter((b) => b.crawler.purpose === "training" || b.crawler.purpose === "control" || b.crawler.purpose === "agent");
       found = blocked.length > 0;
       severity = hard.length ? "blocker" : "warning";
       evidence = blocked.map((b) => `${b.crawler.token} (${b.crawler.vendor}, ${b.crawler.purpose}): ${b.line}`).join("\n");
       fix = hard.length
         ? `Blocked for ${hard.map((b) => b.crawler.token).join(", ")}, which feed answers. Allow them in robots.txt if this page should be cited. ${soft.length ? `Also blocked for ${soft.map((b) => b.crawler.token).join(", ")}, which only affects training.` : ""}`.trim()
         : soft.length
-          ? `Blocked only for ${soft.map((b) => b.crawler.token).join(", ")}: this affects model training, not whether the page is cited.`
+          ? `Blocked only for ${soft.map((b) => b.crawler.token).join(", ")}: this affects model training or agents acting for a user, not whether the page is cited.`
           : `robots.txt allows all ${CRAWLERS.length} known AI crawlers for this path.`;
     }
     issues.push({ ...rule("robots_ai"), severity, found, evidence, fix });

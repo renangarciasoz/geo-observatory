@@ -65,7 +65,7 @@ export interface FetchedPage {
   /** Every redirect response on the way, in order. */
   hops: Hop[];
   /** A few response headers the blocker rules read. Lower-case keys. */
-  headers: { "x-robots-tag": string | null; "last-modified": string | null };
+  headers: { "x-robots-tag": string | null; "last-modified": string | null; link: string | null };
   elapsedMs: number;
 }
 
@@ -286,7 +286,7 @@ export async function fetchPage(target: URL, options: FetchOptions = {}): Promis
       truncated: truncated || declaredLength > MAX_BYTES,
       redirects: hops.length,
       hops,
-      headers: { "x-robots-tag": res.headers.get("x-robots-tag"), "last-modified": res.headers.get("last-modified") },
+      headers: { "x-robots-tag": res.headers.get("x-robots-tag"), "last-modified": res.headers.get("last-modified"), link: res.headers.get("link") },
       elapsedMs: Date.now() - started,
     };
   } catch (err) {

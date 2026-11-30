@@ -10,7 +10,7 @@ import { criterion, criterionUrl } from "@/lib/a11y/criteria";
 import { NOT_CHECKED, PARTLY_CHECKED } from "@/lib/a11y/notChecked";
 import { countsLine } from "@/lib/a11y/summary";
 import { displayUrl } from "./CheckClient";
-import { RENDER_COMMAND, STATUS_LABEL } from "./PeopleTab";
+import { BASIS_LABEL, RENDER_COMMAND, STATUS_LABEL } from "./PeopleTab";
 import { REPORT_KEY } from "./ResultsView";
 
 /**
@@ -247,6 +247,49 @@ export function ReportView() {
           <p className="mt-2 text-xs text-muted">
             Checked only in part: {PARTLY_CHECKED.map((p) => `${p.id} ${criterion(p.id).name} (${p.what})`).join("; ")}.
           </p>
+        </section>
+      )}
+
+      {result.a11y?.agents && (
+        <section className="mt-8 border-t border-border pt-4" data-report-agents>
+          <h2 className="text-lg">Agents</h2>
+          <p className="mt-1 text-sm">
+            <span className="font-mono text-base font-medium">{result.a11y.agents.line}</span>
+            <span className="text-muted"> · {result.a11y.agents.label} Counts of rules passing, no weights. Act results {BASIS_LABEL[result.a11y.agents.basis]}.</span>
+          </p>
+          <p className="mt-1 text-xs text-muted">
+            Accessibility tree, approximate from the HTML: {result.a11y.tree.interactiveCount} control{result.a11y.tree.interactiveCount === 1 ? "" : "s"}, {result.a11y.tree.unnamedCount} without a name.
+          </p>
+          {(["read", "act", "declare"] as const).map((g) => {
+            const rules = result.a11y!.agents![g];
+            return (
+              <div key={g} className="mt-3">
+                <h3 className="text-base font-medium">
+                  {g === "read" ? "Read" : g === "act" ? "Act" : "Declare"} <span className="font-mono text-xs font-normal text-muted">{rules.filter((r) => r.status === "pass").length} of {rules.length}</span>
+                </h3>
+                <ul className="mt-1 space-y-1 text-sm">
+                  {rules.map((r) => (
+                    <li key={r.id}>
+                      <span className="font-mono text-xs uppercase">{STATUS_LABEL[r.status]}</span> <span className="font-medium">{r.title}</span>
+                      {r.tag === "EXPERIMENT" ? <span className="text-xs text-muted"> · not proven</span> : null}
+                      {r.status === "fail" || r.status === "needs_review" ? (
+                        <ul className="ml-4 font-mono text-xs">
+                          {r.items.slice(0, 4).map((it, i) => (
+                            <li key={`${it.selector}-${i}`} className="break-all">
+                              {it.selector}: {it.snippet}
+                              {it.note ? ` (${it.note})` : ""}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <span className="text-muted"> · {r.note}</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
         </section>
       )}
 

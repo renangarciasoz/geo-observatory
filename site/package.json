@@ -17,6 +17,7 @@
     "check:nojs": "node scripts/nojs-check.mjs",
     "self-check": "node scripts/self-check.mjs",
     "a11y": "node scripts/a11y-check.mjs",
+    "mcp": "node scripts/mcp-local.mjs",
     "lhci": "lhci autorun",
     "build:benchmarks": "node ../scripts/build_benchmarks.ts",
     "build:research": "node scripts/research/build.ts"

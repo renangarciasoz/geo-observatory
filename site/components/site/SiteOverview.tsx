@@ -60,6 +60,7 @@ export function SiteOverview({ run, running }: { run: SiteRun; running: boolean 
     .filter((r) => r.value > 0)
     .sort((a, b) => b.value - a.value);
   const a11yFailingPages = a11yPages.filter((p) => p.a11y!.fail > 0).length;
+  const agentPages = a11yPages.filter((p) => p.a11y!.agents);
 
   return (
     <section aria-labelledby="overview" className="space-y-6">
@@ -257,6 +258,11 @@ export function SiteOverview({ run, running }: { run: SiteRun; running: boolean 
             <p className="text-sm text-muted">Every fetched page passes the rules that run on the markup.</p>
           )}
           <p className="mt-2 text-xs text-muted">WCAG 2.2 rules on the server HTML only. Automated checks find part of the problems; open a page&apos;s full check for the evidence and what is not checked.</p>
+          {agentPages.length > 0 && (
+            <p className="mt-3 text-sm" data-site-agents>
+              <span className="font-medium">Agents:</span> {agentPages.filter((p) => p.a11y!.agents!.read.pass === p.a11y!.agents!.read.total).length} of {agentPages.length} pages pass every Read rule, {agentPages.filter((p) => p.a11y!.agents!.act.pass === p.a11y!.agents!.act.total).length} every Act rule, {agentPages.filter((p) => p.a11y!.agents!.declare.pass > 0).length} declare at least one thing. <span className="text-muted">Not proven to change agent success yet.</span>
+            </p>
+          )}
         </figure>
       )}
     </section>

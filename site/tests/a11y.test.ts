@@ -41,8 +41,8 @@ describe("accessibility rules: metadata (ADR 0024)", () => {
   it("the readiness score never reads the accessibility results", () => {
     const score = readFileSync(path.resolve(__dirname, "..", "lib", "score.ts"), "utf8");
     const checklist = readFileSync(path.resolve(__dirname, "..", "lib", "checklist.ts"), "utf8");
-    expect(score).not.toMatch(/a11y|accessib/i);
-    expect(checklist).not.toMatch(/a11y|accessib/i);
+    expect(score).not.toMatch(/a11y|accessib|agents/i);
+    expect(checklist).not.toMatch(/a11y|accessib|agents/i);
   });
 
   it("covers the criteria it says it covers and lists the rest as not checked", () => {
@@ -107,7 +107,7 @@ describe("accessible names and roles", () => {
 describe("accessibility rules: one fixture per rule", () => {
   it("passes a clean page on every static rule and marks the rendered ones not checked", () => {
     const r = run("clean");
-    expect(r.counts).toEqual({ fail: 0, needs_review: 0, advice: 0, pass: 16, not_checked: 0 });
+    expect(r.counts).toEqual({ fail: 0, needs_review: 0, advice: 0, pass: 16, none: 0, not_checked: 0 });
     expect(r.people.filter((x) => x.status === "not_checked").map((x) => x.id)).toEqual(RENDERED_RULES.map((x) => x.id));
     expect(r.tree.unnamedCount).toBe(0);
     expect(r.tree.interactiveCount).toBe(12);

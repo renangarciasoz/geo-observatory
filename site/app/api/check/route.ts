@@ -57,6 +57,8 @@ interface Inputs {
   fresh: boolean;
   /** Part of a browser-driven site run: a larger rate bucket, same checks. */
   site: boolean;
+  /** A draft that is a DOM saved after JavaScript (the command line tool's rendered mode): results are labelled so. */
+  rendered: boolean;
 }
 
 function cleanText(value: string, max: number): string {
@@ -77,7 +79,7 @@ async function handle(raw: Inputs, headers: Headers) {
 
   if (raw.draft) {
     if (raw.draft.length > MAX_DRAFT_CHARS) return fail("too_large", "Drafts are limited to 3 MB.", 413);
-    const result = checkDraft(raw.draft, cleanText(raw.title, MAX_TITLE), question, industry);
+    const result = checkDraft(raw.draft, cleanText(raw.title, MAX_TITLE), question, industry, { basis: raw.rendered ? "rendered-html" : "html" });
     return NextResponse.json(result, { headers: { "cache-control": "no-store" } });
   }
 
@@ -110,6 +112,7 @@ export async function GET(request: Request) {
       industry: params.get("industry") ?? "all",
       fresh: params.get("fresh") === "1",
       site: params.get("site") === "1",
+      rendered: false,
     },
     request.headers,
   );
@@ -132,6 +135,7 @@ export async function POST(request: Request) {
       industry: str("industry") || "all",
       fresh: body.fresh === true || body.fresh === "1",
       site: body.site === true || body.site === "1",
+      rendered: body.rendered === true,
     },
     request.headers,
   );

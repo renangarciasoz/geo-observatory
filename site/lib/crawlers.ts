@@ -11,8 +11,11 @@
  * - training: collects pages for model training. Blocking it does not affect
  *             whether the page is cited.
  * - control:  a robots.txt-only token with no crawler of its own.
+ * - agent:    fetches pages for an agent acting on a person's request. Not a
+ *             citation path, so the GEO blocker treats it as a warning; the
+ *             Agents checks (docs/accessibility.md) read it with the user fetchers.
  */
-export type CrawlerPurpose = "search" | "user" | "training" | "control";
+export type CrawlerPurpose = "search" | "user" | "training" | "control" | "agent";
 
 export interface Crawler {
   token: string;
@@ -88,6 +91,15 @@ export const CRAWLERS: Crawler[] = [
     effect: "A robots.txt-only token with no crawler of its own. Disallowing it stops use for Gemini training and grounding; it does not affect Search or AI Overviews.",
     source: "https://developers.google.com/crawling/docs/google-extended",
     checked: "2026-11-28",
+  },
+  {
+    token: "Google-Agent",
+    vendor: "Google",
+    product: "agents hosted on Google infrastructure (Gemini, AI Mode actions)",
+    purpose: "agent",
+    effect: "Navigates the web and performs actions on a user's request. Google says user-triggered fetchers generally ignore robots.txt, so a disallow is a signal, not a lock.",
+    source: "https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers",
+    checked: "2026-11-30",
   },
   {
     token: "Claude-SearchBot",

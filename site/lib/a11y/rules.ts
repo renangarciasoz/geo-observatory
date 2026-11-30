@@ -306,11 +306,11 @@ export function result(id: string, items: A11yItem[], note: string, extra: Parti
   return { ...meta, status: extra.status ?? status, count: extra.count ?? items.length, items: items.slice(0, MAX_ITEMS), note };
 }
 
-function item(el: Element, note?: string, severity?: A11ySeverity, keepText = false): A11yItem {
+export function item(el: Element, note?: string, severity?: A11ySeverity, keepText = false): A11yItem {
   return { selector: selectorFor(el), snippet: snippetFor(el, keepText), ...(note ? { note } : {}), ...(severity ? { severity } : {}) };
 }
 
-function visible(els: Element[]): Element[] {
+export function visible(els: Element[]): Element[] {
   return els.filter((el) => !isHiddenFromTree(el));
 }
 
@@ -423,7 +423,7 @@ export function ruleButtonName(doc: Document): A11yResult {
 const FIELD_SELECTOR = 'input, select, textarea, [role="textbox"], [role="combobox"], [role="listbox"], [role="searchbox"], [role="spinbutton"], [role="slider"], [role="checkbox"], [role="radio"], [role="switch"]';
 const NON_FIELD_TYPES = new Set(["hidden", "button", "submit", "reset", "image"]);
 
-function fields(doc: Document): Element[] {
+export function fields(doc: Document): Element[] {
   return visible(Array.from(doc.querySelectorAll(FIELD_SELECTOR))).filter((el) => tag(el) !== "input" || !NON_FIELD_TYPES.has((attr(el, "type") ?? "text").toLowerCase()));
 }
 

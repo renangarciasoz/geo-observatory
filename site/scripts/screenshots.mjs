@@ -6,7 +6,7 @@
 // site check). Filter it:
 //   npm run screenshots -- --pages home,post --widths desktop --themes light
 //   npm run screenshots -- --pages check-short,report
-// Names: home, check-long, check-short (adds report), check-people, site, post, posts, design.
+// Names: home, check-long, check-short (adds report), check-people, check-agents, site, post, posts, design.
 // Widths: phone (375), desktop (1280), wide (1600). Themes: light, dark.
 // Output: site/screenshots/*.png (gitignored).
 import { mkdirSync } from "node:fs";
@@ -26,6 +26,7 @@ const ALL_PAGES = [
   { name: "check-long", path: `/check?url=${encodeURIComponent(LONG)}&q=${encodeURIComponent("What is search engine optimization?")}`, wait: "[data-results], h1" },
   { name: "check-short", path: `/check?url=${encodeURIComponent(SHORT)}`, wait: "[data-results], h1", report: true },
   { name: "check-people", path: `/check?url=${encodeURIComponent(SHORT)}#people`, wait: "[data-people], h1" },
+  { name: "check-agents", path: `/check?url=${encodeURIComponent(SHORT)}#agents`, wait: "[data-agents], h1" },
   { name: "site", path: `/site?domain=${encodeURIComponent(SITE)}`, wait: '[data-site-results="final"]', timeout: 180_000 },
   { name: "post", path: "/posts/length", wait: "h1" },
   { name: "posts", path: "/posts", wait: "h1" },

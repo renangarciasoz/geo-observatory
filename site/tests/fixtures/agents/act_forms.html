@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head><title>Forms</title></head>
+<body>
+  <main>
+    <h1>Forms</h1>
+    <form id="unlabelled" action="/a" method="post">
+      <input type="text" name="first">
+      <button type="submit">Send</button>
+    </form>
+    <form id="untyped" action="/b" method="post">
+      <label for="e">Email</label><input id="e" type="email" name="email">
+      <button type="submit">Join</button>
+    </form>
+    <form id="nosubmit" action="/c" method="post">
+      <label for="n">Nickname</label><input id="n" type="text" name="nick">
+    </form>
+    <form id="good" action="/d" method="post">
+      <label for="p">Phone</label><input id="p" type="tel" name="phone" autocomplete="tel">
+      <button type="submit">Call me</button>
+    </form>
+  </main>
+</body>
+</html>
