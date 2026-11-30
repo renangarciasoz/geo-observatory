@@ -5,6 +5,7 @@
  */
 import { a11yReport, type AgentsContext } from "./a11y";
 import { fetchProbes, type ProbeResult } from "./a11y/probes";
+import { computeAudits } from "./audits";
 import { httpIssue, runBlockers, type Issue } from "./blockers";
 import { buildChecklist } from "./checklist";
 import type { CheckResult, CheckWarning } from "./checkTypes";
@@ -13,6 +14,7 @@ import { draftToDocument } from "./draft";
 import { extractPage } from "./extract";
 import { deriveFeatures, formatFlags } from "./features";
 import { blockerDoc } from "./pageDoc";
+import { pageKind } from "./pageKinds";
 import { FetchError, fetchPage, fetchText, looksLikeChallenge, type FetchedText } from "./safeFetch";
 import { computeScore } from "./score";
 import { crawlCandidates, extractLinks } from "./site";
@@ -173,7 +175,11 @@ function assemble(a: AssembleInput): CheckResult {
   const comparison = compare(extracted.features, derived, a.industry, a.question.length > 0);
   const flags = formatFlags(extracted.features);
   const checklist = buildChecklist(a.issues, comparison.actions, flags);
-  const score = computeScore({ band: comparison.lengthBand, formats: flags, issues: a.issues });
+  const score = computeScore({ wordCount: extracted.features.word_count, formats: flags, issues: a.issues });
+  // People and Agents checks (ADR 0024): the same server HTML, their own report; since ADR 0027 they are two of the four score categories.
+  const a11y = a11yReport(a.html, a.agents);
+  const kind = a.mode === "url" ? pageKind(a.finalUrl || a.url).kind : "content";
+  const overall = computeAudits({ wordCount: extracted.features.word_count, formats: flags, issues: a.issues, a11y, kind });
   const warnings = [...a.warnings];
   if (extracted.looksJsRendered) {
     warnings.push({ code: "js_rendered", message: "Most of this page is rendered by JavaScript. We measured what a plain crawler sees, which is close to what the dataset saw." });
@@ -201,12 +207,12 @@ function assemble(a: AssembleInput): CheckResult {
     issues: a.issues,
     checklist,
     score,
+    overall,
     features: extracted.features,
     derived,
     signals: { ...extracted.signals, llms_txt: a.llmsTxt },
     comparison,
     cannotMeasure: CANNOT_MEASURE,
-    // People and Agents checks (ADR 0024): the same server HTML, a separate report, never part of the score.
-    a11y: a11yReport(a.html, a.agents),
+    a11y,
   };
 }

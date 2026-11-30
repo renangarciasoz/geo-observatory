@@ -338,8 +338,8 @@ export default function HomePage() {
             Can people and agents use your site?
           </h2>
           <p className="mt-2 max-w-[68ch] text-base leading-7 text-muted">
-            Every result has three tabs. The first compares the page with what AI answers relied on; the other two are accessibility checks that come from standards and vendor documentation, not from
-            the citation dataset, and never touch the score. Nothing here says that passing them changes whether a page is cited or how an agent fares on it.
+            Every result scores four categories. AI answers compares the page with what AI answers relied on; People and Agents are accessibility checks that come from standards and vendor
+            documentation, not from the citation dataset, with editorial weights the methodology lists. Nothing here says that passing them changes whether a page is cited or how an agent fares on it.
           </p>
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
             {/* Results links are nofollow: the result belongs to the checked page, not to this site (ADR 0026). */}

@@ -189,7 +189,7 @@ export function PeopleTab({ report }: { report: A11yReport }) {
           People <span className="font-mono text-sm font-normal text-muted">{countsLine(report.counts)}</span>
         </h2>
         <p className="mt-1 text-sm text-muted">
-          Checks from WCAG 2.2 at level A and AA, on the HTML the server sent. Not part of the readiness score: they come from the standard, not from the citation dataset.
+          Checks from WCAG 2.2 at level A and AA, on the HTML the server sent. The People category of the score, with editorial weights: they come from the standard, not from the citation dataset.
         </p>
         <div className="mt-4">
           <AutomationCaveat report={report} />

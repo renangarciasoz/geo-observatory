@@ -11,7 +11,8 @@ import { FORMAT_LABELS } from "@/lib/effects";
 import { INDUSTRY_LABELS } from "@/components/Composer";
 import { PLATFORMS, type PlatformKey } from "@/lib/findings";
 import { plateauBand } from "@/lib/score";
-import { contentPages, dominantBand, formatCounts, questionSummary, scoreBuckets, siteLine, siteRanges, siteScore, STATUS_LABELS, STATUS_ORDER, statusBuckets, summarize, type PageStatus } from "@/lib/siteStore";
+import { ScoreSummary } from "@/components/results/ScoreSummary";
+import { contentPages, dominantBand, formatCounts, questionSummary, scoreBuckets, siteCategoryScores, siteLine, siteRanges, siteScore, STATUS_LABELS, STATUS_ORDER, statusBuckets, summarize, type PageStatus } from "@/lib/siteStore";
 
 const CHECK_LABELS: Record<string, string> = { length: "Page length", ...FORMAT_LABELS };
 
@@ -32,6 +33,7 @@ const STATUS_COLOR: Record<PageStatus, string> = {
 export function SiteOverview({ run, running }: { run: SiteRun; running: boolean }) {
   const s = summarize(run);
   const score = siteScore(run);
+  const cats = siteCategoryScores(run);
   const buckets = statusBuckets(run);
   const dist = scoreBuckets(run);
   const ranges = siteRanges(run);
@@ -68,25 +70,17 @@ export function SiteOverview({ run, running }: { run: SiteRun; running: boolean 
         Site overview
       </h3>
 
-      <div className="grid gap-4 lg:grid-cols-12">
-        <Card className="lg:col-span-4" padding="tight">
-          <CardEyebrow>Site score</CardEyebrow>
-          <p className="mt-1 flex items-baseline gap-2">
-            <span className="display text-6xl font-semibold tabular leading-none">{score === null ? "–" : score}</span>
-            <span className="text-sm text-muted">of 100{running ? ", so far" : ""}</span>
+      <div className="grid gap-6 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <ScoreSummary scores={{ overall: score, categories: cats }} suffix={running ? "so far" : undefined} categoryNotes={{ ai: `AI answers: mean over ${n(s.content)} content page${s.content === 1 ? "" : "s"}; utility pages have no AI answers score` }} />
+          <p className="mt-1 text-xs text-muted">
+            Mean over {n(total)} page{total === 1 ? "" : "s"}; a page that could not be fetched counts as 0.
+            {s.utility ? ` ${n(s.utility)} utility page${s.utility === 1 ? "" : "s"} (privacy, contact, index) count without AI answers.` : ""}
           </p>
-          <p className="mt-2 text-xs text-muted">
-            Mean over {n(s.content)} content page{s.content === 1 ? "" : "s"}; a page that could not be fetched counts as 0
-            {s.utility ? `; ${n(s.utility)} utility page${s.utility === 1 ? "" : "s"} (privacy, contact, index) left out` : ""}. How much of what the top sources measurably do, these pages do. Not a chance of
-            being cited.{" "}
-            <Link href="/methodology#score" className="underline underline-offset-2 hover:text-text">
-              How it is built
-            </Link>
-          </p>
-        </Card>
-        <figure className="lg:col-span-8">
-          <figcaption className="mb-2 text-sm font-medium">Content pages by score</figcaption>
-          <BarsWithCI rows={dist.map((d) => ({ label: d.bucket, value: d.pages, note: s.content ? `${Math.round((d.pages / s.content) * 100)}%` : undefined }))} max={Math.max(...dist.map((d) => d.pages), 1)} digits={0} />
+        </div>
+        <figure className="lg:col-span-5">
+          <figcaption className="mb-2 text-sm font-medium">Pages by overall score</figcaption>
+          <BarsWithCI rows={dist.map((d) => ({ label: d.bucket, value: d.pages, note: total ? `${Math.round((d.pages / total) * 100)}%` : undefined }))} max={Math.max(...dist.map((d) => d.pages), 1)} digits={0} />
         </figure>
       </div>
 
@@ -249,7 +243,7 @@ export function SiteOverview({ run, running }: { run: SiteRun; running: boolean 
           <figcaption className="mb-2 text-sm font-medium">
             People checks failing, pages affected{" "}
             <span className="font-normal text-muted">
-              ({n(a11yFailingPages)} of {n(a11yPages.length)} page{a11yPages.length === 1 ? "" : "s"} with at least one; not part of the score)
+              ({n(a11yFailingPages)} of {n(a11yPages.length)} page{a11yPages.length === 1 ? "" : "s"} with at least one; the People category)
             </span>
           </figcaption>
           {a11yRows.length ? (
@@ -260,7 +254,7 @@ export function SiteOverview({ run, running }: { run: SiteRun; running: boolean 
           <p className="mt-2 text-xs text-muted">WCAG 2.2 rules on the server HTML only. Automated checks find part of the problems; open a page&apos;s full check for the evidence and what is not checked.</p>
           {agentPages.length > 0 && (
             <p className="mt-3 text-sm" data-site-agents>
-              <span className="font-medium">Agents:</span> {agentPages.filter((p) => p.a11y!.agents!.read.pass === p.a11y!.agents!.read.total).length} of {agentPages.length} pages pass every Read rule, {agentPages.filter((p) => p.a11y!.agents!.act.pass === p.a11y!.agents!.act.total).length} every Act rule, {agentPages.filter((p) => p.a11y!.agents!.declare.pass > 0).length} declare at least one thing. <span className="text-muted">Not proven to change agent success yet.</span>
+              <span className="font-medium">Agents:</span> {agentPages.filter((p) => p.a11y!.agents!.read.pass === p.a11y!.agents!.read.total).length} of {agentPages.length} pages pass every Read rule, {agentPages.filter((p) => p.a11y!.agents!.act.pass === p.a11y!.agents!.act.total).length} every Act rule, {agentPages.filter((p) => p.a11y!.agents!.declare.pass > 0).length} declare at least one thing. <span className="text-muted">The Agents category; Act and Declare are not proven to change agent success.</span>
             </p>
           )}
         </figure>

@@ -8,6 +8,7 @@
  * the caller saves it (siteStore) and can stop at any time.
  */
 import { summarizeA11y } from "./a11y/summary";
+import { pageScores } from "./audits";
 import type { CheckFailure, CheckResult, SiteDiscovery, SitePageResult } from "./checkTypes";
 import { pageKind } from "./pageKinds";
 import { CONCURRENCY, crawlCandidates, MAX_SITE_PAGES, pageKey } from "./siteUrls";
@@ -48,7 +49,9 @@ export async function checkOne(url: string, industry: string, question: string, 
           title: body.fetch.title,
           error: null,
           wordCount: body.features.word_count,
-          score: body.score.value,
+          // The overall readiness score (ADR 0027); older servers without it fall back to the AI answers score.
+          score: body.overall ? body.overall.value : body.score.value,
+          ...(body.overall ? { scores: pageScores(body.overall) } : {}),
           kind: pageKind(url).kind,
           titleMatch: question ? body.features.title_question_match : null,
           metrics: {

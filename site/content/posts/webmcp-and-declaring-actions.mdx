@@ -74,7 +74,7 @@ The oldest of the five is a plain text file at the root of a site, with a headin
 The proposal is at version 2.1 and now recommends a link relation and a header so clients can find the file and a markdown version of each page ([llms.txt](https://llmstxt.org/), checked 2026-11-30). Google says the file is not needed for Google Search and does not change visibility either way ([AI features and your website](https://developers.google.com/search/docs/appearance/ai-features), checked 2026-11-28). Chrome's Lighthouse checks for it in its agentic browsing category and marks a missing file "not applicable", because "providing the file is optional at the moment" ([Lighthouse llms.txt audit](https://developer.chrome.com/docs/lighthouse/agentic-browsing/llms-txt), checked 2026-11-30).
 </Outside>
 
-The checker fetches the file, checks its shape, and reports it as present or "none found". It never fails a page for lacking one.
+The checker fetches the file, checks its shape, and reports it as present or "none found". Lacking one costs the smallest weight in the score, one point of the Agents category, labelled "not proven".
 
 ## Markdown versions of pages
 
@@ -108,7 +108,7 @@ Here is what an agent sees on this site's own site-check page, controls only, ge
 
 ## What is not proven
 
-None of the five has a measured effect on whether an agent completes a task, finds a page or cites it. The checker reports each as an experiment with the label "not proven", counts them in a tally with no weights, and never fails a page for lacking one. If the benchmark this project is designing finds that declared tools change task success, this post changes. If it finds nothing, that is a finding too.
+None of the five has a measured effect on whether an agent completes a task, finds a page or cites it. The checker reports each as an experiment with the label "not proven" and gives each the smallest weight in the score, so that 100 means every one is declared while the five together move the overall by less than a single Read rule. If the benchmark this project is designing finds that declared tools change task success, this post changes. If it finds nothing, that is a finding too.
 
 ## Terms used here
 

@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted, 2026-11-30. Amended the same day, phase 3: two more result statuses, the basis label on Agents results, and the probe list (points 3, 6 and 8).
+Accepted, 2026-11-30. Amended the same day, phase 3: two more result statuses, the basis label on Agents results, and the probe list (points 3, 6 and 8). Amended again the same day by ADR 0027: the People and Agents checks are two of the four categories of the readiness score with editorial weights and evidence badges (points 1 and 4 no longer hold as written), and a Declare rule that finds nothing declared costs its small weight (point 3). The tags, sources, severities, the automation caveat, the no-overlay rule and the privacy rules stand.
 
 ## Context
 

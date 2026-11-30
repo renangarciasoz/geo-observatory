@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted, 2026-11-28. Amends the "The score is a checklist" section of ADR 0012.
+Superseded by ADR 0027 on 2026-11-30: the score built here is now the AI answers category of a four-category overall, length credit is continuous, and the site score is the mean over every page. Originally accepted 2026-11-28, amending the "The score is a checklist" section of ADR 0012.
 
 ## Context
 

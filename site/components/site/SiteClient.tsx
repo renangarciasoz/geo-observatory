@@ -12,6 +12,7 @@ import { FORMAT_LABELS } from "@/lib/effects";
 import { MAX_SITE_PAGES } from "@/lib/siteUrls";
 import { crawlSite, discoverSite } from "@/lib/siteRunner";
 import { clearSiteRun, loadSiteRun, saveSiteRun, siteKey, summarize } from "@/lib/siteStore";
+import { CATEGORIES, scoreBand, type CategoryId } from "@/lib/weights";
 
 const CHECK_LABELS: Record<string, string> = { length: "Page length", ...FORMAT_LABELS };
 const RULE_BY_ID = Object.fromEntries(BLOCKER_RULES.map((r) => [r.id, r])) as Record<BlockerId, (typeof BLOCKER_RULES)[number]>;
@@ -395,6 +396,15 @@ function AffectedPages({ pages, industry, detail }: { pages: SitePageResult[]; i
   );
 }
 
+const CATEGORY_LABEL: Record<CategoryId, string> = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.label])) as Record<CategoryId, string>;
+
+/** Lighthouse's bands as background and text classes (lib/weights.ts). */
+function scoreClass(v: number | null): string {
+  if (v === null) return "bg-surface-2 text-muted";
+  const tone = scoreBand(v).tone;
+  return tone === "ok" ? "bg-ok/15 text-ok" : tone === "accent" ? "bg-accent/15 text-accent" : "bg-warn/15 text-warn";
+}
+
 function PageRow({ page, industry, question, open = false }: { page: SitePageResult; industry: string; question: string; open?: boolean }) {
   const hard = page.issues.filter((i) => i.severity === "blocker").length + (page.ok ? 0 : 1);
   const warn = page.issues.filter((i) => i.severity === "warning").length;
@@ -402,16 +412,20 @@ function PageRow({ page, industry, question, open = false }: { page: SitePageRes
   return (
     <details open={open} className="group">
       <summary className="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm hover:bg-surface-2">
-        <span
-          className={`w-10 shrink-0 rounded-md px-1.5 py-0.5 text-center font-mono text-xs font-medium tabular ${page.score === null || page.kind === "utility" ? "bg-surface-2 text-muted" : page.score >= 60 ? "bg-ok/15 text-ok" : page.score >= 30 ? "bg-accent/15 text-accent" : "bg-warn/15 text-warn"}`}
-          title={page.kind === "utility" ? "Utility page, not scored" : "Readiness score, 0 to 100"}
-        >
-          {page.kind === "utility" ? "–" : (page.score ?? "–")}
+        <span className={`w-10 shrink-0 rounded-md px-1.5 py-0.5 text-center font-mono text-xs font-medium tabular ${scoreClass(page.score)}`} title="Overall readiness score, 0 to 100">
+          {page.score ?? "–"}
         </span>
         <span className="min-w-0 flex-1 truncate" title={page.url}>
           {pathOf(page.url)}
         </span>
         {page.kind === "utility" && <Tag>utility</Tag>}
+        <span className="hidden gap-1 font-mono text-xs tabular text-muted sm:flex" aria-label="Category scores: AI answers, Crawl and index, People, Agents">
+          {(["ai", "crawl", "people", "agents"] as const).map((c) => (
+            <span key={c} className={`w-8 rounded px-1 text-center ${page.scores && page.scores[c] !== null ? scoreClass(page.scores[c]) : "bg-surface-2"}`} title={CATEGORY_LABEL[c]}>
+              {page.scores && page.scores[c] !== null ? page.scores[c] : "–"}
+            </span>
+          ))}
+        </span>
         <span className={`font-mono text-xs tabular ${tone}`}>
           {!page.ok
             ? "not fetched"
@@ -419,11 +433,9 @@ function PageRow({ page, industry, question, open = false }: { page: SitePageRes
               ? `${hard} blocker${hard === 1 ? "" : "s"}`
               : warn
                 ? `${warn} warning${warn === 1 ? "" : "s"}`
-                : page.kind === "utility"
-                  ? "not scored"
-                  : page.failing.length
-                    ? `${page.failing.length} check${page.failing.length === 1 ? "" : "s"} failing`
-                    : "clean"}
+                : page.failing.length && page.kind !== "utility"
+                  ? `${page.failing.length} check${page.failing.length === 1 ? "" : "s"} failing`
+                  : "clean"}
         </span>
       </summary>
       <div className="space-y-2 border-t border-border bg-surface-2 px-4 py-3 text-sm">
@@ -449,12 +461,12 @@ function PageRow({ page, industry, question, open = false }: { page: SitePageRes
             ))}
           </ul>
         )}
-        {page.kind === "utility" && <p className="text-xs text-muted">A utility page (privacy, contact, index): checked for blockers, left out of the site score and the data-backed checks.</p>}
+        {page.kind === "utility" && <p className="text-xs text-muted">A utility page (privacy, contact, index): no AI answers score; the overall uses the other three categories.</p>}
         {page.a11y && (
           <p className="text-xs text-muted">
-            People checks: {page.a11y.fail} failing{page.a11y.needs_review ? `, ${page.a11y.needs_review} need${page.a11y.needs_review === 1 ? "s" : ""} review` : ""}
+            People: {page.a11y.fail} failing{page.a11y.needs_review ? `, ${page.a11y.needs_review} need${page.a11y.needs_review === 1 ? "s" : ""} review` : ""}
             {page.a11y.failing.length ? ` (${page.a11y.failing.map((f) => `${A11Y_TITLE[f.id] ?? f.id}: ${f.count}`).join("; ")})` : ""}
-            {page.a11y.agents ? `. Agents: Read ${page.a11y.agents.read.pass} of ${page.a11y.agents.read.total}, Act ${page.a11y.agents.act.pass} of ${page.a11y.agents.act.total}, Declare ${page.a11y.agents.declare.pass} of ${page.a11y.agents.declare.total}` : ""}. Not in the score.
+            {page.a11y.agents ? `. Agents: Read ${page.a11y.agents.read.pass} of ${page.a11y.agents.read.total}, Act ${page.a11y.agents.act.pass} of ${page.a11y.agents.act.total}, Declare ${page.a11y.agents.declare.pass} of ${page.a11y.agents.declare.total}` : ""}.
           </p>
         )}
         {page.failing.length > 0 && page.kind !== "utility" && (

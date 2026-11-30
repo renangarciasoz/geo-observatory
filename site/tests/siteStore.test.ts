@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { SitePageResult, SiteRun } from "@/lib/checkTypes";
-import { clearSiteRun, dominantBand, formatCounts, loadSiteRun, MAX_SITES, pagesByBand, questionSummary, saveSiteRun, scoreBuckets, siteKey, siteLine, siteRanges, siteScore, statusBuckets, summarize, useSiteStorage } from "@/lib/siteStore";
+import { clearSiteRun, dominantBand, formatCounts, loadSiteRun, MAX_SITES, pagesByBand, questionSummary, saveSiteRun, scoreBuckets, siteCategoryScores, siteKey, siteLine, siteRanges, siteScore, statusBuckets, summarize, useSiteStorage } from "@/lib/siteStore";
 
 class FakeStorage {
   map = new Map<string, string>();
@@ -91,16 +91,21 @@ describe("site store", () => {
     expect(statusBuckets(r)).toEqual({ clean: 1, checks: 1, warnings: 1, blockers: 1, unfetched: 1 });
   });
 
-  it("site score is the mean of content page scores with unfetched pages as 0, utility pages left out", () => {
+  it("site score is the mean of every page's overall score with unfetched pages as 0; category means skip pages where the category does not apply (ADR 0027)", () => {
     expect(siteScore(run("a.com"))).toBeNull();
     const r = run("a.com", [
-      page("https://a.com/", { score: 90 }),
-      page("https://a.com/b", { score: 30 }),
+      page("https://a.com/", { score: 90, scores: { overall: 90, ai: 100, crawl: 100, people: 80, agents: 60 } }),
+      page("https://a.com/b", { score: 30, scores: { overall: 30, ai: 20, crawl: 50, people: 40, agents: 20 } }),
       page("https://a.com/c", { ok: false, status: 500, error: "x", wordCount: null, score: null }),
-      page("https://a.com/privacy", { score: 5, kind: "utility", failing: [{ id: "comparison", note: "missing" }] }),
+      page("https://a.com/privacy", { score: 60, kind: "utility", scores: { overall: 60, ai: null, crawl: 100, people: 40, agents: 40 }, failing: [{ id: "comparison", note: "missing" }] }),
     ]);
-    expect(siteScore(r)).toBe(40);
-    expect(scoreBuckets(r).map((b) => b.pages)).toEqual([1, 1, 0, 0, 1]);
+    expect(siteScore(r)).toBe(45); // (90 + 30 + 0 + 60) / 4
+    const cats = siteCategoryScores(r);
+    expect(cats.ai).toBe(40); // (100 + 20 + 0) / 3: the utility page has no AI answers score, the unfetched content page counts 0
+    expect(cats.crawl).toBe(63); // (100 + 50 + 0 + 100) / 4
+    expect(cats.people).toBe(40);
+    expect(cats.agents).toBe(30);
+    expect(scoreBuckets(r).map((b) => b.pages)).toEqual([1, 1, 0, 1, 1]);
     expect(summarize(r).utility).toBe(1);
     expect(summarize(r).content).toBe(2);
     expect(siteLine(r)).toBe("Blockers: 1 of 4 pages affected · Data-backed checks: 2 of 2 content pages pass all");

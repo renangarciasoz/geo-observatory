@@ -1,11 +1,12 @@
 // Runs the site's own checker on every indexable page of a deployed copy and
-// prints the score, the blockers and the failing checks per page, plus the
-// site score the way /site computes it (content pages only). The checker
-// refuses private addresses, so point it at a public deployment:
-//   npm run self-check -- https://geo-observatory.com
-// Exit code 1 when any content page has a blocker or scores under the target
+// prints the overall readiness score with its four categories, the blockers
+// and the failing audits per page, plus the site score the way /site computes
+// it (ADR 0027). The checker refuses private addresses, so point it at a
+// public deployment:
+//   npm run self-check -- https://www.geo-observatory.com
+// Exit code 1 when any page has a blocker or an overall under the target
 // (SELF_CHECK_MIN, default 100).
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -17,42 +18,39 @@ if (!base.startsWith("http")) {
 const min = Number(process.env.SELF_CHECK_MIN ?? 100);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const routes = ["/", "/posts", "/methodology", "/about", "/glossary", "/benchmark", "/site"];
-// Same rule as lib/pageKinds.ts: index, about, glossary and benchmark pages are checked for blockers but not scored.
-// Explainer posts (frontmatter kind: explainer) are not held to the length band either (docs/seo-geo.md).
-const UTILITY = new Set(["/posts", "/site", "/about", "/glossary", "/benchmark"]);
-for (const f of readdirSync(path.join(root, "content", "posts")).filter((x) => x.endsWith(".mdx")).sort()) {
-  const route = `/posts/${f.replace(/\.mdx$/, "")}`;
-  routes.push(route);
-  if (/^kind:\s*explainer/m.test(readFileSync(path.join(root, "content", "posts", f), "utf8"))) UTILITY.add(route);
-}
+for (const f of readdirSync(path.join(root, "content", "posts")).filter((x) => x.endsWith(".mdx")).sort()) routes.push(`/posts/${f.replace(/\.mdx$/, "")}`);
+
 const rows = [];
 for (const route of routes) {
   const target = `${base}${route}`;
   const res = await fetch(`${base}/api/check?url=${encodeURIComponent(target)}&site=1`, { headers: { "user-agent": "geo-observatory-self-check" } });
   const body = await res.json();
   if (!body.ok) {
-    rows.push({ route, score: 0, words: 0, blockers: [body.error.code], failing: [], utility: UTILITY.has(route) });
+    rows.push({ route, overall: 0, cats: {}, words: 0, blockers: [body.error.code], failing: [] });
     continue;
   }
+  const o = body.overall;
+  const cats = Object.fromEntries(o.categories.map((c) => [c.id, c.score]));
+  const failing = o.categories.flatMap((c) => c.audits.filter((a) => a.status === "fail").map((a) => `${c.id}/${a.id} -${(a.max - a.earned).toFixed(0)}`));
   rows.push({
     route,
-    score: body.score.value,
+    overall: o.value,
+    cats,
     words: body.features.word_count,
-    headings: body.derived.headings_per_1k,
-    blockers: body.issues.filter((i) => i.found).map((i) => `${i.id}${i.severity === "warning" ? " (warning)" : ""}: ${i.evidence}`),
-    failing: body.checklist.checks.items.filter((c) => c.status === "fail").map((c) => `${c.id}: ${c.note}`),
-    utility: UTILITY.has(route),
+    blockers: body.issues.filter((i) => i.found && i.severity === "blocker").map((i) => `${i.id}: ${i.evidence}`),
+    failing,
   });
 }
 
+const fmt = (v) => (v === null || v === undefined ? "  –" : String(v).padStart(3));
 let bad = 0;
+console.log(`${"".padEnd(8)} ${"all".padStart(3)} ${"ai".padStart(3)} ${"crawl".padStart(5)} ${"people".padStart(6)} ${"agents".padStart(6)}  route`);
 for (const r of rows) {
-  const flag = r.utility ? "utility" : r.score >= min && !r.blockers.some((b) => !b.includes("warning")) ? "ok" : "FAIL";
+  const flag = r.overall >= min && r.blockers.length === 0 ? "ok" : "FAIL";
   if (flag === "FAIL") bad += 1;
-  console.log(`${flag.padEnd(8)} ${String(r.score).padStart(3)}  ${r.route.padEnd(44)} ${String(r.words).padStart(5)} words  h/1k ${r.headings == null ? "  –" : r.headings.toFixed(1).padStart(4)}  ${[...r.blockers, ...r.failing].join(" · ")}`);
+  console.log(`${flag.padEnd(8)} ${fmt(r.overall)} ${fmt(r.cats.ai)} ${fmt(r.cats.crawl).padStart(5)} ${fmt(r.cats.people).padStart(6)} ${fmt(r.cats.agents).padStart(6)}  ${r.route.padEnd(44)} ${String(r.words).padStart(5)} words  ${[...r.blockers, ...r.failing].join(" · ")}`);
 }
-const content = rows.filter((r) => !r.utility);
-const siteScore = Math.round(content.reduce((a, r) => a + r.score, 0) / content.length);
-console.log(`\nsite score ${siteScore} over ${content.length} content pages (${rows.length - content.length} utility pages not counted)`);
-console.log(bad ? `${bad} content page(s) under ${min} or blocked` : `every content page scores ${min} with no blockers`);
+const siteScore = Math.round(rows.reduce((a, r) => a + r.overall, 0) / rows.length);
+console.log(`\nsite score ${siteScore} over ${rows.length} pages`);
+console.log(bad ? `${bad} page(s) under ${min} or blocked` : `every page scores ${min} with no blockers`);
 process.exit(bad ? 1 : 0);

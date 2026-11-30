@@ -44,7 +44,10 @@ export function detectModelContext(scope: { document?: unknown; navigator?: unkn
 
 export interface CheckSummary {
   url: string;
+  /** The overall readiness score (ADR 0027). */
   score: number | null;
+  /** The four category scores, when the server returns them. */
+  categories: Record<string, number | null> | null;
   checklist: string | null;
   blockers: string[];
   people: string | null;
@@ -59,15 +62,18 @@ export function summarize(body: unknown): CheckSummary {
     error?: { code?: string; message?: string };
     input?: { finalUrl?: string; url?: string };
     score?: { value?: number };
+    overall?: { value?: number; categories?: { id: string; score: number | null }[] };
     checklist?: { line?: string };
     issues?: { found?: boolean; title?: string; evidence?: string }[];
     a11y?: { counts?: Record<string, number>; agents?: { line?: string } };
   };
-  if (!b || !b.ok) return { url: "", score: null, checklist: null, blockers: [], people: null, agents: null, error: b?.error?.message ?? "The check failed." };
+  if (!b || !b.ok) return { url: "", score: null, categories: null, checklist: null, blockers: [], people: null, agents: null, error: b?.error?.message ?? "The check failed." };
   const c = b.a11y?.counts;
+  const overall = typeof b.overall?.value === "number" ? b.overall.value : typeof b.score?.value === "number" ? b.score.value : null;
   return {
     url: b.input?.finalUrl ?? b.input?.url ?? "",
-    score: typeof b.score?.value === "number" ? b.score.value : null,
+    score: overall,
+    categories: b.overall?.categories ? Object.fromEntries(b.overall.categories.map((x) => [x.id, x.score])) : null,
     checklist: b.checklist?.line ?? null,
     blockers: (b.issues ?? []).filter((i) => i.found).map((i) => `${i.title ?? ""}${i.evidence ? `: ${i.evidence}` : ""}`),
     people: c ? `${c.fail ?? 0} failing, ${c.needs_review ?? 0} need review, ${c.pass ?? 0} passed` : null,

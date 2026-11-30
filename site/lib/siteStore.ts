@@ -9,6 +9,7 @@ import type { SitePageResult, SiteRun } from "./checkTypes";
 import { get } from "./data";
 import { LENGTH_BANDS, lengthBand, type LengthBand } from "./features";
 import { classifyQuestion, QUESTION_TYPE_LABELS, type QuestionType } from "./questionTypes";
+import type { CategoryId } from "./weights";
 
 export const SITE_STORE_PREFIX = "geo-observatory:site:v1:";
 /** How many hosts to keep. The oldest run is dropped when a new host arrives past this. */
@@ -170,19 +171,42 @@ export function utilityPages(run: Pick<SiteRun, "pages">): SitePageResult[] {
   return run.pages.filter((p) => p.kind === "utility");
 }
 
-/** The site score (ADR 0023): the mean of the content pages' scores, a page that could not be fetched counting as 0. Null before the first content page. */
+/**
+ * The site score (ADR 0027): the mean of every checked page's overall score,
+ * a page that could not be fetched counting as 0. Utility pages count with
+ * their three applicable categories. Null before the first page.
+ */
 export function siteScore(run: Pick<SiteRun, "pages">): number | null {
-  const pages = contentPages(run);
-  if (pages.length === 0) return null;
-  return Math.round(pages.reduce((a, p) => a + (p.score ?? 0), 0) / pages.length);
+  if (run.pages.length === 0) return null;
+  return Math.round(run.pages.reduce((a, p) => a + (p.score ?? 0), 0) / run.pages.length);
+}
+
+/** The site's four category scores: the mean over pages where the category applies, unfetched pages as 0 where it would apply. Null when no page has it (older runs). */
+export function siteCategoryScores(run: Pick<SiteRun, "pages">): Record<CategoryId, number | null> {
+  const out: Record<CategoryId, number | null> = { ai: null, crawl: null, people: null, agents: null };
+  for (const id of Object.keys(out) as CategoryId[]) {
+    const values: number[] = [];
+    for (const p of run.pages) {
+      if (!p.ok) {
+        if (id === "ai" && p.kind === "utility") continue;
+        values.push(0);
+        continue;
+      }
+      if (!p.scores) continue;
+      const v = p.scores[id];
+      if (v !== null) values.push(v);
+    }
+    out[id] = values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : null;
+  }
+  return out;
 }
 
 export const SCORE_BUCKETS = ["0-19", "20-39", "40-59", "60-79", "80-100"] as const;
 
-/** Content pages per score bucket, for the distribution bars. */
+/** Pages per overall score bucket, for the distribution bars. */
 export function scoreBuckets(run: Pick<SiteRun, "pages">): { bucket: (typeof SCORE_BUCKETS)[number]; pages: number }[] {
   const out = SCORE_BUCKETS.map((bucket) => ({ bucket, pages: 0 }));
-  for (const p of contentPages(run)) {
+  for (const p of run.pages) {
     const v = p.score ?? 0;
     out[Math.min(4, Math.floor(v / 20))].pages += 1;
   }

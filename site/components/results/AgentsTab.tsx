@@ -73,7 +73,7 @@ export function AgentsTab({ report }: { report: A11yReport }) {
           Agents <span className="font-mono text-sm font-normal text-muted">{agents.line}</span>
         </h2>
         <p className="mt-1 text-sm text-muted">
-          {agents.label} Counts of rules passing, no weights, no score. Not part of the readiness score. Act results are <Tag>{BASIS_LABEL[agents.basis]}</Tag>; for the computed tree and the browser rules run{" "}
+          {agents.label} The Agents category of the score, with small editorial weights for what is not proven. Act results are <Tag>{BASIS_LABEL[agents.basis]}</Tag>; for the computed tree and the browser rules run{" "}
           <code className="font-mono text-xs">{RENDER_COMMAND}</code>.
         </p>
       </section>

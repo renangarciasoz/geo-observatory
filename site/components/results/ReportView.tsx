@@ -3,7 +3,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { LogoMark } from "@/components/Logo";
+import { computeAudits } from "@/lib/audits";
 import type { CheckResult } from "@/lib/checkTypes";
+import { pageKind } from "@/lib/pageKinds";
+import { SITE_URL } from "@/lib/siteMeta";
+import { EVIDENCE_LABEL, SCORE_LABEL } from "@/lib/weights";
 import { NOT_MEASURED, UNPROVEN } from "@/lib/unproven";
 import { evidenceLine } from "@/components/cards";
 import { criterion, criterionUrl } from "@/lib/a11y/criteria";
@@ -46,6 +50,16 @@ export function ReportView() {
   }
 
   const found = result.issues.filter((i) => i.found);
+  // Results saved before ADR 0027 carry no overall: recompute it from what they do carry.
+  const overall =
+    result.overall ??
+    computeAudits({
+      wordCount: result.features.word_count,
+      formats: { definition: result.features.has_definition, comparison: result.features.has_comparison },
+      issues: result.issues,
+      a11y: result.a11y ?? null,
+      kind: result.mode === "url" && pageKind(result.input.finalUrl || result.input.url).kind === "utility" ? "utility" : "content",
+    });
   const date = new Date(result.checkedAt).toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" });
   const subject = result.mode === "draft" ? result.fetch.title || "Draft" : displayUrl(result.input.finalUrl);
 
@@ -71,11 +85,51 @@ export function ReportView() {
           {result.input.question ? ` · Question: “${result.input.question}”` : ""} · Industry: {result.input.industry}
         </p>
         <p className="mt-3 text-sm">
-          <span className="font-mono text-lg font-medium tabular">Readiness score {result.score?.value ?? "–"} of 100</span>
-          <span className="text-muted"> · {result.score?.note ?? ""}</span>
+          <span className="font-mono text-lg font-medium tabular">Readiness score {overall.value} of 100</span>
+          <span className="text-muted"> · {overall.categories.map((c) => `${c.label} ${c.score === null ? "n/a" : c.score}`).join(" · ")}</span>
         </p>
-        <p className="mt-1 font-mono text-sm tabular">{result.checklist.line}</p>
+        <p className="mt-1 text-xs text-muted">
+          {SCORE_LABEL} Weights and badges: {SITE_URL}/methodology#score
+        </p>
       </header>
+
+      <section className="mt-6" data-report-audits>
+        <h2 className="text-lg">Failing audits, most points first</h2>
+        {overall.categories.every((c) => !c.audits.some((a) => a.status === "fail")) ? (
+          <p className="mt-1 text-sm text-muted">Every scored audit passes.</p>
+        ) : (
+          <table className="mt-2 w-full text-sm">
+            <thead className="text-left text-xs text-muted">
+              <tr>
+                <th className="py-1 pr-3 font-medium">Category</th>
+                <th className="py-1 pr-3 font-medium">Audit</th>
+                <th className="py-1 pr-3 font-medium">Evidence</th>
+                <th className="py-1 pr-3 font-medium">Points lost</th>
+                <th className="py-1 font-medium">Fix</th>
+              </tr>
+            </thead>
+            <tbody>
+              {overall.categories.flatMap((c) =>
+                c.audits
+                  .filter((a) => a.status === "fail")
+                  .sort((a, b) => b.max - b.earned - (a.max - a.earned))
+                  .map((a) => (
+                    <tr key={`${c.id}-${a.id}`} className="border-t border-border align-top">
+                      <td className="py-2 pr-3 text-muted">{c.label}</td>
+                      <td className="py-2 pr-3">
+                        {a.title}
+                        <span className="block text-xs text-muted">{a.detail}</span>
+                      </td>
+                      <td className="py-2 pr-3 font-mono text-xs">{EVIDENCE_LABEL[a.evidence]}</td>
+                      <td className="py-2 pr-3 font-mono text-xs tabular">{(a.max - a.earned).toFixed(a.max - a.earned < 1 ? 1 : 0)}</td>
+                      <td className="py-2 text-muted">{a.fix}</td>
+                    </tr>
+                  )),
+              )}
+            </tbody>
+          </table>
+        )}
+      </section>
 
       <section className="mt-6">
         <h2 className="text-lg">Blockers</h2>
@@ -162,7 +216,7 @@ export function ReportView() {
         <section className="mt-8 border-t border-border pt-4" data-report-people>
           <h2 className="text-lg">Accessibility for people</h2>
           <p className="mt-1 text-sm text-muted">
-            WCAG 2.2 level A and AA rules on the HTML the server sent, grouped by criterion. Not part of the readiness score. <span className="font-mono">{countsLine(result.a11y.counts)}</span>.
+            WCAG 2.2 level A and AA rules on the HTML the server sent, grouped by criterion. The People category of the score. <span className="font-mono">{countsLine(result.a11y.counts)}</span>.
           </p>
           <p className="mt-2 text-sm">
             <span className="font-medium">{result.a11y.caveat.text}</span>
@@ -255,7 +309,7 @@ export function ReportView() {
           <h2 className="text-lg">Agents</h2>
           <p className="mt-1 text-sm">
             <span className="font-mono text-base font-medium">{result.a11y.agents.line}</span>
-            <span className="text-muted"> · {result.a11y.agents.label} Counts of rules passing, no weights. Act results {BASIS_LABEL[result.a11y.agents.basis]}.</span>
+            <span className="text-muted"> · {result.a11y.agents.label} The Agents category of the score, with small editorial weights for what is not proven. Act results {BASIS_LABEL[result.a11y.agents.basis]}.</span>
           </p>
           <p className="mt-1 text-xs text-muted">
             Accessibility tree, approximate from the HTML: {result.a11y.tree.interactiveCount} control{result.a11y.tree.interactiveCount === 1 ? "" : "s"}, {result.a11y.tree.unnamedCount} without a name.

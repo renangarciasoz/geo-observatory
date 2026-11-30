@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { JsonLdScript } from "@/components/JsonLd";
 import { Container, PageTitle } from "@/components/layout/Container";
+import { ScoreWeightsTable } from "@/components/ScoreWeightsTable";
 import { benchmarks } from "@/lib/benchmarks";
 import { DATA_FILES, dataFileUrl } from "@/lib/dataFiles";
 import { breadcrumbs, dataset } from "@/lib/jsonld";
@@ -21,7 +22,7 @@ const TOC = [
   ["percentiles", "Percentiles within platform"],
   ["checker", "How the checker measures your page"],
   ["blockers", "Blockers and the checklist"],
-  ["score", "The readiness score"],
+  ["score", "How we score"],
   ["site-run", "How a site run works"],
   ["honest", "How the numbers stay honest"],
   ["reuse", "Reusing the data"],
@@ -167,32 +168,52 @@ export default function MethodologyPage() {
         </section>
 
         <section className="space-y-3">
-          <H2 id="score">The readiness score</H2>
+          <H2 id="score">How we score</H2>
           <p>
-            A page gets one number from 0 to 100, and a site gets the mean of its pages (a page that could not be fetched counts as 0). It says how much of what the number one sources measurably do,
-            the page does. It is not a chance of being cited: only cited pages are in the data and the model explains about a fifth of the variation, so no number here predicts a citation.
+            A page gets an overall readiness score from 0 to 100 and four category scores: AI answers, Crawl &amp; index, People and Agents. A site gets the mean over its pages. The overall is a
+            weighted average of the categories, and each category is a weighted average of its audits, the way Lighthouse builds its scores. It is a readiness score, not a chance of being cited: only
+            cited pages are in the data and the model explains about a fifth of the variation, so no number here predicts a citation.
           </p>
           <ul className="list-disc space-y-2 pl-5">
             <li>
-              Each data-backed check weighs as many points as the data says it can move the influence percentile. Page length weighs the rise of the pooled length curve from the shortest band to the
-              longest (the length curve). A definition and a comparison weigh their linear-model coefficients (the format effects). Formats with a negative or non-significant effect weigh nothing.
-              Length is most of the score because length is most of the measured effect.
+              <span className="font-medium">Every audit carries an evidence badge.</span> Measured: a measured effect in the citation dataset, and the weight is that effect. Standard: WCAG, ARIA or a
+              vendor&apos;s documentation, with an editorial weight. Not proven: no standard requires it and nobody has measured it; the weight is editorial and small, smaller than any measured one.
             </li>
             <li>
-              Length earns credit in proportion to how far up the curve the page&apos;s length band sits, with full credit from the band where the curve flattens (the first step under one percentile
-              point, 2k-5k words today). A format earns full credit when present.
-            </li>
-            <li>A hard blocker (a page an AI crawler cannot read or index) sets the score to 0 until it is fixed. Warnings do not change the number; they are listed.</li>
-            <li>The composition is shown next to every score, part by part, with the file each weight comes from.</li>
-            <li>
-              In a site run, utility pages (privacy, terms, contact, login, cart, search, tag and category listings, index pages like /blog) are checked for blockers but left out of the site score and
-              the data-backed checks. That is a path rule, not a finding: the dataset has no page-kind label. The page says which rule matched.
+              <span className="font-medium">AI answers</span> is the measured category. Page length weighs the rise of the pooled length curve from the shortest band to the band where the curve
+              flattens; its credit is continuous, interpolated between one control point per band (the table below) in log words, with full credit from the plateau. A definition and a comparison weigh
+              their linear-model coefficients. Formats with a negative or non-significant effect weigh nothing.
             </li>
             <li>
-              A question typed into a site run is asked of every page. The overview classifies it with the dataset&apos;s own rules (how to, comparison, list, which, why, what is, opinion, other),
-              shows what the data says about that type, and lists the pages whose title shares words with it.
+              <span className="font-medium">Crawl &amp; index</span> is the seven blocker rules as pass or fail audits. A found blocker sets this category and AI answers to 0 until it is fixed: nothing
+              else matters on a page a crawler cannot read. A warning costs its weight.
+            </li>
+            <li>
+              <span className="font-medium">People</span> is the WCAG 2.2 rules, weighted by impact the way Lighthouse weights axe rules. An audit a person must confirm (&ldquo;needs review&rdquo;,
+              &ldquo;advice&rdquo;) is listed, not scored; the rules that need a browser say &ldquo;coming soon&rdquo; until the site runs them.
+            </li>
+            <li>
+              <span className="font-medium">Agents</span> is Read, Act and Declare. Read rules are vendor documentation; Act and Declare are not proven to change agent success, so they weigh less, and
+              Declare least. A Declare rule that finds nothing declared costs its small weight, so 100 overall means every audit passes, the not proven ones included.
+            </li>
+            <li>
+              Utility pages (privacy, terms, contact, login, cart, search, listings, index pages) have no AI answers score; their overall uses the other three categories. That is a path rule, not a
+              finding, and the page says which rule matched. A question typed into a site run is asked of every page and classified with the dataset&apos;s own rules.
             </li>
           </ul>
+          <p className="text-sm text-muted">
+            Sources, checked 2026-11-30: Lighthouse&apos;s{" "}
+            <a href="https://developer.chrome.com/docs/lighthouse/performance/performance-scoring" className="underline underline-offset-2 hover:text-text">
+              performance scoring
+            </a>{" "}
+            (a weighted average; the colour bands 0 to 49, 50 to 89, 90 to 100) and{" "}
+            <a href="https://developer.chrome.com/docs/lighthouse/accessibility/scoring" className="underline underline-offset-2 hover:text-text">
+              accessibility scoring
+            </a>{" "}
+            (pass or fail audits weighted by axe impact; manual audits not scored).
+          </p>
+          <h3 className="text-lg font-semibold">The weights, every one with its reason</h3>
+          <ScoreWeightsTable />
         </section>
 
         <section className="space-y-3">
@@ -211,8 +232,8 @@ export default function MethodologyPage() {
             Pages are sorted into content pages and utility pages by their path: privacy, terms, cookie and legal pages, contact and about pages, login, account, cart, checkout and search pages, tag and
             category listings, pagination, glossaries, and single-segment index pages such as /blog or /posts are utility. Utility pages are checked for blockers (a broken page is broken whatever it is
             for) but are left out of the site score and the data-backed checks, because an AI answer does not cite a privacy policy for its substance and asking it for a comparison is noise. The list of
-            path rules is short and public, and each utility page says which rule matched. The site score is the mean of the content pages&apos; readiness scores, with a page that could not be fetched
-            counting as 0.
+            path rules is short and public, and each utility page says which rule matched. The site score is the mean of every page&apos;s overall score, with a page that could not be fetched
+            counting as 0; a utility page counts without its AI answers category.
           </p>
           <p>
             If you type a question, it is asked of every page: each page&apos;s title match is measured, the question is classified into the dataset&apos;s question types with the same rules the

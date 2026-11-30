@@ -1,11 +1,11 @@
 # Accessibility checks: for people and for AI agents
 
-The GEO dataset measured nothing about accessibility. Every check in this document is therefore tagged in one of two ways, and never mixed with the data-backed GEO checks or the readiness score (ADR 0024):
+The GEO dataset measured nothing about accessibility. Every check in this document is therefore tagged in one of two ways, and never mixed with the data-backed GEO checks (ADR 0024). Since ADR 0027 the checks are two of the four categories of the readiness score, People and Agents, with editorial weights listed on the methodology page and in `site/lib/weights.ts`; the badge on each audit says whether its weight is measured, a standard or not proven.
 
 - **STANDARD**: the rule comes from a published standard or a vendor's own documentation. Each one links to the WCAG 2.2 success criterion, the ARIA specification or the vendor page, with the date it was checked. If the source changes, the source wins and this file gets updated.
 - **EXPERIMENT**: no standard requires it and nobody has measured whether it helps. The UI says "not proven". The agent task benchmark (`docs/benchmark/design.md`, phase 5) is where these get measured.
 
-Every rule reports evidence a reader can verify in their own browser: the selector, a snippet of the markup, the computed name, the HTTP status, the line of robots.txt. No rule carries a weight. There is no 0 to 100 accessibility score; counts per criterion and per group are shown instead, for the reasons in ADR 0024.
+Every rule reports evidence a reader can verify in their own browser: the selector, a snippet of the markup, the computed name, the HTTP status, the line of robots.txt. Each rule carries an editorial weight with a reason (ADR 0027; before 2026-11-30 there was no weight and no 0 to 100, for the reasons in ADR 0024, which the badge and the public weights table now carry instead). Counts per criterion and per group are still shown in the detail tabs.
 
 Dates: every source below was checked on 2026-11-30 unless a row says otherwise.
 
@@ -96,7 +96,7 @@ Rendered rules, in a browser (CLI and local MCP in phase 2; the web checker only
 
 ### Agents
 
-Three groups, three tallies. "Read n of 4 · Act n of 9 · Declare n of 5", no weights, no 0 to 100, with the label "Not proven to change agent success yet. See the benchmark." Lighthouse's agentic category reports a ratio for the same reason (see above). A "needs review" result does not count as passed.
+Three groups, three tallies. "Read n of 4 · Act n of 9 · Declare n of 5" in the detail tab, with the label "Not proven to change agent success yet. See the benchmark." Since ADR 0027 the group is also the Agents category of the score, 15% of the overall: Read rules weigh 10 each (vendor documentation), Act rules 1 to 5 and Declare rules 1 (not proven), with the reasons in `site/lib/weights.ts`. A "needs review" result is listed, not scored; a Declare rule that finds nothing declared costs its weight, so 100 overall means something is declared.
 
 **Read**: can an agent that fetches without a browser get the content? All STANDARD, reused from the GEO blockers (ADR 0014) with the agent fetchers' user-agents added to the crawler list.
 
@@ -177,7 +177,7 @@ Fixes found on this site, by the review of the templates in phase 4 and then by 
 - **Alt text quality, heading wording, link purpose in context, label clarity, error message usefulness, reading level, plain language.** These need a person. We flag the mechanical cases (no alt, a file name as alt, an empty heading) and stop.
 - **Meaningful sequence (1.3.2), sensory characteristics (1.3.3), use of colour (1.4.1), audio control (1.4.2), captions and audio description (1.2.x), keyboard traps beyond the dialog case (2.1.2), flashing (2.3.1), focus order sense (2.4.3 beyond dialogs), consistent navigation and identification (3.2.3, 3.2.4), consistent help (3.2.6), error identification and suggestion (3.3.1, 3.3.3), redundant entry (3.3.7), dragging alternatives (2.5.7), status messages (4.1.3).** Either not decidable from markup or decidable only with a person operating the page. They are listed in the UI under "not checked here" with their links so nobody reads the result as a conformance claim.
 - **Non-text contrast (1.4.11) in general.** Deciding which pixels are the "visual information required to identify" a control needs a person; we check the focus ring under R4 only.
-- **A 0 to 100 accessibility score.** Lighthouse gives one; we do not. A weighted average of pass/fail rules reads as a completeness claim the tools cannot support (see the two studies above). Counts per criterion are honest about what was looked at.
+- **A People score as a conformance claim.** There is a People category score since ADR 0027, a weighted average of pass/fail rules like Lighthouse's. It is never called "accessible": the automation caveat with its two studies (above) sits over every People result, the rules a person must confirm are listed and not scored, and counts per criterion stay in the detail tab so a reader sees what was looked at.
 - **Screenshot-based judgement.** We do not run a vision model over the page. The tree preview shows what tree-reading agents see; it does not pretend to show what a screenshot-reading agent concludes.
 - **Overlays and widgets.** Never recommended, never detected as a positive. If a known overlay script is present, the fix text says it does not make the page conform and links the Overlay Fact Sheet.
 - **CAPTCHA solving, wall bypass, user-agent spoofing.** A-R3 reports what a plain GET gets; the fix is on the site owner's side, through the vendors' verification mechanisms.

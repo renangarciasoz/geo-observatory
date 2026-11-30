@@ -1,5 +1,6 @@
 /** Shapes returned by /api/check and /api/site. Shared by the routes and the pages. */
 import type { A11yPageSummary, A11yReport } from "./a11y/types";
+import type { OverallScore, PageScores } from "./audits";
 import type { Issue } from "./blockers";
 import type { Checklist } from "./checklist";
 import type { Comparison } from "./compare";
@@ -31,8 +32,10 @@ export interface CheckResult {
   /** The seven blocker rules, found or not. */
   issues: Issue[];
   checklist: Checklist;
-  /** The readiness score, 0 to 100, with its composition (ADR 0023). */
+  /** The AI answers category with its measured parts (ADR 0027; the shape ADR 0023 introduced). */
   score: Score;
+  /** The overall readiness score and its four categories as audits (ADR 0027). Missing on results saved before it existed. */
+  overall?: OverallScore;
   features: PageFeatures;
   derived: DerivedFeatures;
   signals: PageSignals;
@@ -73,8 +76,10 @@ export interface SitePageResult {
   title: string;
   error: string | null;
   wordCount: number | null;
-  /** Readiness score, 0 to 100; null when the page could not be fetched (counts as 0 for the site). */
+  /** The overall readiness score, 0 to 100; null when the page could not be fetched (counts as 0 for the site). Before ADR 0027 this held the AI answers score alone. */
   score: number | null;
+  /** The four category scores (ADR 0027). Missing on runs saved before it existed. */
+  scores?: PageScores;
   /** Content page, or a utility page (privacy, contact, index) kept out of the site score (lib/pageKinds.ts). */
   kind: "content" | "utility";
   /** Share of the question's words found in the title, 0 to 1, when a question was given. */
