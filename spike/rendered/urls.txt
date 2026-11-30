@@ -1,0 +1,9 @@
+# One URL per line. Our own pages on a built copy, then the benchmark fixtures.
+# Start the site with ALLOW_LOCAL_TARGETS=1 and the fixtures with `npm run fixtures` in benchmark/.
+http://localhost:3000/
+http://localhost:3000/posts/length
+http://localhost:3000/methodology
+http://localhost:3000/check?url=https%3A%2F%2Fwww.geo-observatory.com%2Fposts%2Flength
+http://127.0.0.1:4173/named/
+http://127.0.0.1:4173/named/contact.html
+http://127.0.0.1:4173/unnamed/catalogue.html

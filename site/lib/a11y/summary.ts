@@ -21,7 +21,8 @@ export const CAVEAT_SOURCES: A11ySource[] = [
   },
 ];
 
-export const RENDERED_NOTE = "Needs a browser: run the command line check.";
+/** Rendered rules in the web checker: coming soon (docs/product.md, ADR 0028 proposal). Never a command. */
+export const RENDERED_NOTE = "Coming soon: this rule needs a browser, which the site does not run yet.";
 
 export function countStatuses(results: A11yResult[]): A11yCounts {
   const c: A11yCounts = { fail: 0, needs_review: 0, advice: 0, pass: 0, none: 0, not_checked: 0 };

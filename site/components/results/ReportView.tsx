@@ -14,7 +14,7 @@ import { criterion, criterionUrl } from "@/lib/a11y/criteria";
 import { NOT_CHECKED, PARTLY_CHECKED } from "@/lib/a11y/notChecked";
 import { countsLine } from "@/lib/a11y/summary";
 import { displayUrl } from "./CheckClient";
-import { BASIS_LABEL, RENDER_COMMAND, STATUS_LABEL } from "./PeopleTab";
+import { BASIS_LABEL, STATUS_LABEL } from "./PeopleTab";
 import { REPORT_KEY } from "./ResultsView";
 
 /**
@@ -278,7 +278,7 @@ export function ReportView() {
                 )}
                 <p className="mt-2 text-xs text-muted">Passed: {passed.map((r) => r.title).join(", ")}.</p>
                 <p className="mt-1 text-xs text-muted">
-                  Not run here, need a browser ({RENDER_COMMAND}): {rendered.map((r) => r.title).join(", ")}.
+                  Coming soon, need a browser: {rendered.map((r) => r.title).join(", ")}.
                 </p>
                 <p className="mt-1 text-xs text-muted">
                   Accessibility tree, approximate from the HTML: {result.a11y.tree.interactiveCount} control{result.a11y.tree.interactiveCount === 1 ? "" : "s"}, {result.a11y.tree.unnamedCount} without a name.

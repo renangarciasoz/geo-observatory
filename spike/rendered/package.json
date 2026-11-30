@@ -1,0 +1,21 @@
+{
+  "name": "geo-observatory-rendered-spike",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Spike: the rendered accessibility checks hosted by the site, as a slim-Chromium function and as a small container service (ADR 0028)",
+  "type": "module",
+  "scripts": {
+    "service": "node service.mjs",
+    "function": "node function-local.mjs",
+    "measure": "node measure.mjs"
+  },
+  "dependencies": {
+    "@sparticuz/chromium": "^158.0.0",
+    "axe-core": "^4.14.1",
+    "playwright": "^1.65.1",
+    "playwright-core": "^1.65.1"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

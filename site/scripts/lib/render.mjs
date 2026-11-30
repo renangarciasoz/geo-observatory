@@ -77,12 +77,25 @@ export function parseAriaSnapshot(yaml) {
   return { kind: "computed", nodes, truncated, interactiveCount, unnamedCount };
 }
 
-/** Opens the page and gathers everything the rendered checks need. `webmcp: true` starts Chromium with the WebMCP testing flag. */
-export async function renderPage(url, { webmcp = true, people = true, waitFor = null, log = () => {} } = {}) {
+/** The default launcher: Playwright's own Chromium on this machine. */
+async function launchLocal({ webmcp }) {
   const { chromium } = require("playwright");
+  return chromium.launch({ args: webmcp ? ["--enable-features=WebMCPTesting"] : [] });
+}
+
+/**
+ * Opens the page and gathers everything the rendered checks need. `webmcp:
+ * true` starts Chromium with the WebMCP testing flag. `launch` swaps the
+ * browser (the hosted spike passes a slim Chromium; spike/rendered/);
+ * `totalTimeoutMs` is the hard cap, after which the run is abandoned with an
+ * error, the browser closed and nothing kept. `exitOnTimeout` is the command
+ * line behaviour (exit code 1); a server passes false and gets a rejection.
+ */
+export async function renderPage(url, { webmcp = true, people = true, waitFor = null, log = () => {}, launch = launchLocal, totalTimeoutMs = TOTAL_TIMEOUT_MS, exitOnTimeout = true } = {}) {
   const axePath = require.resolve("axe-core/axe.min.js");
-  const browser = await chromium.launch({ args: webmcp ? ["--enable-features=WebMCPTesting"] : [] });
+  const browser = await launch({ webmcp });
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: false });
+  // Every request the page makes, the page itself included: no private, loopback, link-local or metadata address, no scheme but http(s).
   await context.route("**/*", (route) => {
     const u = new URL(route.request().url());
     if (!["http:", "https:"].includes(u.protocol) || blockedHost(u.hostname)) return route.abort();
@@ -91,11 +104,21 @@ export async function renderPage(url, { webmcp = true, people = true, waitFor = 
   const page = await context.newPage();
   // A page that opens an alert or a prompt would hang the run; dismissing it is the whole point, so a dismiss that fails is ignored.
   page.on("dialog", (d) => d.dismiss().catch(() => undefined));
+  let timedOut;
   const deadline = setTimeout(() => {
-    log(`Rendered checks stopped after ${TOTAL_TIMEOUT_MS / 1000} s.`);
-    process.exit(1);
-  }, TOTAL_TIMEOUT_MS);
+    log(`Rendered checks stopped after ${totalTimeoutMs / 1000} s.`);
+    if (exitOnTimeout) process.exit(1);
+    timedOut?.(new Error(`Rendered checks stopped after ${totalTimeoutMs / 1000} s.`));
+  }, totalTimeoutMs);
+  const capped = (promise) => Promise.race([promise, new Promise((_, reject) => (timedOut = reject))]);
   try {
+    return await capped(run());
+  } finally {
+    clearTimeout(deadline);
+    await browser.close().catch(() => undefined);
+  }
+
+  async function run() {
     await page.goto(url, { waitUntil: "load", timeout: NAV_TIMEOUT_MS });
     // A results page fetches after load; the caller names the element that means "rendered".
     if (waitFor) await page.waitForSelector(waitFor, { timeout: NAV_TIMEOUT_MS });
@@ -131,9 +154,6 @@ export async function renderPage(url, { webmcp = true, people = true, waitFor = 
       peopleResults.push(await reflow(page));
     }
     return { url, html, tree, webmcp: webmcpResult, people: peopleResults };
-  } finally {
-    clearTimeout(deadline);
-    await browser.close();
   }
 }
 

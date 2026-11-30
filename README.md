@@ -39,7 +39,7 @@ geo-observatory/
     benchmark/design.md  the agent task benchmark: pre-registered hypotheses, sample, tasks, agents, costs, analysis, ethics; the harness is built, nothing live has run
     ux/PLAN.md           user flow, wireframes and visual direction for the site
     brand/README.md      logo and palette
-    adr/                 architecture decision records (0001 to 0026)
+    adr/                 architecture decision records (0001 to 0028)
     BACKLOG.md           done list and what comes next, by area
   reference/pipeline/    read-only copy of the source pipeline, with its licenses
   scripts/
@@ -47,6 +47,7 @@ geo-observatory/
     crosscheck_features.py  runs the original feature code on the site's test fixtures
   site/                  Next.js app: the checker, site mode, the posts, the data pages (see site/README.md)
   benchmark/             the agent task benchmark harness: arms, driver, task generator, grader, caps, kill switch, fixtures and tests (see benchmark/README.md)
+  spike/rendered/        the rendered checks hosted by the site, two variants to measure before the decision (ADR 0028 proposal, see spike/rendered/README.md)
   .github/workflows/     accessibility.yml: lint, types, tests, build, the site's own People and Agents checks on five pages, the no-JS, URL and origin checks; post-deploy.yml: the origin and URL checks against production after each deploy
 ```
 

@@ -48,3 +48,6 @@ benchmark/results/
 benchmark/STOP
 benchmark/tasks/*
 !benchmark/tasks/fixture-*.json
+
+# Rendered checks spike (spike/rendered/README.md)
+spike/rendered/node_modules

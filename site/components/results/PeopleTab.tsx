@@ -13,7 +13,8 @@ export const STATUS_TONE: Record<A11yStatus, "danger" | "warn" | "info" | "defau
 
 export const BASIS_LABEL = { html: "from the HTML", "rendered-html": "from the HTML after JavaScript", computed: "computed by a browser" } as const;
 
-export const RENDER_COMMAND = "npm run a11y -- <url> --render";
+/** The rendered rules are coming to the site itself (docs/product.md: no command in the UI; ADR 0028 proposal). */
+export const COMING_SOON = "Coming soon";
 
 /** Groups the rules that ran by their first criterion, in WCAG order. */
 export function groupByCriterion(results: A11yResult[]): { id: string; rules: A11yResult[] }[] {
@@ -151,7 +152,7 @@ export function TreePreview({ report }: { report: A11yReport }) {
       <p className="mt-1 text-sm text-muted">
         Agents that read the tree (Claude in Chrome, Playwright-based agents) get one line per landmark, heading, image and control: a role and a name. A control with no name is one they cannot choose; those lines are marked.{" "}
         {t.kind === "approximate" ? (
-          <span className="text-text">Approximate, from the HTML. Run the command line check for the computed tree.</span>
+          <span className="text-text">Approximate, from the HTML. The tree a browser computes is coming soon.</span>
         ) : (
           <span className="text-text">Computed by a browser.</span>
         )}{" "}
@@ -198,7 +199,7 @@ export function PeopleTab({ report }: { report: A11yReport }) {
 
       {groups.length === 0 ? (
         <Callout variant="neutral" title="Every rule that runs on the markup passed">
-          The rules that need a browser (contrast, target size, focus, reflow) did not run here.
+          The rules that need a browser (contrast, target size, focus, reflow) are coming soon.
         </Callout>
       ) : (
         groups.map((g) => (
@@ -238,12 +239,9 @@ export function PeopleTab({ report }: { report: A11yReport }) {
 
       <section aria-labelledby="rendered-title">
         <h3 id="rendered-title" className="text-base font-medium">
-          Needs a browser
+          {COMING_SOON}
         </h3>
-        <p className="mt-1 text-sm text-muted">
-          These rules read computed styles and a live page, so they run on your machine, not on this server:
-        </p>
-        <pre className="mt-2 overflow-x-auto rounded-lg bg-surface-2 px-3 py-2 font-mono text-xs">{RENDER_COMMAND}</pre>
+        <p className="mt-1 text-sm text-muted">These rules read computed styles and a live page. The site will run them in a browser of its own; until then they are listed, not scored.</p>
         <ul className="mt-2 space-y-1 text-sm">
           {rendered.map((r) => (
             <li key={r.id} className="flex flex-wrap gap-x-2">

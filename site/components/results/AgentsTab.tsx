@@ -3,7 +3,7 @@
 import { Callout, Tag } from "@/components/cards";
 import { AGENT_FETCHERS } from "@/lib/a11y/summary";
 import type { A11yReport, A11yResult, AgentsSubgroup } from "@/lib/a11y/types";
-import { BASIS_LABEL, RENDER_COMMAND, RuleCard, TreePreview } from "./PeopleTab";
+import { BASIS_LABEL, RuleCard, TreePreview } from "./PeopleTab";
 
 const GROUPS: { id: AgentsSubgroup; title: string; lede: string }[] = [
   { id: "read", title: "Read", lede: "Can an agent that fetches without a browser get the content? Reused from the GEO blockers, plus the agent fetchers' user-agents." },
@@ -73,8 +73,7 @@ export function AgentsTab({ report }: { report: A11yReport }) {
           Agents <span className="font-mono text-sm font-normal text-muted">{agents.line}</span>
         </h2>
         <p className="mt-1 text-sm text-muted">
-          {agents.label} The Agents category of the score, with small editorial weights for what is not proven. Act results are <Tag>{BASIS_LABEL[agents.basis]}</Tag>; for the computed tree and the browser rules run{" "}
-          <code className="font-mono text-xs">{RENDER_COMMAND}</code>.
+          {agents.label} The Agents category of the score, with small editorial weights for what is not proven. Act results are <Tag>{BASIS_LABEL[agents.basis]}</Tag>; the tree a browser computes is coming soon.
         </p>
       </section>
 
