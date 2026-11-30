@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLdScript } from "@/components/JsonLd";
 import { Container, PageTitle } from "@/components/layout/Container";
-import { breadcrumbs } from "@/lib/jsonld";
+import { breadcrumbs, webPage } from "@/lib/jsonld";
 import { pageMetadata } from "@/lib/siteMeta";
 
 export const metadata: Metadata = pageMetadata({
@@ -66,7 +66,7 @@ const TERMS: Term[] = [
 export default function GlossaryPage() {
   return (
     <Container width="content" className="py-8 sm:py-12">
-      <JsonLdScript docs={[breadcrumbs([{ name: "Home", path: "/" }, { name: "Glossary" }])]} />
+      <JsonLdScript docs={[webPage("Glossary", "/glossary"), breadcrumbs([{ name: "Home", path: "/" }, { name: "Glossary" }])]} />
       <PageTitle
         eyebrow={
           <Link href="/" className="hover:text-text">

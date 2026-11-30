@@ -36,8 +36,8 @@ const INTERACTIVE_ROLES = new Set([
 
 export function blockedHost(hostname) {
   const h = hostname.toLowerCase().replace(/^\[|\]$/g, "");
-  // The CI job checks the built site on localhost (ALLOW_LOCAL_TARGETS=1, the same flag the checker takes); loopback only.
-  if (process.env.ALLOW_LOCAL_TARGETS === "1" && (h === "localhost" || h === "127.0.0.1" || h === "::1")) return false;
+  // The CI job checks the built site on localhost (ALLOW_LOCAL_TARGETS=1, the same flag the checker takes); loopback only, plus the Docker host alias for the spike's container runs.
+  if (process.env.ALLOW_LOCAL_TARGETS === "1" && (h === "localhost" || h === "127.0.0.1" || h === "::1" || h === "host.docker.internal")) return false;
   if (h === "localhost" || h.endsWith(".localhost") || h.endsWith(".local") || h.endsWith(".internal")) return true;
   const v = isIP(h);
   if (v === 4) {

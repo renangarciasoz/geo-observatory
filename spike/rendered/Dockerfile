@@ -12,6 +12,7 @@ COPY site/scripts/lib/render.mjs site/scripts/lib/render.mjs
 WORKDIR /app/spike/rendered
 # playwright-core and the slim Chromium are not needed in the container; axe-core and playwright are.
 RUN npm install --omit=dev --no-package-lock playwright@1.65.1 axe-core@4.14.1
+COPY spike/rendered/*.mjs spike/rendered/urls.txt ./
 
 ENV PORT=8787
 ENV NODE_ENV=production

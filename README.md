@@ -32,6 +32,7 @@ geo-observatory/
     DATA_SOURCES.md      where the data comes from, license, attribution
     DATA_NOTES.md        data audit results and known issues
     product.md           the product principles: zero install, gauges first, every audit badged and weighted
+    own-site.md          our own pages against the score: what changed, the expected audits per page, the self-check table
     seo-geo.md           every SEO and GEO change, tagged PROVEN, STANDARD or EXPERIMENT, with sources and dates
     search-console.md    how to read the Page indexing report for this site, the expected rows, the monthly routine
     accessibility.md     the People and Agents check lists, how agents read pages, what is not checked; every rule sourced and dated

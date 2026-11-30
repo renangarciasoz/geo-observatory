@@ -89,6 +89,11 @@ export function absolute(path: string): string {
   return path.startsWith("http") ? path : `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+/** The markdown twin of an indexable page: the page's path with .md, the home page at /index.md (lib/markdown.ts, the rewrites in next.config.ts). */
+export function markdownPath(path: string): string {
+  return path === "/" ? "/index.md" : `${path.replace(/\/$/, "")}.md`;
+}
+
 interface PageMeta {
   /** Question-style, unique per page; the layout appends " | geo-observatory". */
   title: string;
@@ -109,7 +114,8 @@ export function pageMetadata(m: PageMeta): Metadata {
   const base: Metadata = {
     title: m.title,
     description: m.description,
-    alternates: { canonical: url },
+    // Every indexable page has a markdown twin, declared with a link relation (the llms.txt convention; ADR 0027's markdown audit).
+    alternates: { canonical: url, ...(m.noindex ? {} : { types: { "text/markdown": absolute(markdownPath(m.path)) } }) },
     openGraph: {
       title: m.title,
       description: m.description,

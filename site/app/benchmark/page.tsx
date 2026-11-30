@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLdScript } from "@/components/JsonLd";
 import { Container, PageTitle } from "@/components/layout/Container";
-import { breadcrumbs } from "@/lib/jsonld";
+import { breadcrumbs, webPage } from "@/lib/jsonld";
 import { BENCHMARK_CONTACT, BENCHMARK_USER_AGENT, pageMetadata, REPO_URL } from "@/lib/siteMeta";
 
 export const metadata: Metadata = pageMetadata({
@@ -20,7 +20,7 @@ export const metadata: Metadata = pageMetadata({
 export default function BenchmarkPage() {
   return (
     <Container width="content" className="py-8 sm:py-12">
-      <JsonLdScript docs={[breadcrumbs([{ name: "Home", path: "/" }, { name: "Benchmark" }])]} />
+      <JsonLdScript docs={[webPage("The benchmark agent", "/benchmark"), breadcrumbs([{ name: "Home", path: "/" }, { name: "Benchmark" }])]} />
       <PageTitle
         eyebrow={
           <Link href="/" className="hover:text-text">

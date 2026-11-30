@@ -1,8 +1,10 @@
-// Measures a running variant: N checks per URL, first request apart (the
-// cold start), then p50 and p95 of the rest, the error rate, the peak
-// process memory the variant reports, and the bundle size of the slim
-// Chromium dependencies. Prints a markdown table to paste into ADR 0028.
-//   node measure.mjs --base http://127.0.0.1:8788 --label "function, warm" --urls urls.txt --runs 10
+// Measures a running variant: waits for its port, then N checks per URL, the
+// first request apart (the cold start), p50 and p95 of the rest, the error
+// rate with the error bodies, the peak process memory the variant reports,
+// and the bundle size of the slim Chromium dependencies. A variant whose
+// every run fails is printed as INVALID, not as timings: a measurement where
+// every run errors is not a measurement (ADR 0028).
+//   node measure.mjs --base http://127.0.0.1:8788 --label "A function, warm" --urls urls.txt --runs 10
 //   node measure.mjs --bundle          (sizes of node_modules/@sparticuz/chromium and playwright-core)
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
@@ -44,7 +46,30 @@ const urls = readFileSync(arg("urls", path.join(here, "urls.txt")), "utf8")
   .map((l) => l.trim())
   .filter((l) => l && !l.startsWith("#"));
 const token = process.env.RENDER_TOKEN ?? "";
-const endpoint = base.includes(":8788") ? `${base}/` : `${base}/render`;
+const isFunction = base.includes(":8788");
+const endpoint = isFunction ? `${base}/` : `${base}/render`;
+const health = isFunction ? `${base}/healthz` : `${base}/healthz`;
+
+// Wait for the variant to answer before the first timed request, up to two minutes.
+const waitStart = Date.now();
+for (;;) {
+  try {
+    const res = await fetch(health);
+    if (res.ok) {
+      const body = await res.json().catch(() => ({}));
+      process.stderr.write(`${label}: up after ${Date.now() - waitStart} ms${body.launcher ? ` (${body.launcher})` : ""}\n`);
+      if (body.launcher && /not representative/.test(body.launcher)) process.stderr.write(`${label}: WARNING ${body.launcher}\n`);
+      break;
+    }
+  } catch {
+    // not up yet
+  }
+  if (Date.now() - waitStart > 120_000) {
+    console.error(`${label}: nothing answered at ${health} within 120 s. Start the variant in another terminal first.`);
+    process.exit(2);
+  }
+  await new Promise((r) => setTimeout(r, 1000));
+}
 
 const pct = (xs, p) => {
   if (!xs.length) return null;
@@ -53,6 +78,7 @@ const pct = (xs, p) => {
 };
 
 const rows = [];
+const errorBodies = new Map();
 for (const url of urls) {
   const times = [];
   let cold = null;
@@ -61,25 +87,45 @@ for (const url of urls) {
   for (let i = 0; i < runs; i += 1) {
     const started = Date.now();
     let status = 0;
+    let body = "";
     try {
       const res = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ url }) });
       status = res.status;
-      await res.text();
+      body = await res.text();
       rss = Math.max(rss, Number(res.headers.get("x-rss-mb") ?? 0));
-    } catch {
+    } catch (err) {
       status = 0;
+      body = `${err.name}: ${err.message}`;
     }
     const ms = Date.now() - started;
-    if (status !== 200) errors += 1;
+    if (status !== 200) {
+      errors += 1;
+      const key = `${status} ${body.slice(0, 300)}`;
+      errorBodies.set(key, (errorBodies.get(key) ?? 0) + 1);
+      process.stderr.write(`${label} ${url} run ${i + 1}/${runs} ${status} ${ms}ms\n  ${body.slice(0, 300)}\n`);
+    } else {
+      process.stderr.write(`${label} ${url} run ${i + 1}/${runs} ${status} ${ms}ms\n`);
+    }
     if (i === 0) cold = ms;
     else times.push(ms);
     // Stay under the rate limit of 3 per minute per address when measuring a real deployment; locally the limit is the same code, so wait.
     if (process.env.RESPECT_RATE === "1") await new Promise((r) => setTimeout(r, 21_000));
-    process.stderr.write(`${label} ${url} run ${i + 1}/${runs} ${status} ${ms}ms\n`);
   }
   rows.push({ url, cold, p50: pct(times, 50), p95: pct(times, 95), errors, rss });
 }
 
+const totalRuns = rows.length * runs;
+const totalErrors = rows.reduce((a, r) => a + r.errors, 0);
+if (totalErrors === totalRuns) {
+  console.log(`\nINVALID: all ${totalRuns} runs failed for "${label}". No timings; the errors were:`);
+  for (const [k, n] of errorBodies) console.log(`  ${n} x ${k}`);
+  process.exit(1);
+}
+
 console.log(`\n| Variant | Page | First request (cold) | p50 | p95 | Errors of ${runs} | Peak RSS |`);
 console.log("| --- | --- | --- | --- | --- | --- | --- |");
-for (const r of rows) console.log(`| ${label} | ${r.url} | ${r.cold} ms | ${r.p50} ms | ${r.p95} ms | ${r.errors} | ${r.rss ? `${r.rss} MB` : "n/a"} |`);
+for (const r of rows) console.log(`| ${label} | ${r.url} | ${r.errors === runs ? "all failed" : `${r.cold} ms`} | ${r.p50 ?? "n/a"} ms | ${r.p95 ?? "n/a"} ms | ${r.errors} | ${r.rss ? `${r.rss} MB` : "n/a"} |`);
+if (totalErrors) {
+  console.log(`\nErrors seen (${totalErrors} of ${totalRuns}):`);
+  for (const [k, n] of errorBodies) console.log(`  ${n} x ${k}`);
+}

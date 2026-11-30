@@ -7,8 +7,8 @@ const explainers = getAllPosts().filter((p) => p.kind === "explainer");
 const DAY = 24 * 60 * 60 * 1000;
 
 describe("explainer posts (phase 4)", () => {
-  it("exist, four of them, labelled as explainers and never as findings", () => {
-    expect(explainers.map((p) => p.slug).sort()).toEqual(["how-agents-read-your-site", "people-and-agents", "webmcp-and-declaring-actions", "what-the-checker-cannot-tell-you"]);
+  it("exist, two of them since the merge of 2026-11-30, labelled as explainers and never as findings", () => {
+    expect(explainers.map((p) => p.slug).sort()).toEqual(["how-agents-read-your-site", "webmcp-and-declaring-actions"]);
     for (const p of explainers) {
       expect(p.kind).toBe("explainer");
       expect(p.data).toEqual([]);
@@ -60,6 +60,14 @@ describe("explainer posts (phase 4)", () => {
 
   it("stay plain: no em dashes", () => {
     for (const p of explainers) expect(p.body).not.toContain("—");
+  });
+
+  it("carry the substance a scored content page needs: past the plateau band, a definition and a comparison, without padding", () => {
+    for (const p of explainers) {
+      expect(p.words, `${p.slug} has ${p.words} words`).toBeGreaterThanOrEqual(2000);
+      expect(p.body, `${p.slug} has no comparison in the dataset's words`).toMatch(/compared (to|with)|versus/i);
+      expect(p.body, `${p.slug} has no comparison table`).toMatch(/^\| /m);
+    }
   });
 });
 

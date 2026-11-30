@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLdScript } from "@/components/JsonLd";
 import { Container, PageTitle } from "@/components/layout/Container";
-import { breadcrumbs, person } from "@/lib/jsonld";
+import { breadcrumbs, person, webPage } from "@/lib/jsonld";
 import { AUTHOR, DATA_LICENSE_URL, DATA_URL, pageMetadata, PAPER_URL, REPO_URL } from "@/lib/siteMeta";
 
 export const metadata: Metadata = pageMetadata({
@@ -14,7 +14,7 @@ export const metadata: Metadata = pageMetadata({
 export default function AboutPage() {
   return (
     <Container width="content" className="py-8 sm:py-12">
-      <JsonLdScript docs={[{ "@context": "https://schema.org", ...person() }, breadcrumbs([{ name: "Home", path: "/" }, { name: "About" }])]} />
+      <JsonLdScript docs={[{ "@context": "https://schema.org", ...person() }, webPage("About", "/about"), breadcrumbs([{ name: "Home", path: "/" }, { name: "About" }])]} />
       <PageTitle
         eyebrow={
           <Link href="/" className="hover:text-text">

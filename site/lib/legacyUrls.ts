@@ -37,7 +37,15 @@ export const LEGACY_URLS: LegacyUrl[] = [
       why: "The five original finding pages, moved under /posts (ADR 0020). Redirects in next.config.ts.",
     }),
   ),
+  { path: "/posts/people-and-agents", status: 308, to: "/posts/how-agents-read-your-site", since: "2026-11-30", until: "2026-11-30", why: "An explainer merged into the one on how agents read pages, which now carries its sections (2026-11-30)." },
+  { path: "/posts/what-the-checker-cannot-tell-you", status: 308, to: "/posts/webmcp-and-declaring-actions", since: "2026-11-30", until: "2026-11-30", why: "An explainer merged into the one on declaring actions, which now carries its boundaries section (2026-11-30)." },
   { path: "/", status: 200, since: "2026-11-27", why: "Home page, the first URL ever published." },
+  { path: "/llms.txt", status: 200, since: "2026-11-30", why: "The llms.txt file, an experiment (docs/seo-geo.md)." },
+  { path: "/llms-full.txt", status: 200, since: "2026-11-30", why: "The full text of every post as markdown." },
+  { path: "/openapi.json", status: 200, since: "2026-11-30", why: "The OpenAPI description of the check API." },
+  { path: "/index.md", status: 200, since: "2026-11-30", why: "The home page's markdown twin." },
+  { path: "/posts/length.md", status: 200, since: "2026-11-30", why: "A post's markdown twin; every post and static page has one." },
+  { path: "/methodology.md", status: 200, since: "2026-11-30", why: "A static page's markdown twin." },
   { path: "/posts", status: 200, since: "2026-11-28", why: "Posts index, the one URL every filter now resolves to." },
   { path: "/posts?tag=length", status: 200, since: "2026-11-28", until: "2026-11-30", why: "Tag filter as a query string, linked from every post's tag chips (37 tags). Now a fragment; the query form still answers 200 with the canonical on /posts." },
   { path: "/posts?platform=chatgpt", status: 200, since: "2026-11-28", until: "2026-11-30", why: "Platform filter as a query string; same handling as the tag form." },
@@ -58,5 +66,5 @@ export const LEGACY_URLS: LegacyUrl[] = [
   { path: "/data/dataset_overview.json", status: 200, since: "2026-11-28", why: "A public data file at its stable URL." },
 ];
 
-/** Paths that were never published: nothing to keep alive, recorded so nobody adds a redirect for them. */
+/** Paths that were never published before they existed: no redirect was ever needed for them. They exist as real routes since 2026-11-30 (above). */
 export const NEVER_PUBLISHED = ["/llms.txt", "/llms-full.txt", "/posts/length.md"];

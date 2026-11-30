@@ -13,7 +13,11 @@ const slugs = readdirSync(path.join(root, "content", "posts"))
 /** The paths the app serves without a redirect: static routes, noindex pages, posts and their images, files in public/. */
 function served(pathname: string): boolean {
   if (STATIC_ROUTES.some((r) => r.path === pathname)) return true;
-  if (["/check", "/check/report", "/design", "/sitemap.xml", "/robots.txt", "/opengraph-image"].includes(pathname)) return true;
+  if (["/check", "/check/report", "/design", "/sitemap.xml", "/robots.txt", "/opengraph-image", "/llms.txt", "/llms-full.txt", "/openapi.json"].includes(pathname)) return true;
+  // Markdown twins: the home page at /index.md, every static page and every post at its path plus .md (next.config.ts rewrites).
+  if (pathname === "/index.md") return true;
+  const md = pathname.match(/^(.+)\.md$/);
+  if (md) return served(md[1]);
   const post = pathname.match(/^\/posts\/([^/]+)(\/opengraph-image)?$/);
   if (post) return slugs.includes(post[1]);
   return existsSync(path.join(root, "public", pathname));
@@ -53,11 +57,19 @@ describe("every URL that ever existed still answers (ADR 0026)", () => {
     }
   });
 
-  it("never-published paths get no redirect and no route", async () => {
+  it("paths that were never published before 2026-11-30 got no redirect; two of them exist now as real routes", async () => {
     const redirects = await nextConfig.redirects!();
-    for (const p of NEVER_PUBLISHED) {
-      expect(redirects.find((r) => r.source === p)).toBeUndefined();
-      expect(served(p)).toBe(false);
-    }
+    for (const p of NEVER_PUBLISHED) expect(redirects.find((r) => r.source === p)).toBeUndefined();
+    expect(served("/llms.txt")).toBe(true);
+    expect(served("/posts/length.md")).toBe(true);
+    expect(served("/posts/nope.md")).toBe(false);
+  });
+
+  it("the two merged explainers redirect to the posts that absorbed them", async () => {
+    const redirects = await nextConfig.redirects!();
+    expect(redirects.find((r) => r.source === "/posts/people-and-agents")?.destination).toBe("/posts/how-agents-read-your-site");
+    expect(redirects.find((r) => r.source === "/posts/what-the-checker-cannot-tell-you")?.destination).toBe("/posts/webmcp-and-declaring-actions");
+    expect(slugs).not.toContain("people-and-agents");
+    expect(slugs).not.toContain("what-the-checker-cannot-tell-you");
   });
 });

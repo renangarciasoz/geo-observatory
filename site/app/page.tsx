@@ -364,9 +364,9 @@ export default function HomePage() {
           </div>
           {explainers.length > 0 && (
             <>
-              <h3 className="mt-8 text-lg font-semibold">Four explainers, not findings</h3>
-              <p className="mt-1 text-sm text-muted">How agents read pages and what the checks can and cannot tell you. Every outside claim is linked and dated; no number from the dataset.</p>
-              <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <h3 className="mt-8 text-lg font-semibold">Two explainers, not findings</h3>
+              <p className="mt-1 text-sm text-muted">How agents read pages, how a site declares what it can do, and what the checks cannot tell you. Every outside claim is linked and dated; no number from the dataset.</p>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 {explainers.map((p) => (
                   <PostCard key={p.slug} href={`/posts/${p.slug}`} title={p.title} takeaway={p.takeaway} tags={p.tags} readingTime={p.readingTime} eyebrow={p.question} kind="explainer" />
                 ))}

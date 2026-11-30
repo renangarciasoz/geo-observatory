@@ -17,7 +17,7 @@ const json = (res, status, body, headers = {}) => {
 };
 
 const server = createServer(async (req, res) => {
-  if (req.method === "GET" && req.url === "/healthz") return json(res, 200, { ok: true, inFlight });
+  if (req.method === "GET" && req.url === "/healthz") return json(res, 200, { ok: true, inFlight, launcher: process.env.LAUNCH === "slim" ? "@sparticuz/chromium" : "Playwright's full Chromium" });
   if (req.method !== "POST" || req.url !== "/render") return json(res, 404, { ok: false, error: "not_found" });
   // The site calls this with a shared secret; nobody else does.
   if (token && req.headers.authorization !== `Bearer ${token}`) return json(res, 401, { ok: false, error: "unauthorized" });
@@ -44,10 +44,22 @@ const server = createServer(async (req, res) => {
     return json(res, result.status, result);
   } catch (err) {
     console.log(`render failed ${Date.now() - started}ms ${err.name}`);
-    return json(res, 422, { ok: false, error: /stopped after/.test(err.message) ? "time_cap" : "render_failed" });
+    return json(res, 422, { ok: false, error: /stopped after/.test(err.message) ? "time_cap" : "render_failed", name: err.name, message: String(err.message).slice(0, 500) });
   } finally {
     inFlight -= 1;
   }
 });
 
-server.listen(port, () => console.log(`rendered checks on :${port} (${process.env.LAUNCH === "slim" ? "slim" : "full"} Chromium)`));
+// The launch check: one browser start and stop before anything listens, so a Chromium that cannot start on this OS is a clear exit, not a stream of 422s.
+try {
+  const started = Date.now();
+  const browser = await launch({ webmcp: true });
+  const version = browser.version();
+  await browser.close();
+  console.log(`launch check ok: ${process.env.LAUNCH === "slim" ? "@sparticuz/chromium" : "Playwright's Chromium"} ${version}, ${Date.now() - started} ms`);
+} catch (err) {
+  console.error(`launch check FAILED: ${err.name}: ${err.message}`);
+  process.exit(1);
+}
+
+server.listen(port, "0.0.0.0", () => console.log(`rendered checks on :${port} (${process.env.LAUNCH === "slim" ? "slim" : "full"} Chromium)`));

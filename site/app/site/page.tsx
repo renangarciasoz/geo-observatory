@@ -4,7 +4,7 @@ import { JsonLdScript } from "@/components/JsonLd";
 import { SiteClient } from "@/components/site/SiteClient";
 import { SiteForm } from "@/components/site/SiteForm";
 import { Container } from "@/components/layout/Container";
-import { breadcrumbs } from "@/lib/jsonld";
+import { breadcrumbs, webPage } from "@/lib/jsonld";
 import { pageMetadata } from "@/lib/siteMeta";
 
 /**
@@ -24,7 +24,7 @@ export const metadata: Metadata = pageMetadata({
 export default function SitePage() {
   return (
     <Container className="py-8 sm:py-12">
-      <JsonLdScript docs={[breadcrumbs([{ name: "Home", path: "/" }, { name: "Site check" }])]} />
+      <JsonLdScript docs={[webPage("Check a whole site", "/site"), breadcrumbs([{ name: "Home", path: "/" }, { name: "Site check" }])]} />
       <div className="mx-auto max-w-[1100px]">
         <h1 className="text-3xl leading-tight sm:text-4xl">Check a whole site</h1>
         <p className="mt-3 max-w-[60ch] text-lg text-muted">

@@ -105,7 +105,14 @@ export function Composer({ initialUrl = "", initialQuestion = "", initialIndustr
   };
 
   return (
-    <form onSubmit={submit} className="w-full" aria-describedby={error ? `${id}-error` : undefined}>
+    <form
+      onSubmit={submit}
+      className="w-full"
+      aria-describedby={error ? `${id}-error` : undefined}
+      // The declarative WebMCP tool (a draft, docs/seo-geo.md): the form is the tool, its fields the parameters. The imperative check_url tool stays (components/WebMcpTools.tsx).
+      toolname="check_page"
+      tooldescription="Check a public web page against what AI answers relied on: blockers, measured features, the readiness score, and accessibility for people and agents. Read-only; nothing is stored. Not a chance of being cited."
+    >
       {allowDraft && (
         <div role="tablist" aria-label="What to check" className="mb-3 flex w-fit gap-1 rounded-full border border-border bg-surface-2 p-1">
           {(["url", "draft"] as const).map((t) => (
@@ -136,6 +143,7 @@ export function Composer({ initialUrl = "", initialQuestion = "", initialIndustr
               inputMode="url"
               autoComplete="url"
               spellCheck={false}
+              toolparamdescription="The public http or https address of the page to check."
               placeholder="Paste a URL, like https://example.com/guide"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
@@ -171,11 +179,11 @@ export function Composer({ initialUrl = "", initialQuestion = "", initialIndustr
         <div id={`${id}-options`} hidden={!open} className="mt-3 grid gap-3 border-t border-border px-1 pt-3 sm:grid-cols-[1fr_220px]">
           <div>
             <Label htmlFor={`${id}-q`}>What question should this page answer? (optional)</Label>
-            <Input id={`${id}-q`} name="q" type="text" maxLength={300} placeholder="e.g. How do I choose a running shoe?" value={question} onChange={(e) => setQuestion(e.target.value)} />
+            <Input id={`${id}-q`} name="q" type="text" maxLength={300} toolparamdescription="Optional: a question the page should answer, for the title match and the question type." placeholder="e.g. How do I choose a running shoe?" value={question} onChange={(e) => setQuestion(e.target.value)} />
           </div>
           <div>
             <Label htmlFor={`${id}-industry`}>Industry (optional)</Label>
-            <Select id={`${id}-industry`} name="industry" value={industry} onChange={(e) => setIndustry(e.target.value)}>
+            <Select id={`${id}-industry`} name="industry" toolparamdescription="Optional: the industry to compare with; all industries by default." value={industry} onChange={(e) => setIndustry(e.target.value)}>
               <option value="all">{INDUSTRY_LABELS.all}</option>
               {INDUSTRIES.map((i) => (
                 <option key={i} value={i}>

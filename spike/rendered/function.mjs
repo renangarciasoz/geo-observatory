@@ -19,6 +19,7 @@ export async function handler(request) {
     const result = await renderedCheck(url, launchSlim);
     return Response.json(result, { status: result.status, headers: { "cache-control": "no-store" } });
   } catch (err) {
-    return Response.json({ ok: false, error: /stopped after/.test(err.message) ? "time_cap" : "render_failed" }, { status: 422, headers: { "cache-control": "no-store" } });
+    // The error's name and message are returned, never the page: a 422 with no browser started must be visible as such.
+    return Response.json({ ok: false, error: /stopped after/.test(err.message) ? "time_cap" : "render_failed", name: err.name, message: String(err.message).slice(0, 500) }, { status: 422, headers: { "cache-control": "no-store" } });
   }
 }

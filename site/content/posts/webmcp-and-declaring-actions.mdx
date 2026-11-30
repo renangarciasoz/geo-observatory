@@ -1,9 +1,9 @@
 ---
 kind: explainer
-title: "WebMCP and declaring actions: what exists today"
-question: "Can a site tell an agent what it can do, and does anything read it?"
-takeaway: "Five conventions exist for a site to declare tools, files or endpoints to agents. One is a browser origin trial, one is a Google audit, three are unmerged drafts, and none has a measured effect. This site registers one tool as an experiment."
-tags: [webmcp, agents, explainer]
+title: "Declaring what your site can do, and what a passing check can't tell you"
+question: "Is there a standard way to tell an agent what a page can do, and what does a clean result not mean?"
+takeaway: "There are several drafts and conventions for declaring actions to agents, one browser is trying one of them, and none has a measured effect. This site has adopted all five as an experiment. The second half draws the boundary a clean result has: not accessible, not agent-ready, not cited."
+tags: [webmcp, agents, limitations, explainer]
 platforms: [all]
 published: 2026-11-30
 updated: 2026-11-30
@@ -46,9 +46,21 @@ sources:
   - title: "Google Search Central blog, Farewell, Sitelinks Search Box"
     url: "https://developers.google.com/search/blog/2024/10/sitelinks-search-box"
     accessed: 2026-11-30
+  - title: "Deque, automated testing study"
+    url: "https://www.deque.com/blog/automated-testing-study-identifies-57-percent-of-digital-accessibility-issues/"
+    accessed: 2026-11-30
+  - title: "UK Government Digital Service, What we found when we tested tools on the world's least-accessible webpage"
+    url: "https://accessibility.blog.gov.uk/2017/02/24/what-we-found-when-we-tested-tools-on-the-worlds-least-accessible-webpage/"
+    accessed: 2026-11-30
+  - title: "W3C, WCAG 2.2"
+    url: "https://www.w3.org/TR/WCAG22/"
+    accessed: 2026-11-30
+  - title: "OpenAI, Using cloud browser in ChatGPT"
+    url: "https://help.openai.com/en/articles/20001280-using-cloud-browser-in-chatgpt"
+    accessed: 2026-11-30
 ---
 
-Declaring an action means a site saying, in a form a program can read, "here is something you can do here": search, book, check a page. An agent that finds the declaration can call it instead of guessing which button to press. This explainer goes through the five conventions the checker's Declare group looks for, says what each one is today and who reads it, and describes the one this site has adopted as an experiment. Nothing in it is a finding: every one of these is a draft, a trial or a convention, and none has a measured effect on anything.
+Declaring an action means a site saying, in a form a program can read, "here is something you can do here": search, book, check a page. An agent that finds the declaration can call it instead of guessing which button to press. This explainer goes through the five conventions the checker's Declare group looks for, says what each one is today and who reads it, compares the three that get confused with each other, and describes what this site declares after adopting all five as an experiment. The second half turns the question around and draws the boundary a clean result has, because the words a checker chooses can promise more than its rules can deliver. Nothing in it is a finding: every convention is a draft, a trial or a convention, and none has a measured effect on anything.
 
 ## The question
 
@@ -64,21 +76,21 @@ The specification is a draft community group report, not a standard ([WebMCP dra
 
 Two facts shape how the checker treats it. The declarative form is visible in the HTML, so the checker can see it without a browser. A tool registered by script is not, so without a browser the checker says "not detectable", never "none". With the browser rules on, it starts Chromium with the testing flag and looks for the API after load.
 
-This site registers one tool, behind feature detection: when the browser has the API, a `check_url` tool appears that calls the checker and returns the summary of a page. When the browser does not, nothing happens and the page is the same page. The tool is read-only; it stores nothing and changes nothing. It is listed as an experiment with a review date in the project's own SEO and GEO ledger, and the test suite checks that the page behaves the same with and without the API.
+This site does both. Its check form carries the declarative attributes: a tool name, a description that says what the check is and is not, and a description on each field, so a browser that reads the draft sees one tool with three parameters. It also registers one tool by script, behind feature detection: when the browser has the API, a `check_url` tool appears that calls the checker and returns the summary of a page. When the browser does not, nothing happens and the page is the same page. Both are read-only; they store nothing and change nothing. Both are listed as experiments with a review date in the project's own SEO and GEO ledger, and the test suite checks that the page behaves the same with and without the API.
 
 ## llms.txt: a file that describes the site
 
 The oldest of the five is a plain text file at the root of a site, with a heading, a summary and links to the pages worth reading. It is a proposal, not a standard, and the two readers that matter say different things about it.
 
 <Outside>
-The proposal is at version 2.1 and now recommends a link relation and a header so clients can find the file and a markdown version of each page ([llms.txt](https://llmstxt.org/), checked 2026-11-30). Google says the file is not needed for Google Search and does not change visibility either way ([AI features and your website](https://developers.google.com/search/docs/appearance/ai-features), checked 2026-11-28). Chrome's Lighthouse checks for it in its agentic browsing category and marks a missing file "not applicable", because "providing the file is optional at the moment" ([Lighthouse llms.txt audit](https://developer.chrome.com/docs/lighthouse/agentic-browsing/llms-txt), checked 2026-11-30).
+The proposal is at version 2.1 and now recommends a link relation and a header so clients can find the file and a markdown version of each page ([llms.txt](https://llmstxt.org/), checked 2026-11-30). Google says the file is not needed for Google Search and does not change visibility either way ([AI features and your website](https://developers.google.com/search/docs/appearance/ai-features), checked 2026-11-30). Chrome's Lighthouse checks for it in its agentic browsing category and marks a missing file "not applicable", because "providing the file is optional at the moment" ([Lighthouse llms.txt audit](https://developer.chrome.com/docs/lighthouse/agentic-browsing/llms-txt), checked 2026-11-30).
 </Outside>
 
-The checker fetches the file, checks its shape, and reports it as present or "none found". Lacking one costs the smallest weight in the score, one point of the Agents category, labelled "not proven".
+The checker fetches the file, checks its shape, and reports it as present or "none found". Lacking one costs the smallest weight in the score, one point of the Agents category, labelled "not proven". This site serves one, generated from the same list of posts and pages the sitemap is built from, so it cannot drift from the site.
 
 ## Markdown versions of pages
 
-The same proposal suggests serving each page's text as markdown at a sibling address and pointing at it with a link relation. The checker looks for the link, for the header, and for the sibling address. Nothing requires this and nothing is known to read it at scale; it is listed because it is cheap to detect and cheap to add.
+The same proposal suggests serving each page's text as markdown at a sibling address and pointing at it with a link relation. The checker looks for the link, for the header, and for the sibling address. Nothing requires this and nothing is known to read it at scale; it is listed because it is cheap to detect and cheap to add. Every indexable page on this site now has one, at the page's address with the extension added, generated from the page itself so that it carries the same numbers, tables and sources as the HTML.
 
 ## API and agent descriptions at well-known paths
 
@@ -88,30 +100,98 @@ For a site that has an API or an agent of its own, there are conventions for say
 The Model Context Protocol has two open proposals for server discovery at a well-known path, with the path itself changed between revisions ([SEP-2127](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2127) and [SEP-1649](https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1649), both unmerged, checked 2026-11-30). The Agent2Agent protocol, now at the Linux Foundation, specifies an agent card at a well-known address ([A2A specification](https://a2a-protocol.org/latest/specification/), checked 2026-11-30).
 </Outside>
 
-This site has neither an API description nor an agent card at those paths, and the checker says "none found" for it, which is the right answer for a site whose API is one page check.
+This site publishes an OpenAPI description of its check API at the conventional path, which the checker counts as a description found. It publishes no MCP server card yet, because it runs no MCP server for the public yet; the card comes with the server, so that a card never describes something that is not there.
 
 ## Actions in structured data
 
-The last convention is the oldest: a search action declared in the page's structured data, with a template an agent can fill. The schema is alive; the one big reader stopped using it.
+The last convention is the oldest: an action declared in the page's structured data, with a template an agent can fill. The schema is alive; the one big reader stopped using it.
 
 <Outside>
 schema.org defines `potentialAction` on any thing ([potentialAction](https://schema.org/potentialAction), checked 2026-11-30). Google stopped showing the sitelinks search box that read the search action in November 2024 and says sites need not remove the markup, since unsupported structured data causes no errors ([Farewell, Sitelinks Search Box](https://developers.google.com/search/blog/2024/10/sitelinks-search-box), checked 2026-11-30).
 </Outside>
 
-The checker reads the action and checks that its target is on the same host. It does not fetch the target: the Declare probes are a fixed list and nothing they find is followed.
+The checker reads the action and checks that its target is on the same host. It does not fetch the target: the Declare probes are a fixed list and nothing they find is followed. Every page of this site now declares one action, the check itself, with a template that takes a page address. That is a schema.org fact only: it says what the site can do in the vocabulary that exists for it, and no agent is known to execute it.
 
-## What the site check page declares
+## WebMCP compared with MCP and llms.txt
 
-Here is what an agent sees on this site's own site-check page, controls only, generated by the checker's rules. The search form is the one thing on it an agent can act on; a declared tool would describe that form rather than replace it.
+The three names get confused because two of them share three letters. They are different things, read by different programs, and a site can have any combination of them.
+
+| | WebMCP | MCP server | llms.txt |
+| --- | --- | --- | --- |
+| What it is | A draft for pages to register tools with the browser | A protocol between an AI application and a server that exposes tools; discovery at a well-known path is a draft | A text file describing the site, a convention |
+| Where it lives | In the page: form attributes, or a script call | On a server of its own, with its own address | At the root of the site |
+| Who reads it | An agent inside a browser that visits the page; today one browser in an origin trial | An AI application configured to connect to that server | Any program that fetches the file; no vendor says it does |
+| What it declares | What a form or a script on this page can do | What the server's tools can do, wherever the agent is | Which pages exist and what they are about |
+| Does a person stay in the loop | Yes, by design: the form stays visible | Not necessarily | Not applicable |
+| On this site | The check form, declared; one tool by script | Not yet; a public server is planned, with its card | Served, generated from the sitemap's list |
+| Measured effect | None | None | None; Google says none for Search |
+
+Compared with an MCP server, WebMCP needs no infrastructure beyond the page and reaches only the agents that come to the page. Compared with both, llms.txt declares nothing that can be called; it points. The checker lists all three because a site owner asking "what should I add" meets all three names, and the honest answer is the table: what each is, who reads it, and that no measured effect exists for any of them.
+
+## What this site declares now
+
+Before this round, this site declared one thing: the script-registered tool, which the web checker could only report as "not detectable without a browser". The Declare group on its own pages read as one rule passing or needing review and four finding nothing. After it, the five read as follows: a declarative tool on the check form, in the markup; an llms.txt with the posts and pages; a markdown twin of every indexable page with the link relation; an OpenAPI description at the conventional path; and a declared action in every page's structured data. The site check page, controls only, generated by the checker's rules, shows the form the declared tool describes:
 
 <OwnTree page="/site" interactive />
 
+The search form is the one thing on it an agent can act on. A declared tool describes that form rather than replacing it, which is the whole idea of the declarative draft: the page stays a page.
+
+## What a passing result does not mean
+
+A checker is a program that reads a page and reports what it found against a list of rules. This one scores four categories, and each is honest about its own edge, but the edges are easy to miss when a page comes back clean. The rest of this post says what a passing result in each category does not mean, where the automation stops, and what the words on the page are chosen to avoid promising.
+
+### Automated checks find part of the problems
+
+The People category runs rules that can be decided from markup and, in a browser, from computed styles. Whether an image's alternative text is true, whether a heading makes sense, whether an error message helps, whether a page can be used end to end with a screen reader: none of that is decidable by a program, and none of it is checked. The category says so above every result, with two measurements of how much automation catches, and both come with caveats.
+
+<Outside>
+Deque, whose axe rules this site runs, reported in 2021 that its automated rules found 57% of issues by volume across more than two thousand audits; the figure is vendor-published, about its own tool ([Deque study](https://www.deque.com/blog/automated-testing-study-identifies-57-percent-of-digital-accessibility-issues/), checked 2026-11-30). The UK Government Digital Service built a page with 143 known barriers in 2017 and ran ten free tools on it: 29% of the barriers were missed by every tool, and the best single tool found 37% ([GDS tool audit](https://accessibility.blog.gov.uk/2017/02/24/what-we-found-when-we-tested-tools-on-the-worlds-least-accessible-webpage/), checked 2026-11-30).
+</Outside>
+
+So the first thing a passing People category does not mean is "accessible". The criteria that need a person are listed under "what this doesn't check", with a link to each, so that nobody reads the result as a conformance claim. A conformance claim is a different thing, made against the whole standard by someone who tested with assistive technology.
+
+<Outside>
+Conformance to WCAG means satisfying every success criterion at the claimed level for the whole page; the criteria that cannot be decided by a program are still criteria ([WCAG 2.2](https://www.w3.org/TR/WCAG22/), W3C Recommendation, checked 2026-11-30).
+</Outside>
+
+### The tree is an approximation
+
+The checker on the web builds its accessibility tree from the HTML the server sent. That is what the plain fetchers get, and it is useful for exactly that reason. It is not what a browser builds. Styles that hide an element, menus a script assembles, names a script sets, states that change after load: none of those are in it. Every Act result on the web says "from the HTML" for that reason, and the rules that need a browser say "coming soon" until the site runs them itself.
+
+Here is the difference made visible on one of this site's own posts. The checker's rules produce this tree from the page's HTML:
+
+<OwnTree page="/posts/length" />
+
+A browser would show the same landmarks and the same controls here, because this page is served complete and uses no script for its structure. On a page that builds its navigation after load, the two trees would differ, and only the browser's would be right. The explainer on how agents read a site has the two trees compared side by side.
+
+### The Agents score is not an outcome
+
+The Agents category scores rules in three groups, with weights that are editorial, small for anything not proven, and listed with a reason on the methodology page; the detail tab still shows the plain counts. The rules are real: the Read group is the same server-side facts the dataset showed matter for being read at all, and the Act group is WCAG and ARIA. What is not real yet is the link from passing them to anything an agent achieves. Nobody has measured here whether an agent completes more tasks on a page with a clean tree, so every Act result carries the standard as its source and the label "not proven" for the agent benefit, and every Declare result is an experiment.
+
+<Outside>
+Chrome's Lighthouse takes a related position for its agentic browsing category: it reports a pass ratio rather than a score "because the standards for the agentic web are still emerging" ([Lighthouse agentic browsing](https://developer.chrome.com/docs/lighthouse/agentic-browsing), checked 2026-11-30).
+</Outside>
+
+There is a second limit in the Read group. The checker makes one plain request with its own user-agent and reports what it saw. A site can answer a browser differently from that request, and the vendors say so: an agent running in a browser may be let in or kept out on grounds the checker cannot see.
+
+<Outside>
+OpenAI tells its users that "some websites use security measures that restrict access from automated browser agents" and that "each website ultimately decides whether to allow cloud browser traffic" ([Using cloud browser](https://help.openai.com/en/articles/20001280-using-cloud-browser-in-chatgpt), checked 2026-11-30).
+</Outside>
+
+### The score is not a chance of being cited
+
+The AI answers category is the one built on the dataset, the only one whose weights are measured rather than editorial, and it has the boundary the rest of this site repeats: the dataset contains only pages that were already cited, so the score says how much of what the top sources measurably do, a page does. It is not a prediction, and the model behind the effects explains a minority of the variation in how much an answer leans on a page. The posts with the numbers say this with their intervals; the label under the gauges says it on every result.
+
+### What the words are chosen to avoid
+
+Three phrases never appear on a result. "Accessible", as a verdict, because automation cannot give one. "Agent-ready", because readiness for agents has not been measured. "Will be cited", because the data cannot say it. In their place the site uses counts, the elements affected, the rule's source with its date, and a badge on every audit that says where its weight comes from: a measured effect, a standard, or not proven.
+
 ## What is not proven
 
-None of the five has a measured effect on whether an agent completes a task, finds a page or cites it. The checker reports each as an experiment with the label "not proven" and gives each the smallest weight in the score, so that 100 means every one is declared while the five together move the overall by less than a single Read rule. If the benchmark this project is designing finds that declared tools change task success, this post changes. If it finds nothing, that is a finding too.
+None of the five conventions has a measured effect on whether an agent completes a task, finds a page or cites it. The checker reports each as an experiment with the label "not proven" and gives each the smallest weight in the score, so that 100 means every one is declared while the five together move the overall by less than a single Read rule. If the benchmark this project is designing finds that declared tools change task success, this post changes. If it finds nothing, that is a finding too.
 
 ## Terms used here
 
-WebMCP, the accessibility tree and the difference between a fetcher and an in-browser agent are in the glossary. The probe list, with the draft each path comes from, is in the project's accessibility documentation on GitHub.
+WebMCP, the accessibility tree, the accessible name and the difference between a fetcher and an in-browser agent are in the glossary. The probe list, with the draft each path comes from, and the full list of what is and is not checked, with the reason for each, are in the project's accessibility documentation on GitHub and, collapsed, under every People result.
 
-<CheckLink>See what your site declares</CheckLink>
+<CheckLink>See what your site declares, and read the edges</CheckLink>

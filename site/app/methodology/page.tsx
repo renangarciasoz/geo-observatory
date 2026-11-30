@@ -6,7 +6,7 @@ import { Container, PageTitle } from "@/components/layout/Container";
 import { ScoreWeightsTable } from "@/components/ScoreWeightsTable";
 import { benchmarks } from "@/lib/benchmarks";
 import { DATA_FILES, dataFileUrl } from "@/lib/dataFiles";
-import { breadcrumbs, dataset } from "@/lib/jsonld";
+import { breadcrumbs, dataset, webPage } from "@/lib/jsonld";
 import { DATA_LICENSE_URL, DATA_URL, pageMetadata, REPO_URL } from "@/lib/siteMeta";
 
 export const metadata: Metadata = pageMetadata({
@@ -40,7 +40,7 @@ function H2({ id, children }: { id: string; children: ReactNode }) {
 export default function MethodologyPage() {
   return (
     <Container width="content" className="py-8 sm:py-12">
-      <JsonLdScript docs={[dataset(), breadcrumbs([{ name: "Home", path: "/" }, { name: "Methodology" }])]} />
+      <JsonLdScript docs={[dataset(), webPage("Methodology", "/methodology"), breadcrumbs([{ name: "Home", path: "/" }, { name: "Methodology" }])]} />
       <PageTitle
         eyebrow={
           <Link href="/" className="hover:text-text">

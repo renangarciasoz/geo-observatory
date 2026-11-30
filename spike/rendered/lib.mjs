@@ -41,7 +41,8 @@ export function targetAllowed(raw) {
   }
   if (!["http:", "https:"].includes(u.protocol)) return { ok: false, reason: "unsupported_scheme" };
   const h = u.hostname.toLowerCase().replace(/^\[|\]$/g, "");
-  if (process.env.ALLOW_LOCAL_TARGETS === "1" && (h === "localhost" || h === "127.0.0.1" || h === "::1")) return { ok: true, url: u.toString() };
+  // The measuring flag opens the loopback host and, from inside a container, the Docker host alias; nothing else.
+  if (process.env.ALLOW_LOCAL_TARGETS === "1" && (h === "localhost" || h === "127.0.0.1" || h === "::1" || h === "host.docker.internal")) return { ok: true, url: u.toString() };
   if (h === "localhost" || h.endsWith(".localhost") || h.endsWith(".local") || h.endsWith(".internal")) return { ok: false, reason: "blocked_address" };
   const v = isIP(h);
   if (v === 4) {
@@ -49,7 +50,7 @@ export function targetAllowed(raw) {
     if (a === 10 || a === 127 || a === 0 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127)) return { ok: false, reason: "blocked_address" };
   }
   if (v === 6 && (h === "::1" || h === "::" || h.startsWith("fe80") || h.startsWith("fc") || h.startsWith("fd") || h.startsWith("::ffff:"))) return { ok: false, reason: "blocked_address" };
-  if (![80, 443, ""].includes(u.port)) return { ok: false, reason: "blocked_port" };
+  if (!["80", "443", ""].includes(u.port)) return { ok: false, reason: "blocked_port" };
   return { ok: true, url: u.toString() };
 }
 

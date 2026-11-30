@@ -20,6 +20,22 @@ export function person(): JsonLd {
   return { "@type": "Person", name: AUTHOR.name, url: absolute(AUTHOR.path), sameAs: AUTHOR.sameAs };
 }
 
+/**
+ * The checker as a declared action (ADR 0027's Declare audit): a schema.org
+ * fact only. schema.org defines potentialAction on any Thing; Google stopped
+ * reading the search action in 2024 and no agent is known to execute this
+ * one. It says what the site can do, in the vocabulary that exists for it.
+ */
+export function checkAction(): JsonLd {
+  return {
+    "@type": "CheckAction",
+    name: "Check a page with geo-observatory",
+    description: "Checks a public web page against what AI answers relied on: blockers, measured features, the readiness score, and accessibility for people and agents. Read-only; nothing is stored.",
+    target: { "@type": "EntryPoint", urlTemplate: absolute("/check?url={url}"), httpMethod: "GET", actionPlatform: ["https://schema.org/DesktopWebPlatform", "https://schema.org/MobileWebPlatform"] },
+    "object-input": "required name=url",
+  };
+}
+
 /** On the home page: the site and who runs it. */
 export function website(): JsonLd {
   return {
@@ -30,6 +46,20 @@ export function website(): JsonLd {
     description: SITE_DESCRIPTION,
     inLanguage: "en",
     author: person(),
+    potentialAction: checkAction(),
+  };
+}
+
+/** On a static page that is neither an article nor the home page: the page, the site it belongs to, and the checker as its action. */
+export function webPage(name: string, path: string): JsonLd {
+  return {
+    "@context": CONTEXT,
+    "@type": "WebPage",
+    name,
+    url: absolute(path),
+    inLanguage: "en",
+    isPartOf: { "@type": "WebSite", name: SITE_NAME, url: absolute("/") },
+    potentialAction: checkAction(),
   };
 }
 
@@ -49,6 +79,7 @@ export function article(post: PostMeta): JsonLd {
     keywords: post.tags.join(", "),
     isBasedOn: DATA_URL,
     license: DATA_LICENSE_URL,
+    potentialAction: checkAction(),
   };
 }
 
@@ -161,6 +192,11 @@ export function validate(doc: JsonLd): string[] {
       if (!isUrl(doc.url)) errors.push("WebSite.url must be a URL");
       break;
     }
+    case "WebPage": {
+      if (!isText(doc.name)) errors.push("WebPage.name required");
+      if (!isUrl(doc.url)) errors.push("WebPage.url must be a URL");
+      break;
+    }
     case "Person": {
       if (!isText(doc.name)) errors.push("Person.name required");
       break;
@@ -170,6 +206,14 @@ export function validate(doc: JsonLd): string[] {
       break;
     default:
       errors.push(`Unknown @type ${String(type)}`);
+  }
+  // A declared action must have a target on this host (the Declare audit's own rule): a schema.org fact, never a link off the site.
+  const pa = doc.potentialAction as JsonLd | undefined;
+  if (pa) {
+    const target = pa.target as JsonLd | undefined;
+    const template = typeof target?.urlTemplate === "string" ? target.urlTemplate : "";
+    if (!isText(pa["@type"])) errors.push("potentialAction.@type required");
+    if (!template.startsWith(absolute("/"))) errors.push("potentialAction.target.urlTemplate must be on this site");
   }
   return errors;
 }

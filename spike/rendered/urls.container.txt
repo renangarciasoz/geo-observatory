@@ -1,0 +1,8 @@
+# The same pages as urls.txt, reached from inside a container through the Docker host alias.
+http://host.docker.internal:3000/
+http://host.docker.internal:3000/posts/length
+http://host.docker.internal:3000/methodology
+http://host.docker.internal:3000/check?url=https%3A%2F%2Fwww.geo-observatory.com%2Fposts%2Flength
+http://host.docker.internal:4173/named/
+http://host.docker.internal:4173/named/contact.html
+http://host.docker.internal:4173/unnamed/catalogue.html
