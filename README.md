@@ -35,17 +35,18 @@ geo-observatory/
     search-console.md    how to read the Page indexing report for this site, the expected rows, the monthly routine
     accessibility.md     the People and Agents check lists, how agents read pages, what is not checked; every rule sourced and dated
     mcp.md               the two MCP tools (check_accessibility, get_accessibility_tree), setup, one example flow, limits
-    benchmark/design.md  the agent task benchmark: pre-registered hypotheses, sample, tasks, agents, costs, analysis, ethics; design only, nothing has run
+    benchmark/design.md  the agent task benchmark: pre-registered hypotheses, sample, tasks, agents, costs, analysis, ethics; the harness is built, nothing live has run
     ux/PLAN.md           user flow, wireframes and visual direction for the site
     brand/README.md      logo and palette
-    adr/                 architecture decision records (0001 to 0025)
+    adr/                 architecture decision records (0001 to 0026)
     BACKLOG.md           done list and what comes next, by area
   reference/pipeline/    read-only copy of the source pipeline, with its licenses
   scripts/
     build_benchmarks.ts  builds data/public/benchmarks.json from the processed CSV
     crosscheck_features.py  runs the original feature code on the site's test fixtures
   site/                  Next.js app: the checker, site mode, the posts, the data pages (see site/README.md)
-  .github/workflows/     accessibility.yml: lint, types, tests, build, the site's own People and Agents checks on five pages, the no-JS check
+  benchmark/             the agent task benchmark harness: arms, driver, task generator, grader, caps, kill switch, fixtures and tests (see benchmark/README.md)
+  .github/workflows/     accessibility.yml: lint, types, tests, build, the site's own People and Agents checks on five pages, the no-JS, URL and origin checks; post-deploy.yml: the origin and URL checks against production after each deploy
 ```
 
 ## Getting the data
@@ -82,7 +83,7 @@ The research aggregates that go beyond the class project (bootstrap confidence i
 | 2 | Page checker and site mode: blockers, measured features, data-backed checks | Done, iterating |
 | 3 | SEO and GEO for the site itself, tagged and sourced (`docs/seo-geo.md`) | Phase 1 of 4 done; Search Console cleanup done 2026-11-30 (ADR 0026, `docs/search-console.md`) |
 | 4 | Core package, CLI, MCP servers, GitHub Action | Planned (ADRs 0016 to 0018 reserved) |
-| 6 | Accessibility checks for people (WCAG 2.2 AA) and for AI agents, outside the GEO score (`docs/accessibility.md`, ADRs 0024 and 0025) | Phase 4 of 5 done (explainers, the home section, the WebMCP tool, the CI dogfooding job); phase 5 designed (`docs/benchmark/design.md`), nothing run: the pilot waits for the owner's approval on sites and cost |
+| 6 | Accessibility checks for people (WCAG 2.2 AA) and for AI agents, outside the GEO score (`docs/accessibility.md`, ADRs 0024 and 0025) | Phase 4 of 5 done (explainers, the home section, the WebMCP tool, the CI dogfooding job); phase 5 designed and approved (`docs/benchmark/design.md`), the harness built and tested on fixtures (`benchmark/`), no model run and nothing live yet |
 | 5 | Weekly collector that queries AI search engines, open snapshots | Planned |
 
 ## License and attribution

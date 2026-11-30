@@ -16,6 +16,7 @@
     "screenshots": "node scripts/screenshots.mjs",
     "check:nojs": "node scripts/nojs-check.mjs",
     "check:urls": "node scripts/url-check.mjs",
+    "check:origin": "node scripts/origin-check.mjs",
     "self-check": "node scripts/self-check.mjs",
     "a11y": "node scripts/a11y-check.mjs",
     "a11y:ci": "node scripts/a11y-ci.mjs",

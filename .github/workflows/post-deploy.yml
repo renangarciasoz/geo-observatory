@@ -1,0 +1,37 @@
+# After every production deploy (docs/search-console.md): the live site must
+# name only the production host in its canonicals, og:url, og:image, sitemap
+# and robots.txt, and every URL ever published must still answer. Vercel's
+# GitHub integration reports deploys as deployment_status events with the
+# environment "Production"; the job can also be started by hand.
+name: post-deploy
+
+on:
+  deployment_status: {}
+  workflow_dispatch: {}
+
+env:
+  BASE_URL: https://www.geo-observatory.com
+
+jobs:
+  production:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+      github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - name: Every URL the site names is on the production host
+        run: npm run check:origin
+      - name: Every published URL still answers
+        run: npm run check:urls

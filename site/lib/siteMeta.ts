@@ -7,6 +7,7 @@
  * and app/posts/[slug]/opengraph-image.tsx), so they are not set here.
  */
 import type { Metadata } from "next";
+import productionHosts from "./productionHosts.json";
 
 /**
  * The public origin: the host the site is actually served on, www included,
@@ -16,6 +17,37 @@ import type { Metadata } from "next";
  * host or at the bare domain, which redirects to www.
  */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.geo-observatory.com").replace(/\/$/, "");
+
+/**
+ * The hosts a production build may name. For a few days before 2026-11-30 the
+ * production variable held "https://www.geo-observability.com", a typo for a
+ * domain nobody owns, and every canonical, the sitemap, the robots.txt
+ * Sitemap line and og:image pointed at it (docs/search-console.md). The list
+ * lives in a JSON file so scripts/origin-check.mjs reads the same one.
+ */
+export const PRODUCTION_HOSTS: string[] = productionHosts;
+
+/**
+ * Fails a production build whose origin names any other host. Only the
+ * production environment is checked (Vercel sets VERCEL_ENV), so previews keep
+ * their own host and local builds run without the variable.
+ */
+export function assertProductionOrigin(origin: string = SITE_URL, env: string | undefined = process.env.VERCEL_ENV): void {
+  if (env !== "production") return;
+  let host = "";
+  try {
+    host = new URL(origin).hostname;
+  } catch {
+    throw new Error(`NEXT_PUBLIC_SITE_URL is not a URL: "${origin}". Set it to https://${PRODUCTION_HOSTS[0]} in the Vercel production environment and redeploy.`);
+  }
+  if (!PRODUCTION_HOSTS.includes(host)) {
+    throw new Error(
+      `NEXT_PUBLIC_SITE_URL names "${host}", which is not a production host (${PRODUCTION_HOSTS.join(", ")}). Every canonical, the sitemap, robots.txt and og:image would point there. Fix NEXT_PUBLIC_SITE_URL in the Vercel production environment and redeploy.`,
+    );
+  }
+}
+
+if (typeof window === "undefined") assertProductionOrigin();
 export const SITE_NAME = "geo-observatory";
 export const SITE_TAGLINE = "Will AI answers lean on your page?";
 export const SITE_DESCRIPTION =

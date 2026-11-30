@@ -1,0 +1,22 @@
+{
+  "name": "geo-observatory-benchmark",
+  "private": true,
+  "version": "0.1.0",
+  "description": "The agent task benchmark harness (docs/benchmark/design.md): fixtures first, nothing live without the owner's go",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\"",
+    "fixtures": "node fixtures/serve.mjs 4173",
+    "tasks": "node tasks.mjs",
+    "run": "node run.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "linkedom": "^0.18.11",
+    "openai": "^7.65.0",
+    "playwright": "^1.65.1"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

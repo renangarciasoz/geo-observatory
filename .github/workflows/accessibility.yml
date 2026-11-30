@@ -50,6 +50,8 @@ jobs:
         run: npm run check:nojs
       - name: Every published URL still answers
         run: npm run check:urls
+      - name: Every URL the site names is on the production host
+        run: npm run check:origin
       - name: Tree previews are current
         run: |
           cp content/trees.json /tmp/trees-before.json || true

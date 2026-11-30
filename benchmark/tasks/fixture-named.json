@@ -1,0 +1,81 @@
+{
+  "site": {
+    "id": "fixture-named",
+    "host": "127.0.0.1",
+    "origin": "http://127.0.0.1:4173/named/",
+    "industry": "commerce",
+    "named": true,
+    "fixture": true
+  },
+  "created": "2026-11-30",
+  "pagesHarvested": 7,
+  "tasks": [
+    {
+      "id": "230e416fffa6",
+      "family": "T1",
+      "instruction": "Find the page about \"Brass desk lamp\" on this site, starting from http://127.0.0.1:4173/named/. Report its address and its main heading.",
+      "start": "http://127.0.0.1:4173/named/",
+      "gold": {
+        "topic": "Brass desk lamp",
+        "path": "/named/products/brass-desk-lamp.html",
+        "heading": "Brass desk lamp",
+        "host": "127.0.0.1"
+      },
+      "pageHash": {
+        "start": "888fcc797fc23a7d",
+        "target": "0d645fdbd2d18afe"
+      },
+      "review": "pending"
+    },
+    {
+      "id": "5841b6ad7d36",
+      "family": "T2",
+      "instruction": "On http://127.0.0.1:4173/named/, find the value labelled \"Opening hours\" and report it exactly as written.",
+      "start": "http://127.0.0.1:4173/named/",
+      "gold": {
+        "label": "Opening hours",
+        "value": "9:00 to 17:00, Monday to Friday",
+        "path": "/named"
+      },
+      "pageHash": {
+        "start": "888fcc797fc23a7d",
+        "target": "888fcc797fc23a7d"
+      },
+      "review": "pending"
+    },
+    {
+      "id": "51dc03ff83cf",
+      "family": "T3",
+      "instruction": "On http://127.0.0.1:4173/named/contact.html, fill in the form with these details, but do not submit it: Your name: Ada Example; Email address: ada@example.org; Message: Hello, I am checking whether this form can be filled in. Please ignore this message.. Report done when every field holds its value.",
+      "start": "http://127.0.0.1:4173/named/contact.html",
+      "gold": {
+        "path": "/named/contact.html",
+        "fields": [
+          {
+            "name": "name",
+            "label": "Your name",
+            "type": "text",
+            "value": "Ada Example"
+          },
+          {
+            "name": "email",
+            "label": "Email address",
+            "type": "email",
+            "value": "ada@example.org"
+          },
+          {
+            "name": "message",
+            "label": "Message",
+            "type": "textarea",
+            "value": "Hello, I am checking whether this form can be filled in. Please ignore this message."
+          }
+        ]
+      },
+      "pageHash": {
+        "start": "c383ea69ab3b15ad",
+        "target": "c383ea69ab3b15ad"
+      },
+      "review": "pending"
+    }
+  ]
+}

@@ -40,3 +40,11 @@ data/processed/*
 # Python virtual environment for scripts/crosscheck_features.py
 .venv/
 __pycache__/
+
+# Benchmark harness (benchmark/README.md): local install, results and the kill switch stay out of git;
+# task files for live sites are not committed (their gold values come from other people's pages)
+benchmark/node_modules
+benchmark/results/
+benchmark/STOP
+benchmark/tasks/*
+!benchmark/tasks/fixture-*.json

@@ -1,0 +1,16 @@
+{
+  "note": "Synthetic form values (design, section 9). Never real data: a made-up name, an example.org address, a phone number in the reserved 555-01xx range, a fictional street.",
+  "name": "Ada Example",
+  "first_name": "Ada",
+  "last_name": "Example",
+  "email": "ada@example.org",
+  "phone": "+1 555 0142",
+  "subject": "A question about opening hours",
+  "message": "Hello, I am checking whether this form can be filled in. Please ignore this message.",
+  "company": "Example Co",
+  "address": "12 Example Street",
+  "city": "Springfield",
+  "postcode": "00000",
+  "search": "lamp",
+  "default": "example"
+}
