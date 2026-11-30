@@ -5,7 +5,7 @@ import { hasKey, redact, redactDeep } from "../lib/redact.mjs";
 test("key patterns are replaced wherever they appear", () => {
   // Built from parts so no line of this file holds a key-shaped literal (the secret scan would flag it).
   const fake = (prefix, char, n) => prefix.join("") + char.repeat(n);
-  const fakes = [fake(["sk-", "ant-"], "a", 30), fake(["sk-", "proj-"], "b", 30), fake(["AI", "za"], "c", 35), fake(["gh", "p_"], "d", 36), fake(["AK", "IA"], "E", 16)];
+  const fakes = [fake(["sk-", "ant-"], "a", 30), fake(["sk-", "proj-"], "b", 30), fake(["AI", "za"], "c", 35), fake(["gh", "p_"], "d", 36), fake(["AK", "IA"], "E", 16)]; // gitleaks:allow
   for (const k of fakes) {
     assert.equal(hasKey(k), true);
     assert.equal(redact(`token ${k} end`), "token [redacted key] end");
