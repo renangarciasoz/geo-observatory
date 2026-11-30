@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A clean page</title>
+</head>
+<body>
+  <a href="#main" class="skip">Skip to main content</a>
+  <header>
+    <nav aria-label="Primary"><a href="/">Home</a> <a href="/posts">Posts</a></nav>
+  </header>
+  <main id="main">
+    <h1>A clean page</h1>
+    <p>Some text with a <a href="/more">link that says where it goes</a>.</p>
+    <h2>A section</h2>
+    <img src="chart.png" alt="Pages by length band, most between 1,000 and 2,000 words">
+    <img src="decoration.png" alt="">
+    <form action="/search" method="get">
+      <label for="q">Search</label>
+      <input id="q" type="search" name="q">
+      <label for="email">Email</label>
+      <input id="email" type="email" name="email" autocomplete="email">
+      <label for="pw">Password</label>
+      <input id="pw" type="password" name="pw" autocomplete="current-password">
+      <button type="submit">Search</button>
+    </form>
+    <table>
+      <caption>Pages by band</caption>
+      <tr><th scope="col">Band</th><th scope="col">Pages</th></tr>
+      <tr><td>1k to 2k</td><td>12</td></tr>
+    </table>
+    <div role="checkbox" aria-checked="false" tabindex="0" aria-labelledby="opt-label">Remember me</div>
+    <span id="opt-label" hidden>Remember me</span>
+    <iframe src="/embed" title="A short video about the method"></iframe>
+    <button type="button" aria-label="Close"><svg aria-hidden="true"></svg></button>
+  </main>
+  <footer>
+    <nav aria-label="Footer"><a href="/about">About</a></nav>
+  </footer>
+</body>
+</html>

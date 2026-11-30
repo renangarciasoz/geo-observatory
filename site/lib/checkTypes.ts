@@ -1,4 +1,5 @@
 /** Shapes returned by /api/check and /api/site. Shared by the routes and the pages. */
+import type { A11yPageSummary, A11yReport } from "./a11y/types";
 import type { Issue } from "./blockers";
 import type { Checklist } from "./checklist";
 import type { Comparison } from "./compare";
@@ -37,6 +38,8 @@ export interface CheckResult {
   signals: PageSignals;
   comparison: Comparison;
   cannotMeasure: string[];
+  /** Accessibility for people (ADR 0024): outside the score, from the server HTML. Missing on results saved before it existed. */
+  a11y?: A11yReport;
   /** Site run only (site=1): same-site links found on the page, for the browser to follow. Never stored. */
   links?: string[];
 }
@@ -83,6 +86,8 @@ export interface SitePageResult {
   /** Data-backed checks that failed, with the one-line reason. */
   failing: { id: string; note: string }[];
   checklistLine: string | null;
+  /** People checks: counts and rule ids only (ADR 0024). Missing on runs saved before it existed. */
+  a11y?: A11yPageSummary;
 }
 
 /** A whole run, as kept in the visitor's browser (ADR 0015). */

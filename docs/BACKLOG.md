@@ -19,6 +19,7 @@ Grouped by area. Each item: why (the finding behind it), acceptance criteria, la
 - SEO and GEO phase 2, content (2026-11-28): all twelve posts rewritten past 2,000 words with a defining first paragraph, a comparison, per-platform and type-by-type sections, terms and limits, every number from the tables; the home page digest and reading guides; methodology sections on site runs, honesty and reuse; a glossary page; reader-facing text free of file names and decision records (`docs/seo-geo.md`).
 - Readiness score (2026-11-28): 0 to 100 per page and per site, weights equal to the measured effects up to the plateau band, a blocker gates it to 0, composition shown next to the number; site overview with the score distribution, the status bar, the site's medians against the top sources and the "your question" card; utility pages out of the site score; page identity ignores www and trailing slashes; `npm run self-check` (ADR 0023, amends ADR 0012).
 - Accessibility phase 1, spec (2026-11-30): `docs/accessibility.md` with how each agent reads pages (sourced), the People list (16 static and 6 rendered rules, WCAG 2.2 A and AA), the Agents list (Read 4, Act 9, Declare 5) with evidence, fix, severity, tag and source per rule, where each runs, and what is not checked; ADR 0024 (two sections outside the GEO score, no 0 to 100) and ADR 0025 (static on the server, browser in the CLI, measured spike before a server browser).
+- Accessibility phase 2, People checks (2026-11-30): `site/lib/a11y/` (criteria, ARIA roles, accessible names, 16 static rules, approximate tree, not-checked list), one fixture per rule under `tests/fixtures/a11y/`; the People tab on the results page grouped by criterion with evidence, the automation caveat with its two sourced figures, "What this doesn't check" collapsed, the tree preview labelled approximate; the same in the PDF; a pages-affected figure in the site overview; `npm run a11y -- <url> --render` for axe-core and the focus, obscured and reflow tests in Playwright. The score never reads it (test).
 
 ## Analysis
 
@@ -204,7 +205,7 @@ Label: site. Size: S.
 
 ### Accessibility phases 2 to 5
 
-Why: the spec is done (`docs/accessibility.md`, ADR 0024, ADR 0025). What follows: phase 2 the People rules (static in the web checker and site mode, rendered with axe-core and Playwright in the CLI, a People tab on the results page and in the PDF, fixture HTML per rule); phase 3 the Agents rules, the tree preview and the `check_accessibility` and `get_accessibility_tree` MCP tools; phase 4 four explainer posts, our own site passing every STANDARD check in CI, WebMCP tools behind feature detection, a home section, glossary terms; phase 5 the agent task benchmark design and a pilot on ten approved sites.
+Why: the spec and the People rules are done (`docs/accessibility.md`, ADR 0024, ADR 0025). What follows: phase 3 the Agents rules, the Agents tab with the tree preview moved into it, and the `check_accessibility` and `get_accessibility_tree` MCP tools; phase 4 four explainer posts, our own site passing every STANDARD check in CI, WebMCP tools behind feature detection, a home section, glossary terms; phase 5 the agent task benchmark design and a pilot on ten approved sites.
 
 Acceptance: per phase as written in the plan of 2026-11-30; the readiness score never reads an accessibility result (test); every rule carries a tag, a source URL and a date (test).
 
@@ -212,7 +213,7 @@ Label: site. Size: L.
 
 ### Server-side browser for rendered checks: the measured spike
 
-Why: ADR 0025 leaves the web checker static until a spike with `@sparticuz/chromium` records bundle size, memory, cold start, p95 duration, cost per 1,000 checks and an SSRF test over subresource requests against the go/no-go lines in the ADR.
+Why: the owner decided on 2026-11-30 that the web checker stays static and rendered checks run in the command line tool (ADR 0025). If a server-side browser is ever wanted, a spike with `@sparticuz/chromium` must first record bundle size, memory, cold start, p95 duration, cost per 1,000 checks and an SSRF test over subresource requests against the go/no-go lines in the ADR. Not scheduled.
 
 Acceptance: the numbers recorded in ADR 0025 and a decision; if go, `/api/check?render=1` as its own route with its own rate limit.
 

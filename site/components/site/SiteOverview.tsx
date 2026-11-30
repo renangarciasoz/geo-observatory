@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Card, CardEyebrow, StatCard } from "@/components/cards";
 import { BarsWithCI } from "@/components/charts/BarsWithCI";
 import { fmtValue, RangeBar, RangeLegend } from "@/components/results/RangeBar";
+import { PEOPLE_RULES } from "@/lib/a11y/rules";
 import { BLOCKER_RULES } from "@/lib/blockers";
 import type { SiteRun } from "@/lib/checkTypes";
 import { FORMAT_LABELS } from "@/lib/effects";
@@ -53,6 +54,12 @@ export function SiteOverview({ run, running }: { run: SiteRun; running: boolean 
     .sort((a, b) => b.value - a.value);
   const topIssue = issueRows[0];
   const q = questionSummary(run);
+  // People checks (ADR 0024): pages with at least one failing rule, by rule. Outside the score.
+  const a11yPages = run.pages.filter((p) => p.ok && p.a11y);
+  const a11yRows = PEOPLE_RULES.map((r) => ({ label: r.title, value: a11yPages.filter((p) => p.a11y!.failing.some((f) => f.id === r.id)).length }))
+    .filter((r) => r.value > 0)
+    .sort((a, b) => b.value - a.value);
+  const a11yFailingPages = a11yPages.filter((p) => p.a11y!.fail > 0).length;
 
   return (
     <section aria-labelledby="overview" className="space-y-6">
@@ -234,6 +241,23 @@ export function SiteOverview({ run, running }: { run: SiteRun; running: boolean 
             )}
           </figure>
         </div>
+      )}
+
+      {a11yPages.length > 0 && (
+        <figure data-site-people>
+          <figcaption className="mb-2 text-sm font-medium">
+            People checks failing, pages affected{" "}
+            <span className="font-normal text-muted">
+              ({n(a11yFailingPages)} of {n(a11yPages.length)} page{a11yPages.length === 1 ? "" : "s"} with at least one; not part of the score)
+            </span>
+          </figcaption>
+          {a11yRows.length ? (
+            <BarsWithCI rows={a11yRows.map((r) => ({ label: r.label, value: r.value, note: `${Math.round((r.value / a11yPages.length) * 100)}%` }))} max={Math.max(a11yPages.length, 1)} digits={0} />
+          ) : (
+            <p className="text-sm text-muted">Every fetched page passes the rules that run on the markup.</p>
+          )}
+          <p className="mt-2 text-xs text-muted">WCAG 2.2 rules on the server HTML only. Automated checks find part of the problems; open a page&apos;s full check for the evidence and what is not checked.</p>
+        </figure>
       )}
     </section>
   );

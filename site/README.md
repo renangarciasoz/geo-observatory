@@ -31,6 +31,7 @@ components/
   site/SiteOverview.tsx the whole-site panel: site score and distribution, status bar, counts, medians against the top sources, issues by pages affected
   site/SiteForm.tsx     the site-check form, server rendered (no useSearchParams, so it is in the static HTML)
   results/, site/       results page, site mode
+  results/PeopleTab.tsx the People tab: rules by criterion with evidence, the automation caveat, "What this doesn't check", the tree preview
 app/design/             every token, type style and card in both themes (noindex)
 lib/
   features.ts           page metrics, ported from the dataset pipeline
@@ -45,8 +46,18 @@ lib/
   checklist.ts          "Blockers: n of 7 found · Data-backed checks: n of 6 passing"
   score.ts              the readiness score, 0 to 100, weights = the measured effects up to the plateau, a blocker gates it to 0 (ADR 0023)
   pageKinds.ts          content vs utility pages by path rule (privacy, contact, index); utility pages stay out of the site score
+  a11y/                 accessibility for people (ADR 0024, docs/accessibility.md), never in the score:
+    criteria.ts         WCAG 2.2 A and AA criteria with Understanding links; axe tag to criterion
+    aria.ts             WAI-ARIA 1.2 roles and attributes, implicit roles, what counts as interactive
+    accname.ts          the accessible name from markup, in accname order
+    rules.ts            the 16 static rules with fixture-backed tests, and the 6 rendered rules' metadata
+    tree.ts             the approximate accessibility tree (roles and names, no CSS or script; ADR 0025)
+    notChecked.ts       the criteria no rule covers, with the reason, for "What this doesn't check"
+    summary.ts          counts and the per-page summary a site run keeps (browser-safe)
+    index.ts            a11yReport(html): the whole report, server side (linkedom)
   questionTypes.ts      the dataset's question types, same regexes as the pipeline, for the "your question" card
 scripts/self-check.mjs  the checker against every page of a deployed copy, with the site score (npm run self-check -- <url>)
+scripts/a11y-check.mjs  one page's People checks: static from the checker, rendered with axe-core in Playwright (npm run a11y -- <url> --render)
   site.ts               site mode, server side: link extraction with linkedom, re-exports the pure helpers (ADR 0015)
   siteUrls.ts           site mode helpers safe for the browser: sitemap parsing, URL filters, limits, worker pool
   siteRunner.ts         browser side of site mode: discovery call, then a crawl through /api/check, 3 at a time, following links
@@ -118,6 +129,12 @@ The site's own checker against a deployed copy (the checker refuses private addr
 
 ```bash
 npm run self-check -- https://www.geo-observatory.com
+```
+
+One page's accessibility checks for people (`docs/accessibility.md`): the static rules come from the running checker (`BASE_URL`, default the production site), and `--render` adds axe-core and the focus, obscured and reflow tests in Playwright's Chromium on your machine. Exit code 1 on any failing rule.
+
+```bash
+npm run a11y -- https://www.geo-observatory.com/posts/length --render
 ```
 
 Rebuild the benchmarks after the R analysis changes (reads `data/processed/geo_features.csv`, writes `data/public/benchmarks.json`):

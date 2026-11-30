@@ -6,7 +6,11 @@ import { LogoMark } from "@/components/Logo";
 import type { CheckResult } from "@/lib/checkTypes";
 import { NOT_MEASURED, UNPROVEN } from "@/lib/unproven";
 import { evidenceLine } from "@/components/cards";
+import { criterion, criterionUrl } from "@/lib/a11y/criteria";
+import { NOT_CHECKED, PARTLY_CHECKED } from "@/lib/a11y/notChecked";
+import { countsLine } from "@/lib/a11y/summary";
 import { displayUrl } from "./CheckClient";
+import { RENDER_COMMAND, STATUS_LABEL } from "./PeopleTab";
 import { REPORT_KEY } from "./ResultsView";
 
 /**
@@ -153,6 +157,98 @@ export function ReportView() {
           })}
         </ul>
       </section>
+
+      {result.a11y && (
+        <section className="mt-8 border-t border-border pt-4" data-report-people>
+          <h2 className="text-lg">Accessibility for people</h2>
+          <p className="mt-1 text-sm text-muted">
+            WCAG 2.2 level A and AA rules on the HTML the server sent, grouped by criterion. Not part of the readiness score. <span className="font-mono">{countsLine(result.a11y.counts)}</span>.
+          </p>
+          <p className="mt-2 text-sm">
+            <span className="font-medium">{result.a11y.caveat.text}</span>
+          </p>
+          <ul className="mt-1 text-xs text-muted">
+            {result.a11y.caveat.sources.map((s) => (
+              <li key={s.url}>
+                {s.label} ({s.url}), checked {s.checked}.
+              </li>
+            ))}
+          </ul>
+          {(() => {
+            const live = result.a11y.people.filter((r) => r.status === "fail" || r.status === "needs_review" || r.status === "advice");
+            const passed = result.a11y.people.filter((r) => r.status === "pass");
+            const rendered = result.a11y.people.filter((r) => r.status === "not_checked");
+            return (
+              <>
+                {live.length === 0 ? (
+                  <p className="mt-3 text-sm text-muted">Every rule that runs on the markup passed.</p>
+                ) : (
+                  <table className="mt-3 w-full text-sm">
+                    <thead className="text-left text-xs text-muted">
+                      <tr>
+                        <th className="py-1 pr-3 font-medium">Status</th>
+                        <th className="py-1 pr-3 font-medium">Criterion</th>
+                        <th className="py-1 pr-3 font-medium">Rule and evidence</th>
+                        <th className="py-1 font-medium">Fix</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {live.map((r) => (
+                        <tr key={r.id} className="border-t border-border align-top">
+                          <td className="py-2 pr-3 font-mono text-xs uppercase">{STATUS_LABEL[r.status]}</td>
+                          <td className="py-2 pr-3 text-xs">
+                            {r.criteria.map((c) => (
+                              <span key={c} className="block">
+                                {c} {criterion(c).name}
+                              </span>
+                            ))}
+                          </td>
+                          <td className="py-2 pr-3">
+                            <span className="font-medium">{r.title}</span>
+                            <span className="text-muted"> · {r.count} element{r.count === 1 ? "" : "s"}</span>
+                            <ul className="mt-1 space-y-0.5 font-mono text-xs">
+                              {r.items.slice(0, 5).map((it, i) => (
+                                <li key={`${it.selector}-${i}`} className="break-all">
+                                  {it.selector}: {it.snippet}
+                                  {it.note ? ` (${it.note})` : ""}
+                                </li>
+                              ))}
+                              {r.count > 5 && <li className="text-muted">and {r.count - 5} more</li>}
+                            </ul>
+                          </td>
+                          <td className="py-2 text-muted">{r.fix}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+                <p className="mt-2 text-xs text-muted">Passed: {passed.map((r) => r.title).join(", ")}.</p>
+                <p className="mt-1 text-xs text-muted">
+                  Not run here, need a browser ({RENDER_COMMAND}): {rendered.map((r) => r.title).join(", ")}.
+                </p>
+                <p className="mt-1 text-xs text-muted">
+                  Accessibility tree, approximate from the HTML: {result.a11y.tree.interactiveCount} control{result.a11y.tree.interactiveCount === 1 ? "" : "s"}, {result.a11y.tree.unnamedCount} without a name.
+                </p>
+              </>
+            );
+          })()}
+          <h3 className="mt-4 text-base font-medium">What this doesn&apos;t check</h3>
+          <p className="mt-1 text-xs text-muted">Level A and AA criteria that need a person, several pages, or an action on the page. A page passing everything above can still fail any of them.</p>
+          <ul className="mt-1 columns-2 text-xs">
+            {NOT_CHECKED.map((n) => (
+              <li key={n.criterion.id} className="break-inside-avoid">
+                <a href={criterionUrl(n.criterion.id)}>
+                  {n.criterion.id} {n.criterion.name}
+                </a>
+                <span className="text-muted"> · {n.why}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-muted">
+            Checked only in part: {PARTLY_CHECKED.map((p) => `${p.id} ${criterion(p.id).name} (${p.what})`).join("; ")}.
+          </p>
+        </section>
+      )}
 
       <footer className="mt-8 border-t border-border pt-3 text-xs text-muted">
         This compares page features with the pages that were the number one source of an AI answer. It is not a ranking score and does not predict whether the page will be cited. Data: GEO Citation Lab

@@ -7,6 +7,7 @@
  * whole site, not only the sitemap. Progress is reported after every page;
  * the caller saves it (siteStore) and can stop at any time.
  */
+import { summarizeA11y } from "./a11y/summary";
 import type { CheckFailure, CheckResult, SiteDiscovery, SitePageResult } from "./checkTypes";
 import { pageKind } from "./pageKinds";
 import { CONCURRENCY, crawlCandidates, MAX_SITE_PAGES, pageKey } from "./siteUrls";
@@ -63,6 +64,7 @@ export async function checkOne(url: string, industry: string, question: string, 
           issues: body.issues.filter((i) => i.found).map((i) => ({ id: i.id, severity: i.severity, evidence: i.evidence })),
           failing: body.checklist.checks.items.filter((c) => c.status === "fail").map((c) => ({ id: c.id, note: c.note })),
           checklistLine: body.checklist.line,
+          ...(body.a11y ? { a11y: summarizeA11y(body.a11y) } : {}),
         },
         links: body.links ?? [],
       };

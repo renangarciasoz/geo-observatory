@@ -16,6 +16,7 @@
     "screenshots": "node scripts/screenshots.mjs",
     "check:nojs": "node scripts/nojs-check.mjs",
     "self-check": "node scripts/self-check.mjs",
+    "a11y": "node scripts/a11y-check.mjs",
     "lhci": "lhci autorun",
     "build:benchmarks": "node ../scripts/build_benchmarks.ts",
     "build:research": "node scripts/research/build.ts"
@@ -37,6 +38,7 @@
     "@types/node": "^22.15.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
+    "axe-core": "^4.14.1",
     "eslint": "^9.30.0",
     "eslint-config-next": "^15.5.0",
     "playwright": "^1.50.0",

@@ -15,8 +15,16 @@ import { NOT_MEASURED, UNPROVEN } from "@/lib/unproven";
 import { displayUrl } from "./CheckClient";
 import { fmtValue, RangeBar, RangeLegend } from "./RangeBar";
 import { pageKind } from "@/lib/pageKinds";
+import { countsLine } from "@/lib/a11y/summary";
+import { PeopleTab } from "./PeopleTab";
 import { SiteTeaser } from "./SiteTeaser";
 import { Sparkline } from "./Sparkline";
+
+export type ResultsTab = "geo" | "people";
+const TABS: { id: ResultsTab; label: string }[] = [
+  { id: "geo", label: "AI answers" },
+  { id: "people", label: "People" },
+];
 
 export const REPORT_KEY = "geo-observatory:report";
 
@@ -45,6 +53,16 @@ export function ResultsView({ result, started, onRecheck }: { result: CheckResul
   const [history, setHistory] = useState<Snapshot[]>([]);
   const [cleared, setCleared] = useState(false);
   const [recorded, setRecorded] = useState(true);
+  // Two tabs (ADR 0024): the GEO result, and the People checks that never touch the score. #people opens the second.
+  const [tab, setTab] = useState<ResultsTab>("geo");
+  const a11y = result.a11y ?? null;
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.location.hash === "#people" && a11y) setTab("people");
+  }, [a11y]);
+  const pickTab = (t: ResultsTab) => {
+    setTab(t);
+    if (typeof window !== "undefined") window.history.replaceState(null, "", t === "people" ? "#people" : window.location.pathname + window.location.search);
+  };
 
   // Record this check and load the ones before it. Browser only (ADR 0013).
   // A reload or a shared link is not a new check: it reuses the last snapshot
@@ -141,6 +159,15 @@ export function ResultsView({ result, started, onRecheck }: { result: CheckResul
               />
               <StatCard label="Data-backed checks passing" value={`${checklist.checks.passing}`} unit={`of ${checklist.checks.total}`} n={comparison.actions.length ? `${comparison.actions.length} to change` : undefined} />
             </div>
+            {a11y && (
+              <p className="mt-3 text-sm text-muted">
+                People checks: <span className="text-text">{countsLine(a11y.counts)}</span>.{" "}
+                <button type="button" onClick={() => pickTab("people")} className="text-accent underline underline-offset-2">
+                  See them
+                </button>{" "}
+                <span className="text-xs">(not in the score)</span>
+              </p>
+            )}
             <p className="mt-3 text-sm text-muted">
               {mode === "url" && (f.title ? <span className="text-text">{f.title}</span> : "No title found")}
               {mode === "url" && <> &middot; fetched in {(f.elapsedMs / 1000).toFixed(1)} s{f.fresh ? ", fresh copy requested" : ""}</>}
@@ -201,7 +228,7 @@ export function ResultsView({ result, started, onRecheck }: { result: CheckResul
               </div>
             )}
 
-            <nav aria-label="On this page" className="mt-6 hidden lg:block">
+            <nav aria-label="On this page" className={`mt-6 hidden ${tab === "geo" ? "lg:block" : ""}`}>
               <ol className="space-y-1.5 text-sm">
                 {JUMP.map((j) => (
                   <li key={j.id}>
@@ -223,6 +250,33 @@ export function ResultsView({ result, started, onRecheck }: { result: CheckResul
         </aside>
 
         <div className="min-w-0 lg:col-span-8">
+          {a11y && (
+            <div role="tablist" aria-label="Result sections" className="mb-6 flex w-fit gap-1 rounded-full border border-border bg-surface-2 p-1">
+              {TABS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  id={`tab-${t.id}`}
+                  aria-selected={tab === t.id}
+                  aria-controls={`panel-${t.id}`}
+                  onClick={() => pickTab(t.id)}
+                  className={`rounded-full px-4 py-1.5 text-sm transition-colors ${tab === t.id ? "bg-surface shadow-[var(--shadow)]" : "text-muted hover:text-text"}`}
+                >
+                  {t.label}
+                  {t.id === "people" && a11y.counts.fail > 0 && <span className="ml-1.5 font-mono text-xs text-warn">{a11y.counts.fail}</span>}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {a11y && tab === "people" && (
+            <div role="tabpanel" id="panel-people" aria-labelledby="tab-people" className="rise">
+              <PeopleTab report={a11y} />
+            </div>
+          )}
+
+          <div role={a11y ? "tabpanel" : undefined} id="panel-geo" aria-labelledby={a11y ? "tab-geo" : undefined} hidden={tab !== "geo"}>
           {(warnings.length > 0 || utility) && (
             <div className="rise rise-1 space-y-2">
               {utility && (
@@ -459,6 +513,7 @@ export function ResultsView({ result, started, onRecheck }: { result: CheckResul
               </div>
             </dl>
           </details>
+          </div>
 
           <div className="mt-12">
             <div className="flex flex-wrap items-baseline justify-between gap-2">

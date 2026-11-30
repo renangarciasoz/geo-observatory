@@ -3,6 +3,7 @@
  * fetch, blockers, features, comparison, checklist. Returns a CheckResult or
  * throws a FetchError. Nothing is stored (ADR 0005).
  */
+import { a11yReport } from "./a11y";
 import { httpIssue, runBlockers, type Issue } from "./blockers";
 import { buildChecklist } from "./checklist";
 import type { CheckResult, CheckWarning } from "./checkTypes";
@@ -186,5 +187,7 @@ function assemble(a: AssembleInput): CheckResult {
     signals: { ...extracted.signals, llms_txt: a.llmsTxt },
     comparison,
     cannotMeasure: CANNOT_MEASURE,
+    // People checks (ADR 0024): the same server HTML, a separate report, never part of the score.
+    a11y: a11yReport(a.html),
   };
 }

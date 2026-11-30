@@ -77,7 +77,7 @@ The research aggregates that go beyond the class project (bootstrap confidence i
 | 2 | Page checker and site mode: blockers, measured features, data-backed checks | Done, iterating |
 | 3 | SEO and GEO for the site itself, tagged and sourced (`docs/seo-geo.md`) | Phase 1 of 4 done |
 | 4 | Core package, CLI, MCP servers, GitHub Action | Planned (ADRs 0016 to 0018 reserved) |
-| 6 | Accessibility checks for people (WCAG 2.2 AA) and for AI agents, outside the GEO score (`docs/accessibility.md`, ADRs 0024 and 0025) | Phase 1 of 5 done (spec) |
+| 6 | Accessibility checks for people (WCAG 2.2 AA) and for AI agents, outside the GEO score (`docs/accessibility.md`, ADRs 0024 and 0025) | Phase 2 of 5 done (People checks, the tab, the PDF, the tree preview) |
 | 5 | Weekly collector that queries AI search engines, open snapshots | Planned |
 
 ## License and attribution

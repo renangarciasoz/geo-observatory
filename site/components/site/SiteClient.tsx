@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Callout, Card, CardBody, CardTitle, IssueCard, Tag } from "@/components/cards";
 import { SiteOverview } from "@/components/site/SiteOverview";
 import { INDUSTRY_LABELS } from "@/components/Composer";
+import { PEOPLE_RULES } from "@/lib/a11y/rules";
 import { BLOCKER_RULES, type BlockerId } from "@/lib/blockers";
 import type { CheckFailure, SitePageResult, SiteRun } from "@/lib/checkTypes";
 import { FORMAT_LABELS } from "@/lib/effects";
@@ -14,6 +15,7 @@ import { clearSiteRun, loadSiteRun, saveSiteRun, siteKey, summarize } from "@/li
 
 const CHECK_LABELS: Record<string, string> = { length: "Page length", ...FORMAT_LABELS };
 const RULE_BY_ID = Object.fromEntries(BLOCKER_RULES.map((r) => [r.id, r])) as Record<BlockerId, (typeof BLOCKER_RULES)[number]>;
+const A11Y_TITLE: Record<string, string> = Object.fromEntries(PEOPLE_RULES.map((r) => [r.id, r.title]));
 
 type Phase = "idle" | "loading" | "discovering" | "running" | "saved" | "error";
 
@@ -448,6 +450,12 @@ function PageRow({ page, industry, question, open = false }: { page: SitePageRes
           </ul>
         )}
         {page.kind === "utility" && <p className="text-xs text-muted">A utility page (privacy, contact, index): checked for blockers, left out of the site score and the data-backed checks.</p>}
+        {page.a11y && (
+          <p className="text-xs text-muted">
+            People checks: {page.a11y.fail} failing{page.a11y.needs_review ? `, ${page.a11y.needs_review} need${page.a11y.needs_review === 1 ? "s" : ""} review` : ""}
+            {page.a11y.failing.length ? ` (${page.a11y.failing.map((f) => `${A11Y_TITLE[f.id] ?? f.id}: ${f.count}`).join("; ")})` : ""}. Not in the score.
+          </p>
+        )}
         {page.failing.length > 0 && page.kind !== "utility" && (
           <ul className="space-y-1">
             {page.failing.map((c) => (
